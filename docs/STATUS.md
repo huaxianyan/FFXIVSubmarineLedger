@@ -6,6 +6,14 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 
 近期工作重心：等真实收艇样本反馈，按「未命中」与「未标明艇」两类问题补词表和归属判定。
 
+## STATUS-019：升级报「路径太长」（2026-11-29）
+
+- 用户（截图）升级失败，弹窗原因是一整屏 `...\FFXIVSubmarineLedger-0.1.5.update-backup\.update-backup\.update-backup\...` + `The path ... is too long`。
+- 根因：那条路径是 **v0.1.5 备份 bug 留下的残留**（旧版把备份塞进安装目录内部，边复制边枚举自己，造出几百层）。新版本备份时 `Copy(install, backup)` 把这棵残留整棵复制过去，目标路径再长一截，超过 260 字符上限 → 失败。
+- 本机 `LongPathsEnabled` 是开的，同样的 460 字符场景能跑过，所以复现不了报错；改成直接验证语义（备份里不含残留）＋端到端跑带 24 层残留的安装目录。
+- 修：`DirectoryMirror.Copy` 加 `skipDirectoryNames`，整棵跳过且**不进入**（顺带从「先枚举全部」改成逐层递归）；`DirectoryMirror.Delete` 走 `\?\` 长路径前缀；更新成功后 `DropStaleBackupLeftover` 清掉安装目录内的残留（失败只记日志）；`ReportFailure` 的原因截断到首尾各 200 字符。
+- 测试：`BackupSkipsStaleBackupFolders`、`DeletesDirectoriesDeeperThanTheLegacyLimit`；端到端带 24 层残留（路径 460 字符）跑完整更新，退出码 0、残留被清理、主程序可用。Domain 210 + Desktop 43。
+
 ## STATUS-018：更新装完不会自己重新打开（2026-11-29）
 
 - 用户反馈：更新成功了，但程序自动关闭后不再启动，让人以为出了问题。

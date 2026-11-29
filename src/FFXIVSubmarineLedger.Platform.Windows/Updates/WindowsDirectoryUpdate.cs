@@ -82,7 +82,7 @@ public static class WindowsDirectoryUpdate
 
             Log(logPath, $"备份 {install} -> {backup}");
             DirectoryMirror.Delete(backup);
-            DirectoryMirror.Copy(install, backup);
+            DirectoryMirror.Copy(install, backup, skipDirectoryNames: [BackupSuffix]);
 
             try
             {
@@ -112,6 +112,7 @@ public static class WindowsDirectoryUpdate
 
                 Log(logPath, "更新成功，删除备份");
                 DirectoryMirror.Delete(backup);
+                DropStaleBackupLeftover(install, logPath);
                 TryDelete(planPath);
                 return 0;
             }
@@ -130,6 +131,36 @@ public static class WindowsDirectoryUpdate
             ReportFailure(install, exception.Message, logPath);
             return 1;
         }
+    }
+
+    /// <summary>
+    /// 旧版本的备份 bug 会在安装目录**内部**留下一层层 `.update-backup`。
+    /// 更新能过（备份时跳过它），但这堆垃圾该顺手清掉：删不掉也不影响使用。
+    /// </summary>
+    private static void DropStaleBackupLeftover(string install, string logPath)
+    {
+        string stale = Path.Combine(install, BackupSuffix);
+        if (!Directory.Exists(stale))
+            return;
+
+        try
+        {
+            DirectoryMirror.Delete(stale);
+            Log(logPath, $"清掉旧版本残留的 {stale}");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Log(logPath, $"旧版本残留清理失败（不影响使用）：{exception.Message}");
+        }
+    }
+
+    /// <summary>超长路径能占满整屏，提示里只留首尾，够定位就行。</summary>
+    private static string Shorten(string text, int keep = 200)
+    {
+        if (text.Length <= keep * 2)
+            return text;
+
+        return text[..keep] + $" ……（共 {text.Length} 字符）…… " + text[^keep..];
     }
 
     /// <summary>
@@ -159,12 +190,16 @@ public static class WindowsDirectoryUpdate
             }
         }
 
+        // 自动化测试要跑失败分支，弹模态框会把进程挂住。
+        if (Environment.GetEnvironmentVariable("FFXIVSUBLEDGER_UPDATE_NO_DIALOG") == "1")
+            return;
+
         try
         {
             _ = MessageBoxW(
                 IntPtr.Zero,
                 $"这次更新没有完成，程序已回到原来的版本。{Environment.NewLine}{Environment.NewLine}"
-                + $"原因：{reason}{Environment.NewLine}{Environment.NewLine}"
+                + $"原因：{Shorten(reason)}{Environment.NewLine}{Environment.NewLine}"
                 + $"日志：{logPath}{Environment.NewLine}"
                 + "也可以到 GitHub 发布页手动下载新版本。",
                 "FFXIV 潜艇记账 · 更新未完成",

@@ -112,6 +112,49 @@ public sealed class DirectoryMirrorTests : IDisposable
         Assert.True(File.Exists(Path.Combine(staging, "started.txt")));
     }
 
+    /// <summary>
+    /// 老版本的备份 bug 会在安装目录内部留下一层层 `.update-backup`。备份时必须整棵跳过，
+    /// 否则会把它一起复制过去——嵌套几百层，撞上路径长度上限，整个更新就失败了。
+    /// </summary>
+    [Fact]
+    public void BackupSkipsStaleBackupFolders()
+    {
+        string source = Path.Combine(_root, "install");
+        Directory.CreateDirectory(Path.Combine(source, "data"));
+        File.WriteAllText(Path.Combine(source, "app.exe"), "x");
+        File.WriteAllText(Path.Combine(source, "data", "a.txt"), "a");
+
+        string stale = Path.Combine(source, ".update-backup");
+        Directory.CreateDirectory(stale);
+        File.WriteAllText(Path.Combine(stale, "junk.txt"), "junk");
+
+        string target = Path.Combine(_root, "backup");
+        DirectoryMirror.Copy(source, target, skipDirectoryNames: [".update-backup"]);
+
+        Assert.True(File.Exists(Path.Combine(target, "app.exe")));
+        Assert.True(File.Exists(Path.Combine(target, "data", "a.txt")));
+        Assert.False(Directory.Exists(Path.Combine(target, ".update-backup")));
+    }
+
+    /// <summary>
+    /// 残留目录嵌套很深，路径远超 260 字符。删它得走长路径前缀，否则清理不掉。
+    /// </summary>
+    [Fact]
+    public void DeletesDirectoriesDeeperThanTheLegacyLimit()
+    {
+        string deep = Path.Combine(_root, "deep");
+        for (int level = 0; level < 30; level++)
+            deep = Path.Combine(deep, "level-with-a-long-name");
+
+        Directory.CreateDirectory(deep);
+        File.WriteAllText(Path.Combine(deep, "junk.txt"), "junk");
+        Assert.True(deep.Length > 260);
+
+        DirectoryMirror.Delete(Path.Combine(_root, "deep"));
+
+        Assert.False(Directory.Exists(Path.Combine(_root, "deep")));
+    }
+
     [Fact]
     public void RefusesToOverwriteWhenNotAsked()
     {
