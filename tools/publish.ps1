@@ -63,7 +63,8 @@ if (Test-Path $zip) { Remove-Item $zip -Force }
 
 Compress-Archive -Path (Join-Path $output '*') -DestinationPath $zip -CompressionLevel Optimal
 
-# 校验文件按 `<算法>  <哈希>  <文件名>` 写，sha256sum 与人工比对都能直接用。
+# 校验文件按 `<哈希>  <文件名>` 写（sha256sum 的标准格式，`sha256sum -c` 能直接用）。
+# 不要在前面加 `SHA-256`：v0.1.5 的更新器取第一个词当哈希，加了就读不出来。
 # 不依赖 Get-FileHash：部分环境（如被精简过的 PowerShell）没有这个 cmdlet。
 $sha = [System.Security.Cryptography.SHA256]::Create()
 $stream = [System.IO.File]::OpenRead($zip)
@@ -74,7 +75,7 @@ finally {
     $stream.Dispose()
     $sha.Dispose()
 }
-$line = "SHA-256  $hash  $name`n"
+$line = "$hash  $name`n"
 [System.IO.File]::WriteAllText("$zip.sha256", $line, [System.Text.UTF8Encoding]::new($false))
 
 $sizeMb = [math]::Round((Get-Item $zip).Length / 1MB, 1)

@@ -79,6 +79,26 @@ public sealed class UpdatePackageTests : IDisposable
     }
 
     [Fact]
+    public async Task AcceptsAChecksumFileThatNamesTheAlgorithm()
+    {
+        byte[] zip = BuildZip(
+            (UpdatePackage.ExecutableName, Encoding.UTF8.GetBytes("exe")),
+            (UpdatePackage.CoreAssemblyName, Encoding.UTF8.GetBytes("dll")));
+
+        // `SHA-256  <哈希>  <文件名>`：早期发布脚本就是这么写的，第一个词不是哈希。
+        using HttpClient client = new(new FakeHandler(zip, Hash(zip), prefix: "SHA-256  "));
+        ReleaseInfo release = new("0.2.0", "v0.2.0", "https://example.invalid", null,
+            "https://example.invalid/pkg.zip", "https://example.invalid/pkg.zip.sha256");
+
+        PreparedUpdate update = await UpdatePackage.PrepareAsync(
+            client,
+            release,
+            Path.Combine(_directory, Guid.NewGuid().ToString("N")));
+
+        Assert.True(File.Exists(update.ExecutablePath));
+    }
+
+    [Fact]
     public void ReadsAssetsFromAReleasePayload()
     {
         string json = """
@@ -148,7 +168,7 @@ public sealed class UpdatePackageTests : IDisposable
     }
 
     /// <summary>按 URL 回两种东西：校验文件是文本，其他都当更新包。</summary>
-    private sealed class FakeHandler(byte[] zip, string checksum) : HttpMessageHandler
+    private sealed class FakeHandler(byte[] zip, string checksum, string prefix = "") : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
@@ -160,7 +180,7 @@ public sealed class UpdatePackageTests : IDisposable
                 ? new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = new StringContent(
-                        $"{checksum}  {UpdatePackage.ArchiveName(new Version(0, 2, 0))}\n",
+                        $"{prefix}{checksum}  {UpdatePackage.ArchiveName(new Version(0, 2, 0))}\n",
                         Encoding.UTF8,
                         "text/plain"),
                 }

@@ -84,9 +84,14 @@ public static class UpdatePackage
     {
         string text = await client.GetStringAsync(url, ct).ConfigureAwait(false);
 
-        // 发布脚本按 `<哈希>  <文件名>` 写，跟 sha256sum 的格式一致。
-        string token = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
-        if (token.Length != 64 || !token.All(Uri.IsHexDigit))
+        // 不认「第一个词就是哈希」：发布脚本早先写成 `SHA-256  <哈希>  <文件名>`，
+        // 第一个词是算法名，取第一个词就会把 `SHA-256` 当成哈希。
+        // 直接找第一个 64 位十六进制，两种写法都读得出来。
+        string token = text
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .FirstOrDefault(x => x.Length == 64 && x.All(Uri.IsHexDigit)) ?? string.Empty;
+
+        if (token.Length != 64)
             throw new InvalidDataException("校验文件读不懂，已放弃这次更新。");
 
         return token;
