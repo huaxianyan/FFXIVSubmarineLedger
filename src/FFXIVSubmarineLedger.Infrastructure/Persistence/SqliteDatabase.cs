@@ -46,6 +46,7 @@ public sealed class SqliteDatabase
 
         // 老库升级：建表语句带 IF NOT EXISTS，加不了列，得单独补。
         EnsureColumn(connection, "loot_records", "submarine_id", "TEXT NULL");
+        EnsureColumn(connection, "submarines", "sort_order", "INTEGER NOT NULL DEFAULT 0");
     }
 
     private static void EnsureColumn(SqliteConnection connection, string table, string column, string definition)
@@ -86,7 +87,8 @@ public sealed class SqliteDatabase
             id            TEXT PRIMARY KEY,
             character_id  TEXT NOT NULL,
             name          TEXT NOT NULL,
-            created_at    TEXT NOT NULL
+            created_at    TEXT NOT NULL,
+            sort_order    INTEGER NOT NULL DEFAULT 0
         );
 
         CREATE UNIQUE INDEX IF NOT EXISTS idx_submarines_character_name ON submarines (character_id, name);

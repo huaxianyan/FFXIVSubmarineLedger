@@ -188,6 +188,23 @@ public sealed partial class CharacterManagerViewModel(
         }
     }
 
+    /// <summary>拖动之后立刻存顺序。失败就留在界面上的旧顺序里，下次拖再试。</summary>
+    public async Task SaveSubmarineOrderAsync(CharacterRowViewModel row)
+    {
+        try
+        {
+            await submarines
+                .SaveOrderAsync([.. row.Submarines.Select(x => x.Id)])
+                .ConfigureAwait(true);
+
+            StatusMessage = Loc.Get("characters.orderSaved");
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            StatusMessage = Loc.Format("characters.saveFailed", exception.Message);
+        }
+    }
+
     public async Task ToggleActiveAsync(CharacterRowViewModel row)
     {
         bool target = !row.IsActive;

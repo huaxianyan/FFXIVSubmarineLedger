@@ -14,10 +14,10 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
 
         command.CommandText =
             """
-            SELECT id, character_id, name, created_at
+            SELECT id, character_id, name, created_at, sort_order
               FROM submarines
              WHERE $character IS NULL OR character_id = $character
-             ORDER BY name;
+             ORDER BY sort_order, name;
             """;
         command.Parameters.AddWithValue("$character", characterId is { } id ? id.ToString() : DBNull.Value);
 
@@ -31,6 +31,7 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
                 CharacterId = Guid.Parse(reader.GetString(1)),
                 Name = reader.GetString(2),
                 CreatedAt = DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
+                SortOrder = reader.GetInt32(4),
             });
         }
 
@@ -62,6 +63,30 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
             Name = reader.GetString(2),
             CreatedAt = DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
         });
+    }
+
+    public Task SaveOrderAsync(IReadOnlyList<Guid> orderedIds, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(orderedIds);
+
+        if (orderedIds.Count == 0)
+            return Task.CompletedTask;
+
+        using SqliteConnection connection = database.Open();
+        using SqliteTransaction transaction = connection.BeginTransaction();
+
+        for (int index = 0; index < orderedIds.Count; index++)
+        {
+            using SqliteCommand command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = "UPDATE submarines SET sort_order = $order WHERE id = $id;";
+            command.Parameters.AddWithValue("$order", index);
+            command.Parameters.AddWithValue("$id", orderedIds[index].ToString());
+            command.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
+        return Task.CompletedTask;
     }
 
     public Task RenameAsync(IReadOnlyList<SubmarineRename> renames, CancellationToken ct = default)
@@ -135,8 +160,14 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
 
         command.CommandText =
             """
-            INSERT INTO submarines (id, character_id, name, created_at)
-            VALUES ($id, $character, $name, $created);
+            INSERT INTO submarines (id, character_id, name, created_at, sort_order)
+            VALUES (
+                $id,
+                $character,
+                $name,
+                $created,
+                (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM submarines WHERE character_id = $character)
+            );
             """;
         command.Parameters.AddWithValue("$id", submarine.Id.ToString());
         command.Parameters.AddWithValue("$character", submarine.CharacterId.ToString());

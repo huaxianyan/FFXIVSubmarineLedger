@@ -14,4 +14,10 @@ public sealed class Submarine
     public string Name { get; set; } = string.Empty;
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.Now;
+
+    /// <summary>
+    /// 玩家自己排的顺序，小的在前。跟收艇先后无关，只是显示顺序——
+    /// 日志里没有「第几艘」这种信息，所以顺序只能由用户定。
+    /// </summary>
+    public int SortOrder { get; set; }
 }

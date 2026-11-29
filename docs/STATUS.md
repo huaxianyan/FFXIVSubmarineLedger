@@ -6,6 +6,14 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 
 近期工作重心：等真实收艇样本反馈，按「未命中」与「未标明艇」两类问题补词表和归属判定。
 
+## STATUS-016：艇的顺序可以拖动调整（2026-11-29）
+
+- 用户想让艇按自己的收艇顺序排，先试着在角色页把名字对调（撞唯一索引，见 STATUS-015），最后改成要一个拖动排序。
+- 数据层：`submarines` 加 `sort_order`（`EnsureColumn` 迁移，老数据全 0 就按名字排，跟升级前一样）；读取 `ORDER BY sort_order, name`；新登记的艇 `MAX(sort_order) + 1` 排末尾。
+- 界面：展示态卡片可拖（`DataFormat.CreateInProcessFormat` 传对象引用），落在另一张卡片上就插到那一格，松手立刻 `SaveOrderAsync`，状态栏提示「顺序已保存」。编辑态不接拖动，避免抢走输入框选文字的操作。
+- Avalonia 12 的拖放 API 与 11 不同（`DataTransfer` + `DoDragDropAsync` + 附加事件），照新 API 重写了一遍。
+- 测试：`PersistenceSmokeTests.KeepsTheManualSubmarineOrder`（登记顺序 → 重排 → 读取顺序）。渲染探针确认角色页布局未受影响。Domain 210 + Desktop 35 全过。
+
 ## STATUS-015：两艘艇互换名字不再报唯一约束（2026-11-29）
 
 - 用户想把艇的顺序调换，在角色页把名字对调保存，弹出「程序启动失败。SQLite Error 19: UNIQUE constraint failed: submarines.character_id, submarines.name」。

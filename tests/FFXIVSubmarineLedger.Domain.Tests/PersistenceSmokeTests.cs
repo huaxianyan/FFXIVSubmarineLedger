@@ -88,6 +88,29 @@ public sealed class PersistenceSmokeTests : IDisposable
     }
 
     [Fact]
+    public async Task KeepsTheManualSubmarineOrder()
+    {
+        SqliteCharacterRepository characters = new(_database);
+        Character character = new() { Name = "Alice", World = "红玉海" };
+        await characters.AddAsync(character);
+
+        SqliteSubmarineRepository submarines = new(_database);
+        Submarine first = new() { CharacterId = character.Id, Name = "Strawberry" };
+        Submarine second = new() { CharacterId = character.Id, Name = "Blackberry" };
+        Submarine third = new() { CharacterId = character.Id, Name = "Blueberry" };
+        await submarines.AddAsync(first);
+        await submarines.AddAsync(second);
+        await submarines.AddAsync(third);
+
+        // 新加的排在最后：跟日志里收艇的先后无关，只跟登记顺序有关。
+        Assert.Equal(["Strawberry", "Blackberry", "Blueberry"], (await submarines.ListAsync(character.Id)).Select(x => x.Name));
+
+        await submarines.SaveOrderAsync([third.Id, first.Id, second.Id]);
+
+        Assert.Equal(["Blueberry", "Strawberry", "Blackberry"], (await submarines.ListAsync(character.Id)).Select(x => x.Name));
+    }
+
+    [Fact]
     public async Task RenamingTwoSubmarinesSwapsTheirNamesInOneTransaction()
     {
         SqliteCharacterRepository characters = new(_database);

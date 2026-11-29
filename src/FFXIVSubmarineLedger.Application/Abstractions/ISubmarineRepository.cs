@@ -13,6 +13,9 @@ public interface ISubmarineRepository
     /// <summary>改已有那艘的名字（游戏里改过名之后同步过来）。</summary>
     Task UpdateAsync(Submarine submarine, CancellationToken ct = default);
 
+    /// <summary>按给定的顺序重排（下标就是新的显示顺序）。</summary>
+    Task SaveOrderAsync(IReadOnlyList<Guid> orderedIds, CancellationToken ct = default);
+
     /// <summary>
     /// 一次改多艘艇的名字，要么全成要么全不改。
     /// 两艘互换名字必须走这里：逐条改的话，第一条就把名字改成了另一艘还占着的，

@@ -309,6 +309,8 @@ public sealed class RosterEditorTests
 
         public int Renames { get; private set; }
 
+        public int Orders { get; private set; }
+
         public Submarine Add(Guid characterId, string name)
         {
             Submarine submarine = new() { CharacterId = characterId, Name = name };
@@ -345,6 +347,19 @@ public sealed class RosterEditorTests
         /// 内存里没有唯一索引，但为了跟真库行为一致，先全部挪到临时名再写最终名：
         /// 「互换名字」的测试才真的在验批量语义，而不是碰巧能过。
         /// </summary>
+        public Task SaveOrderAsync(IReadOnlyList<Guid> orderedIds, CancellationToken ct = default)
+        {
+            for (int index = 0; index < orderedIds.Count; index++)
+            {
+                Submarine? submarine = Items.FirstOrDefault(x => x.Id == orderedIds[index]);
+                if (submarine is not null)
+                    submarine.SortOrder = index;
+            }
+
+            Orders++;
+            return Task.CompletedTask;
+        }
+
         public Task RenameAsync(IReadOnlyList<SubmarineRename> renames, CancellationToken ct = default)
         {
             foreach (SubmarineRename rename in renames)

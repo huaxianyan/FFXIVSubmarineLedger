@@ -65,7 +65,7 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         Submarines.Clear();
 
         foreach (Submarine submarine in submarines)
-            Submarines.Add(new SubmarineRowViewModel(submarine));
+            Submarines.Add(new SubmarineRowViewModel(submarine, this));
     }
 
     /// <summary>进编辑态：角色字段与艇名位置都回到当前值，别留着上次没提交的输入。</summary>
@@ -83,6 +83,22 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
             Slots.Add(new SubmarineSlotViewModel(null, string.Empty, i + 1));
 
         IsEditing = true;
+    }
+
+    /// <summary>
+    /// 拖动换位置：把 <paramref name="source" /> 挪到 <paramref name="target" /> 那一格，然后立刻存顺序。
+    /// 日志里没有「第几艘」，顺序只能由用户定，所以拖完必须马上落库，不能等下次保存。
+    /// </summary>
+    public Task MoveSubmarineAsync(SubmarineRowViewModel source, SubmarineRowViewModel target)
+    {
+        int from = Submarines.IndexOf(source);
+        int to = Submarines.IndexOf(target);
+
+        if (from < 0 || to < 0 || from == to)
+            return Task.CompletedTask;
+
+        Submarines.Move(from, to);
+        return owner.SaveSubmarineOrderAsync(this);
     }
 
     [RelayCommand]
@@ -108,11 +124,14 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
 }
 
 /// <summary>角色下面的一艘艇（展示用）：名字来自日志或手填，游戏里改名后在这里改一次。</summary>
-public sealed partial class SubmarineRowViewModel(Submarine model) : ObservableObject
+public sealed partial class SubmarineRowViewModel(Submarine model, CharacterRowViewModel owner) : ObservableObject
 {
     public Guid Id => model.Id;
 
     public string Name => model.Name;
+
+    /// <summary>它属于哪张角色卡。拖动换位时要靠这个把顺序写回去。</summary>
+    public CharacterRowViewModel Owner { get; } = owner;
 }
 
 /// <summary>

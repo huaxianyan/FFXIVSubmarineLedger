@@ -91,6 +91,8 @@
 - **角色卡一屏看完**：角色名、服务器、名下每艘艇的名字**横排**成小胶囊，摆在同一张卡里。缺省不写「还没有潜水艇」这类空话，没有艇就什么都不显示——中文界面也不用「潜水艦」这个日文词（2026-11-28 用户指出）。
 - **新建时就能填艇名**：添加区固定 4 个位置（游戏上限 4 艘），占位写「艇名 N（可留空）」。空着的跳过，填了就在建角色的同时把这艘登记下来——不用等第一次收艇才让名字从日志里冒出来。
 - **编辑态至少 4 个位置**：已有的艇按顺序占前几个（带当前名字），不足 4 个时补空位。空位填了名字保存时新建，空位继续空着就跳过。艇超过 4 艘时全部列出来——不能因为「游戏上限 4 艘」就把多出来的藏起来，那样用户既看不到也删不掉。
+- **显示顺序由玩家拖出来**：`submarines.sort_order`（老库靠 `EnsureColumn` 补列），读取 `ORDER BY sort_order, name`，新登记的艇排在最末（`MAX(sort_order) + 1`）。展示态的艇卡片可直接拖，落点在另一张卡片上就插到那一格，**松手立刻写库**（`SaveOrderAsync`），不依赖「保存」按钮——日志里没有「第几艘」，顺序只能由用户定。编辑态不接拖动：那里每个位置都是输入框，拖动会抢走选文字的操作。
+- **Avalonia 12 的拖放 API 换了一套**：`DataObject` / `DragDrop.DoDragDrop` 都没了，现在是 `DataTransfer` + `DataTransferItem.Create(DataFormat.CreateInProcessFormat<T>(...), value)` + `DragDrop.DoDragDropAsync(PointerPressedEventArgs, IDataTransfer, ...)`；`DragEventArgs.Data` 改成 `DataTransfer`，`DragOver`/`Drop` 是附加事件，XAML 里挂不上，只能 `AddHandler(DragDrop.DropEvent, ...)`。
 - **改名必须整批提交**（`ISubmarineRepository.RenameAsync`）：两艘互换、三艘轮换时逐条 `UPDATE` 会撞 `UNIQUE (character_id, name)`——第一条就把名字写成另一艘还占着的，SQLite 当场报 19。做法是一个事务里先把所有要改的艇挪到临时名（`__tmp-<guid>`），再统一写最终名。回归测试 `PersistenceSmokeTests.RenamingTwoSubmarinesSwapsTheirNamesInOneTransaction`（改成逐条写会挂，验证过）。
 - **清空已有艇的名字 = 删除这艘艇**：占位文案对已有艇写「清空即删除这艘艇」，跟空位的「可留空」区分开。删之前先数这艘艇下的记录，有记录就拒绝并说明数量——直接删会留下指向不存在艇的孤儿记录，统计里就永远对不上了。
 - **收艇不再凭空建艇**：只有「这个角色名下一艘艇都没有」时才按日志里的名字建。已经有艇但名字对不上，记录标成未归属让用户手选，或者去角色页改名。以前名字对不上就新建，玩家自己填的名字和游戏默认名（`Submarine-1` 之类）各一套，一个角色底下长出 8 艘艇。判定在 `SubmarineRegistration.ShouldCreate`。

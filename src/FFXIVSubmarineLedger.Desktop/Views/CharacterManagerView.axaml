@@ -115,7 +115,10 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:SubmarineRowViewModel">
                                             <Border CornerRadius="4" Padding="9,3" Margin="0,0,6,4"
-                                                    Background="#14808080">
+                                                    Background="#14808080"
+                                                    DragDrop.AllowDrop="True"
+                                                    PointerPressed="OnSubmarinePointerPressed"
+                                                    PointerMoved="OnSubmarinePointerMoved">
                                                 <TextBlock FontSize="12" Text="{Binding Name}" />
                                             </Border>
                                         </DataTemplate>
