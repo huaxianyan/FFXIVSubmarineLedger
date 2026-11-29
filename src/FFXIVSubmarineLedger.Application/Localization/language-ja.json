@@ -30,6 +30,7 @@
   "characters.default": "既定",
   "characters.submarinePlaceholder": "潜水艦名 {0}（空欄可）",
   "characters.rosterSaved": "「{0}」を保存しました。",
+  "characters.saveFailed": "保存に失敗しました：{0}",
   "characters.edit": "編集",
   "characters.saveEdit": "保存",
   "characters.cancelEdit": "キャンセル",

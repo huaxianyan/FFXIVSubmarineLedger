@@ -145,6 +145,8 @@ public sealed class RosterEditor(
         foreach (Submarine removal in removals)
             await submarines.DeleteAsync(removal.Id, ct).ConfigureAwait(false);
 
+        // 改名攒成一批写：两艘互换名字时逐条改会撞唯一索引。
+        List<SubmarineRename> pending = [];
         foreach (Submarine submarine in existing)
         {
             if (removed.Contains(submarine.Id))
@@ -154,9 +156,11 @@ public sealed class RosterEditor(
                 || string.Equals(next, submarine.Name, StringComparison.Ordinal))
                 continue;
 
-            submarine.Name = next;
-            await submarines.UpdateAsync(submarine, ct).ConfigureAwait(false);
+            pending.Add(new SubmarineRename(submarine.Id, next));
         }
+
+        if (pending.Count > 0)
+            await submarines.RenameAsync(pending, ct).ConfigureAwait(false);
 
         // 只建卡上新填的那些；已有艇可能在同一次保存里改了名，不能按名字去重判断。
         foreach (RosterSubmarine item in roster)

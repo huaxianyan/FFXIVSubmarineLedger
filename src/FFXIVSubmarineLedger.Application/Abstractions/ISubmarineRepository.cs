@@ -13,6 +13,13 @@ public interface ISubmarineRepository
     /// <summary>改已有那艘的名字（游戏里改过名之后同步过来）。</summary>
     Task UpdateAsync(Submarine submarine, CancellationToken ct = default);
 
+    /// <summary>
+    /// 一次改多艘艇的名字，要么全成要么全不改。
+    /// 两艘互换名字必须走这里：逐条改的话，第一条就把名字改成了另一艘还占着的，
+    /// 唯一索引（角色 + 艇名）立刻报 UNIQUE constraint failed。
+    /// </summary>
+    Task RenameAsync(IReadOnlyList<SubmarineRename> renames, CancellationToken ct = default);
+
     /// <summary>删掉一艘艇。调用方负责确认它下面没有记录。</summary>
     Task DeleteAsync(Guid id, CancellationToken ct = default);
 }

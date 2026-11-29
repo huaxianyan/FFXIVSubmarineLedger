@@ -104,6 +104,12 @@ public sealed partial class CharacterManagerViewModel(
         {
             StatusMessage = exception.Message;
         }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // 数据库约束之类的意外不该冒到全局异常处理，那会弹「程序启动失败」——
+            // 用户看到「启动失败」只会以为程序坏了，实际只是一次保存没成。
+            StatusMessage = Loc.Format("characters.saveFailed", exception.Message);
+        }
     }
 
     /// <summary>

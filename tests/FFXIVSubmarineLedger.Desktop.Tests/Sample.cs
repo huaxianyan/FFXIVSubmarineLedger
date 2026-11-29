@@ -90,6 +90,9 @@ internal static class Sample
         public Task UpdateAsync(Submarine submarine, CancellationToken ct = default) => Task.CompletedTask;
 
         public Task DeleteAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task RenameAsync(IReadOnlyList<SubmarineRename> renames, CancellationToken ct = default) =>
+            Task.CompletedTask;
     }
 
     private sealed class FakeCharacters : ICharacterRepository

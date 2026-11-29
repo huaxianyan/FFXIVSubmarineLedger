@@ -73,7 +73,7 @@ internal static class Program
             StartupDiagnostics.RecordException("界面启动", exception);
             StartupDiagnostics.ShowError(
                 "FFXIV Submarine Ledger",
-                $"程序启动失败。\n\n{exception.Message}\n\n日志：{StartupDiagnostics.LogPath}");
+                $"程序出错了，需要重新打开。\n\n{exception.Message}\n\n日志：{StartupDiagnostics.LogPath}");
             throw;
         }
     }

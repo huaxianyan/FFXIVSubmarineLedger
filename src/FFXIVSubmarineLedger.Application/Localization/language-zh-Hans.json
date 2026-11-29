@@ -30,6 +30,7 @@
   "characters.default": "默认",
   "characters.submarinePlaceholder": "艇名 {0}（可留空）",
   "characters.rosterSaved": "已保存「{0}」。",
+  "characters.saveFailed": "保存失败：{0}",
   "characters.edit": "编辑",
   "characters.saveEdit": "保存",
   "characters.cancelEdit": "取消",

@@ -64,6 +64,43 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
         });
     }
 
+    public Task RenameAsync(IReadOnlyList<SubmarineRename> renames, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(renames);
+
+        if (renames.Count == 0)
+            return Task.CompletedTask;
+
+        using SqliteConnection connection = database.Open();
+        using SqliteTransaction transaction = connection.BeginTransaction();
+
+        // 第一步：全部先挪到事务内唯一的临时名，把所有目标名字腾出来。
+        // 互换（A→B、B→A）和轮换（A→B、B→C、C→A）直接写最终名都会撞上另一艘。
+        foreach (SubmarineRename rename in renames)
+            SetName(connection, transaction, rename.Id, "__tmp-" + rename.Id.ToString("N"));
+
+        // 第二步：改成最终名字。临时名只在事务里存在，外面看不到。
+        foreach (SubmarineRename rename in renames)
+            SetName(connection, transaction, rename.Id, rename.Name);
+
+        transaction.Commit();
+        return Task.CompletedTask;
+    }
+
+    private static void SetName(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        Guid id,
+        string name)
+    {
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "UPDATE submarines SET name = $name WHERE id = $id;";
+        command.Parameters.AddWithValue("$id", id.ToString());
+        command.Parameters.AddWithValue("$name", name);
+        command.ExecuteNonQuery();
+    }
+
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
         using SqliteConnection connection = database.Open();

@@ -6,6 +6,14 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 
 近期工作重心：等真实收艇样本反馈，按「未命中」与「未标明艇」两类问题补词表和归属判定。
 
+## STATUS-015：两艘艇互换名字不再报唯一约束（2026-11-29）
+
+- 用户想把艇的顺序调换，在角色页把名字对调保存，弹出「程序启动失败。SQLite Error 19: UNIQUE constraint failed: submarines.character_id, submarines.name」。
+- 原因：`RosterEditor` 逐条 `UpdateAsync`，第一条就把 A 改成 B 的名字，而 B 还占着这个名字，唯一索引立即拒绝；异常又没被角色页捕获，冒到 `Program.Main` 的兜底，弹成了「程序启动失败」。
+- 修法：新增 `ISubmarineRepository.RenameAsync`，一个事务里先把待改的艇挪到临时名（`__tmp-<guid>`）再统一写最终名，互换/轮换都能过。角色页保存改成攒一批一次提交。
+- 顺带：角色页保存捕获非校验异常，显示「保存失败：…」而不是弹启动失败；全局兜底文案改成「程序出错了，需要重新打开」。
+- 测试：`PersistenceSmokeTests.RenamingTwoSubmarinesSwapsTheirNamesInOneTransaction`（改回逐条写会挂）、`RosterEditorTests.SwappingTwoSubmarineNamesGoesThroughAsOneBatch`。Domain 211 + Desktop 35 全过。
+
 ## STATUS-014：能删掉多余的艇、不再凭空建艇（2026-11-29）
 
 - 用户反馈：先在角色页填了 4 个艇名，自动收艇时日志里是游戏默认名（`Submarine-1`..`Submarine-4`），对不上就新建了 4 艘，一个角色底下变成 8 艘。想删掉自己填的那 4 个，清空名字却报「艇名不能空着」——那条校验把清空当误操作拒绝了。

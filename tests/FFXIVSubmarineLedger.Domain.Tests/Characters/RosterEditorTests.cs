@@ -208,6 +208,26 @@ public sealed class RosterEditorTests
     }
 
     [Fact]
+    public async Task SwappingTwoSubmarineNamesGoesThroughAsOneBatch()
+    {
+        FakeCharacters characters = new();
+        FakeSubmarines submarines = new();
+        Character character = characters.Add("Tiina Branford", "Chocobo");
+        Submarine strawberry = submarines.Add(character.Id, "Strawberry");
+        Submarine blackberry = submarines.Add(character.Id, "Blackberry");
+
+        await Editor(characters, submarines).SaveAsync(
+            character.Id,
+            "Tiina Branford",
+            "Chocobo",
+            [new RosterSubmarine(strawberry.Id, "Blackberry"), new RosterSubmarine(blackberry.Id, "Strawberry")]);
+
+        Assert.Equal("Blackberry", submarines.Items.Single(x => x.Id == strawberry.Id).Name);
+        Assert.Equal("Strawberry", submarines.Items.Single(x => x.Id == blackberry.Id).Name);
+        Assert.Equal(2, submarines.Renames);
+    }
+
+    [Fact]
     public async Task ClearingAnExistingNameRemovesThatSubmarine()
     {
         FakeCharacters characters = new();
@@ -287,6 +307,8 @@ public sealed class RosterEditorTests
 
         public int Updates { get; private set; }
 
+        public int Renames { get; private set; }
+
         public Submarine Add(Guid characterId, string name)
         {
             Submarine submarine = new() { CharacterId = characterId, Name = name };
@@ -316,6 +338,26 @@ public sealed class RosterEditorTests
         public Task DeleteAsync(Guid id, CancellationToken ct = default)
         {
             Items.RemoveAll(x => x.Id == id);
+            return Task.CompletedTask;
+        }
+
+        /// <summary>
+        /// 内存里没有唯一索引，但为了跟真库行为一致，先全部挪到临时名再写最终名：
+        /// 「互换名字」的测试才真的在验批量语义，而不是碰巧能过。
+        /// </summary>
+        public Task RenameAsync(IReadOnlyList<SubmarineRename> renames, CancellationToken ct = default)
+        {
+            foreach (SubmarineRename rename in renames)
+            {
+                Submarine? submarine = Items.FirstOrDefault(x => x.Id == rename.Id);
+                Assert.NotNull(submarine);
+                submarine!.Name = "__tmp-" + rename.Id.ToString("N");
+            }
+
+            foreach (SubmarineRename rename in renames)
+                Items.First(x => x.Id == rename.Id).Name = rename.Name;
+
+            Renames += renames.Count;
             return Task.CompletedTask;
         }
     }

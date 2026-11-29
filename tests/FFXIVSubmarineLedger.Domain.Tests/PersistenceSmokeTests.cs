@@ -88,6 +88,31 @@ public sealed class PersistenceSmokeTests : IDisposable
     }
 
     [Fact]
+    public async Task RenamingTwoSubmarinesSwapsTheirNamesInOneTransaction()
+    {
+        SqliteCharacterRepository characters = new(_database);
+        Character character = new() { Name = "Alice", World = "红玉海" };
+        await characters.AddAsync(character);
+
+        SqliteSubmarineRepository submarines = new(_database);
+        Submarine strawberry = new() { CharacterId = character.Id, Name = "Strawberry" };
+        Submarine blackberry = new() { CharacterId = character.Id, Name = "Blackberry" };
+        await submarines.AddAsync(strawberry);
+        await submarines.AddAsync(blackberry);
+
+        // 逐条改的话，第一条就把名字写成另一艘正占着的，唯一索引当场报 19。
+        await submarines.RenameAsync(
+        [
+            new SubmarineRename(strawberry.Id, "Blackberry"),
+            new SubmarineRename(blackberry.Id, "Strawberry"),
+        ]);
+
+        IReadOnlyList<Submarine> reloaded = await submarines.ListAsync(character.Id);
+        Assert.Equal("Blackberry", reloaded.Single(x => x.Id == strawberry.Id).Name);
+        Assert.Equal("Strawberry", reloaded.Single(x => x.Id == blackberry.Id).Name);
+    }
+
+    [Fact]
     public async Task WritingSeveralRecordsAtOnceIsAllOrNothing()
     {
         SqliteCharacterRepository characters = new(_database);
