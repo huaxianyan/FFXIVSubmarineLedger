@@ -91,6 +91,10 @@
 - **角色卡一屏看完**：角色名、服务器、名下每艘艇的名字**横排**成小胶囊，摆在同一张卡里。缺省不写「还没有潜水艇」这类空话，没有艇就什么都不显示——中文界面也不用「潜水艦」这个日文词（2026-11-28 用户指出）。
 - **新建时就能填艇名**：添加区固定 4 个位置（游戏上限 4 艘），占位写「艇名 N（可留空）」。空着的跳过，填了就在建角色的同时把这艘登记下来——不用等第一次收艇才让名字从日志里冒出来。
 - **编辑态至少 4 个位置**：已有的艇按顺序占前几个（带当前名字），不足 4 个时补空位。空位填了名字保存时新建，空位继续空着就跳过。艇超过 4 艘时全部列出来——不能因为「游戏上限 4 艘」就把多出来的藏起来，那样用户既看不到也删不掉。
+- **`AppContext.BaseDirectory` 末尾带分隔符**：拿它拼路径必须 `Path.TrimEndingDirectorySeparator`。`安装目录 + ".update-backup"` 会得到「安装目录\.update-backup」，备份时边复制边枚举自己，永远复制不完——v0.1.5 → v0.1.8 的自动更新就是这么卡死的，更新器进程一直挂着、用户看不到任何提示。备份路径统一走 `WindowsDirectoryUpdate.BackupPathFor`。
+- **暂存目录只上溯一层**（`StagingDirectoryFor`）：解压目录是 `<staging>\package`，父目录才是 `<staging>`。多上溯一层就是整个 `%LocalAppData%\FFXIVSubmarineLedger\updates`，`--cleanup-update` 会把别的暂存一起删掉。
+- **更新失败必须让人看见**：更新器是主程序退出之后才跑的，静默失败等于「点了安装，程序凭空消失」。失败分支先 `Process.Start` 原来的版本，再弹原生 `MessageBoxW`，附原因和日志路径。
+- **目录复制禁止目标在源内部**：`DirectoryMirror.Copy` 直接抛 `InvalidOperationException`，别让它卡在枚举上。
 - **显示顺序由玩家拖出来**：`submarines.sort_order`（老库靠 `EnsureColumn` 补列），读取 `ORDER BY sort_order, name`，新登记的艇排在最末（`MAX(sort_order) + 1`）。展示态的艇卡片可直接拖，落点在另一张卡片上就插到那一格，**松手立刻写库**（`SaveOrderAsync`），不依赖「保存」按钮——日志里没有「第几艘」，顺序只能由用户定。编辑态不接拖动：那里每个位置都是输入框，拖动会抢走选文字的操作。
 - **Avalonia 12 的拖放 API 换了一套**：`DataObject` / `DragDrop.DoDragDrop` 都没了，现在是 `DataTransfer` + `DataTransferItem.Create(DataFormat.CreateInProcessFormat<T>(...), value)` + `DragDrop.DoDragDropAsync(PointerPressedEventArgs, IDataTransfer, ...)`；`DragEventArgs.Data` 改成 `DataTransfer`，`DragOver`/`Drop` 是附加事件，XAML 里挂不上，只能 `AddHandler(DragDrop.DropEvent, ...)`。
 - **改名必须整批提交**（`ISubmarineRepository.RenameAsync`）：两艘互换、三艘轮换时逐条 `UPDATE` 会撞 `UNIQUE (character_id, name)`——第一条就把名字写成另一艘还占着的，SQLite 当场报 19。做法是一个事务里先把所有要改的艇挪到临时名（`__tmp-<guid>`），再统一写最终名。回归测试 `PersistenceSmokeTests.RenamingTwoSubmarinesSwapsTheirNamesInOneTransaction`（改成逐条写会挂，验证过）。

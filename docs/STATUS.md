@@ -6,6 +6,16 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 
 近期工作重心：等真实收艇样本反馈，按「未命中」与「未标明艇」两类问题补词表和归属判定。
 
+## STATUS-017：自动更新装不上的两个路径 bug（2026-11-29）
+
+- 用户反馈：v0.1.5 点「下载并安装」，结束后打开还是 v0.1.5。
+- 取证：`%LocalAppData%\FFXIVSubmarineLedger\updates\<guid>\update.log` 停在「备份 C:\...\FFXIVSubmarineLedger\ -> C:\...\FFXIVSubmarineLedger\.update-backup」，更新器进程（pid 78108）一直没退出，安装目录里多出一个空的 `.update-backup` 目录树。
+- 根因一：`AppContext.BaseDirectory` 末尾带分隔符 → `install + ".update-backup"` 变成安装目录内部的子目录 → `DirectoryMirror.Copy(install, backup)` 边复制边枚举自己，卡死。改为 `BackupPathFor`（`Path.TrimEndingDirectorySeparator`），备份落在安装目录旁边。
+- 根因二（端到端复现时才发现）：`--cleanup-update` 算暂存目录时 `GetDirectoryName` 套了两层，实际删的是 `updates` 目录本身，会连带清掉别的暂存。抽出 `StagingDirectoryFor`，只上溯一层。
+- 顺带：更新失败改为「重新打开原版本 + 原生 MessageBox 提示原因与日志路径」，之前是静默失败。
+- 验证：`DirectoryMirrorTests` 加三条（backup 路径两种写法、暂存只上溯一层、目标在源内抛错）；端到端脚本故意用带尾斜杠的安装路径跑完整更新，退出码 0、安装目录 244 个文件完整、用户自放的文件保留、暂存目录正确清理。Domain 210 + Desktop 40。
+- 现场清理：停掉卡住的更新器 pid 78108，删掉安装目录里的空 `.update-backup` 与残留暂存。
+
 ## STATUS-016：艇的顺序可以拖动调整（2026-11-29）
 
 - 用户想让艇按自己的收艇顺序排，先试着在角色页把名字对调（撞唯一索引，见 STATUS-015），最后改成要一个拖动排序。

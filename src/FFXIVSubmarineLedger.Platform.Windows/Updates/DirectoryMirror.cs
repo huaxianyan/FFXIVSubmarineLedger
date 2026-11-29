@@ -17,6 +17,16 @@ public static class DirectoryMirror
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
         ArgumentException.ThrowIfNullOrWhiteSpace(destination);
 
+        // 目标落在源里面会边复制边枚举自己，永远复制不完（备份到安装目录内部就踩过这个）。
+        string sourceFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(source));
+        string destinationFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(destination));
+
+        if (destinationFull.StartsWith(sourceFull + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"目标目录不能放在源目录里面：{sourceFull} -> {destinationFull}");
+        }
+
         Directory.CreateDirectory(destination);
 
         foreach (string directory in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))

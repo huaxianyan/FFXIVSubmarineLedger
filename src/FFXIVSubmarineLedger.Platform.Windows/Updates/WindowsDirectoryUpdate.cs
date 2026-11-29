@@ -28,6 +28,11 @@ public static class WindowsDirectoryUpdate
     /// <summary>等新版本写出启动确认的上限。慢机器冷启动也要在这个时间内进到 Main。</summary>
     private static readonly TimeSpan StartupTimeout = TimeSpan.FromSeconds(30);
 
+    private const uint MessageBoxIconError = 0x00000010;
+
+    [DllImport("user32.dll", EntryPoint = "MessageBoxW", CharSet = CharSet.Unicode)]
+    private static extern int MessageBoxW(IntPtr hWnd, string text, string caption, uint type);
+
     /// <summary>
     /// 在 <c>Program.Main</c> 最前面调用。是更新器相关参数就整个接手，返回 true 表示别再往下走。
     /// </summary>
@@ -53,6 +58,7 @@ public static class WindowsDirectoryUpdate
     private static int Apply(string planPath)
     {
         string logPath = Path.Combine(Path.GetTempPath(), "FFXIVSubmarineLedger-update-error.log");
+        string? install = null;
 
         try
         {
@@ -62,9 +68,9 @@ public static class WindowsDirectoryUpdate
 
             WaitForExit(plan.ParentProcessId, ParentExitTimeout);
 
-            string install = Path.GetFullPath(plan.InstallDirectory);
-            string package = Path.GetFullPath(plan.PackageDirectory);
-            string backup = install + BackupSuffix;
+            install = Path.TrimEndingDirectorySeparator(Path.GetFullPath(plan.InstallDirectory));
+            string package = Path.TrimEndingDirectorySeparator(Path.GetFullPath(plan.PackageDirectory));
+            string backup = BackupPathFor(install);
 
             if (!Directory.Exists(install))
                 throw new DirectoryNotFoundException($"安装目录不存在：{install}");
@@ -86,7 +92,7 @@ public static class WindowsDirectoryUpdate
                     throw new InvalidDataException("覆盖之后找不到主程序。");
 
                 // 新版本自己负责清理暂存目录：它退出后我们才释放文件句柄。
-                string staging = Path.GetDirectoryName(Path.GetDirectoryName(package))!;
+                string staging = StagingDirectoryFor(package);
                 Log(logPath, $"启动新版本 {executable}");
                 using Process started = Process.Start(new ProcessStartInfo(executable)
                 {
@@ -111,6 +117,7 @@ public static class WindowsDirectoryUpdate
             {
                 Log(logPath, "覆盖失败，开始回滚：" + exception);
                 Rollback(install, backup, logPath);
+                ReportFailure(install, exception.Message, logPath);
                 return 1;
             }
         }
@@ -118,11 +125,71 @@ public static class WindowsDirectoryUpdate
         {
             Log(logPath, "更新失败：" + exception);
             Log(Path.Combine(Path.GetTempPath(), "FFXIVSubmarineLedger-update-error.log"), exception.ToString());
+            ReportFailure(install, exception.Message, logPath);
             return 1;
         }
     }
 
-    /// <summary>把备份整份盖回去，再把旧版本拉起来。回滚本身失败只能留日志了。</summary>
+    /// <summary>
+    /// 更新器是主程序退出后才跑的，失败时用户面前什么都没有——不吭声就等于「点了安装，程序没了」。
+    /// 所以这里先把它拉起来，再弹一个原生提示：哪怕自动更新不成，人也要知道发生了什么、日志在哪。
+    /// </summary>
+    private static void ReportFailure(string? install, string reason, string logPath)
+    {
+        if (install is not null)
+        {
+            string executable = Path.Combine(install, UpdatePackage.ExecutableName);
+            if (File.Exists(executable))
+            {
+                try
+                {
+                    Log(logPath, "重新启动原来的版本");
+                    Process.Start(new ProcessStartInfo(executable)
+                    {
+                        UseShellExecute = false,
+                        WorkingDirectory = install,
+                    });
+                }
+                catch (Exception exception) when (exception is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                    Log(logPath, "重新启动原来的版本失败：" + exception.Message);
+                }
+            }
+        }
+
+        try
+        {
+            _ = MessageBoxW(
+                IntPtr.Zero,
+                $"这次更新没有完成，程序已回到原来的版本。{Environment.NewLine}{Environment.NewLine}"
+                + $"原因：{reason}{Environment.NewLine}{Environment.NewLine}"
+                + $"日志：{logPath}{Environment.NewLine}"
+                + "也可以到 GitHub 发布页手动下载新版本。",
+                "FFXIV 潜艇记账 · 更新未完成",
+                MessageBoxIconError);
+        }
+        catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException)
+        {
+            Log(logPath, "弹失败提示失败：" + exception.Message);
+        }
+    }
+
+    /// <summary>
+    /// 暂存目录 = 解压目录的父目录，也就是放 update-plan.json 和 started.txt 的那一层。
+    /// 只上溯一层：再往上就是整个 updates 目录，清理时会连别的暂存一起删掉。
+    /// </summary>
+    public static string StagingDirectoryFor(string packageDirectory) =>
+        Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(packageDirectory)))
+        ?? throw new InvalidOperationException($"解压目录没有父目录：{packageDirectory}");
+
+    /// <summary>
+    /// 备份目录放在安装目录**旁边**。安装目录来自 <c>AppContext.BaseDirectory</c>，末尾带分隔符，
+    /// 直接把后缀拼上去会得到「安装目录\.update-backup」——复制时自己套自己，卡死在备份这一步。
+    /// </summary>
+    public static string BackupPathFor(string installDirectory) =>
+        Path.TrimEndingDirectorySeparator(Path.GetFullPath(installDirectory)) + BackupSuffix;
+
+    /// <summary>把备份整份盖回去。回滚本身失败只能留日志了。</summary>
     private static void Rollback(string install, string backup, string logPath)
     {
         try
@@ -134,17 +201,7 @@ public static class WindowsDirectoryUpdate
             }
 
             DirectoryMirror.Copy(backup, install, overwrite: true);
-
-            string executable = Path.Combine(install, UpdatePackage.ExecutableName);
-            if (File.Exists(executable))
-            {
-                Log(logPath, "已回滚，重新启动旧版本");
-                Process.Start(new ProcessStartInfo(executable)
-                {
-                    UseShellExecute = false,
-                    WorkingDirectory = install,
-                });
-            }
+            Log(logPath, "已回滚");
         }
         catch (Exception exception)
         {
@@ -281,7 +338,8 @@ public sealed class WindowsUpdateInstaller : IUpdateInstaller
 
     public WindowsUpdateInstaller(string? installDirectory = null)
     {
-        _installDirectory = Path.GetFullPath(installDirectory ?? AppContext.BaseDirectory);
+        _installDirectory = Path.TrimEndingDirectorySeparator(
+            Path.GetFullPath(installDirectory ?? AppContext.BaseDirectory));
     }
 
     public string InstallDirectory => _installDirectory;

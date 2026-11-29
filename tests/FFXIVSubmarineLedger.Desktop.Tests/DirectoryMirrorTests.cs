@@ -53,6 +53,47 @@ public sealed class DirectoryMirrorTests : IDisposable
     }
 
     [Fact]
+    public void RefusesToCopyADirectoryIntoItself()
+    {
+        string source = Path.Combine(_root, "app");
+        Directory.CreateDirectory(source);
+        File.WriteAllText(Path.Combine(source, "a.txt"), "a");
+
+        // 备份目录拼进安装目录内部就是这样：边复制边枚举自己，永远复制不完。
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(
+            () => DirectoryMirror.Copy(source, Path.Combine(source, ".update-backup")));
+
+        Assert.Contains("里面", error.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// 安装目录来自 AppContext.BaseDirectory，末尾带分隔符。备份必须落在它旁边，
+    /// 不能变成「安装目录\.update-backup」——真机上就是这么卡住的。
+    /// </summary>
+    [Theory]
+    [InlineData(@"C:\Tools\SubLedger")]
+    [InlineData(@"C:\Tools\SubLedger\")]
+    public void BackupGoesNextToTheInstallDirectory(string install)
+    {
+        Assert.Equal(
+            Path.Combine(@"C:\Tools", "SubLedger.update-backup"),
+            WindowsDirectoryUpdate.BackupPathFor(install));
+    }
+
+    /// <summary>
+    /// 暂存目录只上溯一层。多上溯一层就是整个 updates 目录，清理时会把别的暂存一起删掉。
+    /// </summary>
+    [Theory]
+    [InlineData(@"C:\Data\updates\abc123\package")]
+    [InlineData(@"C:\Data\updates\abc123\package\")]
+    public void StagingIsTheParentOfThePackageDirectory(string package)
+    {
+        Assert.Equal(
+            Path.Combine(@"C:\Data\updates", "abc123"),
+            WindowsDirectoryUpdate.StagingDirectoryFor(package));
+    }
+
+    [Fact]
     public void RefusesToOverwriteWhenNotAsked()
     {
         string source = Path.Combine(_root, "source");
