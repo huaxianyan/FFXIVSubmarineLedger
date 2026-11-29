@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Controls;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
@@ -17,6 +19,10 @@ public partial class SettingsPageView : UserControl
         base.OnDataContextChanged(e);
         if (DataContext is SettingsPageViewModel viewModel)
         {
+            // 更新器已经在等这个进程退出，装完必须真的关掉窗口，文件才替换得动。
+            viewModel.ShutdownForUpdate = () =>
+                (Avalonia.Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
+
             viewModel.EnsureLanguageSelected();
             viewModel.EnsureUpdateOptionsLoaded();
             viewModel.EnsureCatalogLoaded();

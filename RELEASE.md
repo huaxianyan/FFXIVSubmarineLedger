@@ -9,7 +9,9 @@
 
 ## 产物
 
-- `powershell -File tools/publish.ps1` → `artifacts/FFXIVSubmarineLedger-<版本>.zip` + `.sha256`（自包含目录包，约 59 MB）。
+- `powershell -File tools/publish.ps1` → `artifacts/FFXIVSubmarineLedger-win-x64.zip` + `.sha256`（自包含目录包，约 59 MB）。
+- **产物名是固定的，不带版本号**：程序内自动更新按这个名字在 Release 里找包和校验文件，改名会让自动更新静默退回手动下载。改名前先改 `UpdatePackage.FileName`。
+- Release 必须同时上传 zip 和 `.sha256` 两个附件，缺一个就只能手动下载。
 - 本机执行策略未设（等同 Restricted），跑脚本得加 `-ExecutionPolicy Bypass`：
   `powershell -NoProfile -ExecutionPolicy Bypass -File tools/publish.ps1`。
 - 脚本发现同名进程在跑就拒绝打包。用户装着旧版且正在用的时候（它跑在别的目录，互不影响），要么让用户关掉，要么单独跑一遍脚本里的命令，别直接杀掉用户的实例。

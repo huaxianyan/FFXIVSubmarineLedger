@@ -217,6 +217,67 @@ public sealed partial class SettingsPageViewModel(
         ShowResult(result);
     }
 
+    /// <summary>有新版、而且这个目录真的能写，才给「下载并安装」。</summary>
+    [ObservableProperty]
+    private bool _canInstallUpdate;
+
+    [ObservableProperty]
+    private bool _installingUpdate;
+
+    /// <summary>下载进度，例如「12.3 / 58.9 MB」。不下载时为空。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasInstallProgress))]
+    private string _installProgress = string.Empty;
+
+    public bool HasInstallProgress => InstallProgress.Length > 0;
+
+    [RelayCommand]
+    private async Task InstallUpdateAsync()
+    {
+        if (InstallingUpdate)
+            return;
+
+        InstallingUpdate = true;
+        InstallProgress = Loc.Get("settings.updateDownloadStarting");
+
+        try
+        {
+            // 下载 + 校验 + 解压可能几十秒，进度按已下载大小刷。
+            Progress<UpdateDownloadProgress> progress = new(x => InstallProgress = DescribeProgress(x));
+
+            await updates.InstallAsync(progress).ConfigureAwait(true);
+
+            UpdateStatusLabel = Loc.Get("settings.updateInstalling");
+            InstallProgress = string.Empty;
+
+            // 更新器已经在等这个进程退出；这里必须真的退，文件才替换得掉。
+            if (ShutdownForUpdate is { } shutdown)
+                shutdown();
+            else
+                Environment.Exit(0);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            UpdateStatusLabel = Loc.Format("settings.updateInstallFailed", exception.Message);
+        }
+        finally
+        {
+            InstallingUpdate = false;
+            CanInstallUpdate = updates.CanInstall && HasRelease;
+        }
+    }
+
+    /// <summary>退出程序，让更新器接管。由窗口层注入。</summary>
+    public Action? ShutdownForUpdate { get; set; }
+
+    private static string DescribeProgress(UpdateDownloadProgress progress) =>
+        progress.Total is { } total && total > 0
+            ? Loc.Format("settings.updateDownloadProgress", Megabytes(progress.Downloaded), Megabytes(total))
+            : Loc.Format("settings.updateDownloaded", Megabytes(progress.Downloaded));
+
+    private static string Megabytes(long bytes) =>
+        (bytes / 1024.0 / 1024.0).ToString("0.0", CultureInfo.InvariantCulture);
+
     [RelayCommand]
     private void OpenRelease()
     {
@@ -291,6 +352,7 @@ public sealed partial class SettingsPageViewModel(
     {
         _release = result.Release;
         HasRelease = result.Status == UpdateStatus.Available && result.Release is not null;
+        CanInstallUpdate = HasRelease && result.Release!.CanUpdate && updates.CanInstall;
 
         UpdateStatusLabel = result.Status switch
         {

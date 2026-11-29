@@ -5,7 +5,19 @@ namespace FFXIVSubmarineLedger.Application.Updates;
 /// <param name="TagName">原始 tag，如 <c>v0.2.0</c>。</param>
 /// <param name="HtmlUrl">发布页地址，用户点「打开发布页」就到这里。</param>
 /// <param name="PublishedAt">发布时间，没有就为 null。</param>
-public sealed record ReleaseInfo(string Version, string TagName, string HtmlUrl, DateTimeOffset? PublishedAt);
+/// <param name="PackageUrl">更新包（zip）的下载地址；这一版没传包时为 null。</param>
+/// <param name="ChecksumUrl">校验文件的下载地址；这一版没传校验文件时为 null。</param>
+public sealed record ReleaseInfo(
+    string Version,
+    string TagName,
+    string HtmlUrl,
+    DateTimeOffset? PublishedAt,
+    string? PackageUrl = null,
+    string? ChecksumUrl = null)
+{
+    /// <summary>能自动更新：包和校验文件都在。</summary>
+    public bool CanUpdate => PackageUrl is not null && ChecksumUrl is not null;
+}
 
 public enum UpdateStatus
 {

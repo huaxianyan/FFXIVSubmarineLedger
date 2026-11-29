@@ -106,7 +106,7 @@
 - xUnit
 - 模块化单体：`Domain` / `Application` / `Infrastructure` / `Platform.Windows` / `Desktop`
 - 界面文案暂用硬编码简体中文；`.resx` 本地化暂不引入
-- 发布：`tools/publish.ps1` 打自包含目录包 → 去掉 PDB → 压缩为 `artifacts/FFXIVSubmarineLedger-<版本>.zip` → 生成同名 `.sha256`。只有 win-x64 一个包，所以文件名不带架构段。**不用单文件发布**：Tesseract 的本地库加载器（InteropDotNet）靠 `Assembly.Location` 拼路径，单文件打包后那是空值，构造引擎时直接抛空引用；实测已确认，不是猜测。自包含目录包比单文件大（约 54 MB），换来的是一钥直接能跑。
+- 发布：`tools/publish.ps1` 打自包含目录包 → 去掉 PDB → 压缩为 `artifacts/FFXIVSubmarineLedger-win-x64.zip` → 生成同名 `.sha256`。文件名固定、不带版本号：自动更新按这个名字在 Release 里找包，改了要同步改 `UpdatePackage.FileName`。**不用单文件发布**：Tesseract 的本地库加载器（InteropDotNet）靠 `Assembly.Location` 拼路径，单文件打包后那是空值，构造引擎时直接抛空引用；实测已确认，不是猜测。自包含目录包比单文件大（约 54 MB），换来的是一钥直接能跑。
 - 许可证：GPL-3.0-only
 
 **图像与文本识别**：
@@ -280,8 +280,11 @@ IChatLogParser.TryParse(LogLine line, out LootEntry entry)
 - **铺开的位置**：统计页四张指标卡、三种占比行（角色/艇/道具）、已入账记录行、趋势图纵轴、记账页的合计与存盘提示。CSV 与备份里仍是原始整数（那是数据，不是展示）。
 - **容量实测量级**：每天 4 笔记录 / 13 条明细的节奏下，一年 **约 1.2 MB**（1460 笔、5840 条明细，约 216 B/明细、864 B/记录），十年约 11 MB。`VACUUM` 后一年 1.15 MB、十年 11 MB。数据库放在 `%LocalAppData%`，这个量级几十年都不需要担心。
 
-### 更新检查与代理
+### 更新检查、代理与自动更新
 
+- **自动更新**：检查到新版后，设置页出现「下载并安装」。下载 `FFXIVSubmarineLedger-win-x64.zip`、流式算 SHA-256 与发布页的 `.sha256` 比对、解压到 `%LocalAppData%\FFXIVSubmarineLedger\updates\<guid>`；随后用**新版本自己**当更新器（`--apply-update <计划>`），主程序退出，更新器等父进程退出后备份整个程序目录、整份覆盖、启动新版本。新版本在 `Main` 第一行写 `started.txt`，更新器靠它判断「真的起来了」而不是「进程还挂着」——.NET host 起不来时会弹错误框，光看进程存活会把失败当成功。新版本启动后 5 秒内退出、或 30 秒内没写确认文件，都回滚到备份并重启旧版本。
+- **不改分发形态**：仍然是「解压到任意目录即用」。安装目录取自 `AppContext.BaseDirectory`，覆盖前先探测可写（装到 Program Files 这类地方只提示手动下载，不请求管理员权限）。数据在 `%LocalAppData%\FFXIVSubmarineLedger`，更新不碰。
+- **只覆盖、不删除**：旧版本多出来的文件留在原地，用户自己放在程序目录里的东西也不会被删。
 - **只查版本号**：`GET https://api.github.com/repos/huaxianyan/FFXIVSubmarineLedger/releases/latest`，比对 `tag_name` 与当前版本。不下载、不安装、不上传任何东西。
 - 启动时查一次（可在设置页关掉），设置页也能手动查；两处走同一个 `UpdateService`，共享上次结果。
 - **语义边界**：仓库还没发过正式版时 GitHub 回 404，这按「已是最新」处理，不算失败。失败分三类并分别出文案：连不上（网络/代理/超时）、HTTP 非 2xx、响应读不懂。
@@ -523,7 +526,7 @@ M3 与统计页主体已完成。剩下的按价值排序：
 10. ~~设置页与 JSON 备份导出/导入~~：已完成（导入整体替换，导入前自动存一份）。
 11. ~~发布：可分发打包~~：已完成（`tools/publish.ps1`，自包含目录包 + zip + sha256）。
 12. GitHub Release：发布说明（按仓库约定的 `docs/release-notes/v<版本>.md`）与工作流，待做。
-13. 自动更新。
+13. ~~自动更新~~：已完成（下载 + 校验 + 整目录替换 + 回滚）。
 14. 词表更新入口（M4）：重新拉取或用户补充。
 15. 按部队拆分的统计（需先有部队管理界面）。
 

@@ -65,12 +65,19 @@
                         <Button Content="{loc:Tr settings.checkNow}" Command="{Binding CheckNowCommand}" />
                         <Button Content="{loc:Tr settings.openRelease}" Command="{Binding OpenReleaseCommand}"
                                 IsVisible="{Binding HasRelease}" />
+                        <Button Content="{loc:Tr settings.installUpdate}"
+                                Command="{Binding InstallUpdateCommand}"
+                                IsVisible="{Binding CanInstallUpdate}"
+                                IsEnabled="{Binding !InstallingUpdate}" />
                         <CheckBox Content="{loc:Tr settings.autoCheck}" IsChecked="{Binding CheckForUpdates}"
                                   VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
                                IsVisible="{Binding HasUpdateStatus}"
                                Text="{Binding UpdateStatusLabel}" />
+                    <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
+                               IsVisible="{Binding HasInstallProgress}"
+                               Text="{Binding InstallProgress}" />
                 </StackPanel>
             </Border>
 

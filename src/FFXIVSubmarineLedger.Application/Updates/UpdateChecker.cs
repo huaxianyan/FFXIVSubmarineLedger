@@ -89,6 +89,43 @@ public sealed class UpdateChecker(
             publishedAt = parsed;
         }
 
-        return new ReleaseInfo(AppVersion.Describe(version), tag, htmlUrl, publishedAt);
+        (string? packageUrl, string? checksumUrl) = ParseAssets(root);
+
+        return new ReleaseInfo(AppVersion.Describe(version), tag, htmlUrl, publishedAt, packageUrl, checksumUrl);
+    }
+
+    /// <summary>
+    /// 从 assets 里挑更新包和它的校验文件。名字必须完全对得上，
+    /// 这样发布流程换了产物名时只会「不能自动更新」，不会下到别的东西。
+    /// </summary>
+    private static (string? PackageUrl, string? ChecksumUrl) ParseAssets(JsonElement root)
+    {
+        if (!root.TryGetProperty("assets", out JsonElement assets) || assets.ValueKind != JsonValueKind.Array)
+            return (null, null);
+
+        string? packageUrl = null;
+        string? checksumUrl = null;
+
+        foreach (JsonElement asset in assets.EnumerateArray())
+        {
+            if (asset.ValueKind != JsonValueKind.Object)
+                continue;
+
+            string? name = asset.TryGetProperty("name", out JsonElement nameElement) ? nameElement.GetString() : null;
+            string? url = asset.TryGetProperty("browser_download_url", out JsonElement urlElement)
+                ? urlElement.GetString()
+                : null;
+
+            if (name is null || url is null)
+                continue;
+
+            if (name.Equals(UpdatePackage.FileName, StringComparison.Ordinal))
+                packageUrl = url;
+            else if (name.Equals(UpdatePackage.FileName + ".sha256", StringComparison.Ordinal))
+                checksumUrl = url;
+        }
+
+        // 只给一半的发布（比如只传了 zip）不算能自动更新，宁可退回手动下载。
+        return packageUrl is not null && checksumUrl is not null ? (packageUrl, checksumUrl) : (null, null);
     }
 }

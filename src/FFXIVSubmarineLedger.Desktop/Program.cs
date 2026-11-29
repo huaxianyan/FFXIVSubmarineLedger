@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Win32;
 using FFXIVSubmarineLedger.Desktop.Services;
 using FFXIVSubmarineLedger.Platform.Windows;
+using FFXIVSubmarineLedger.Platform.Windows.Updates;
 
 namespace FFXIVSubmarineLedger.Desktop;
 
@@ -10,6 +11,14 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // 更新器先拦：它必须在任何 UI、单实例锁、日志初始化之前跑完，
+        // 因为这时候主程序已经退出，程序目录正在被替换。
+        if (WindowsDirectoryUpdate.TryRun(args, out int updateExitCode))
+        {
+            Environment.ExitCode = updateExitCode;
+            return;
+        }
+
         // 开发期命令先拦，拦到就不进 UI 循环。
         if (DumpLinesCommand.TryParse(args, out string imagePath, out string outputPath))
         {

@@ -9,6 +9,7 @@ using FFXIVSubmarineLedger.Infrastructure.Catalog;
 using FFXIVSubmarineLedger.Domain.Settings;
 using FFXIVSubmarineLedger.Infrastructure.Persistence;
 using FFXIVSubmarineLedger.Platform.Windows;
+using FFXIVSubmarineLedger.Platform.Windows.Updates;
 
 namespace FFXIVSubmarineLedger.Desktop;
 
@@ -38,13 +39,15 @@ public sealed class ApplicationComposition
         Backup = new BackupService(new SqliteBackupStore(database));
 
         Version currentVersion = Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(0, 1, 0);
+        HttpClient BuildClient(ProxyMode mode, ProxyProtocol protocol, string? host, int port) =>
+            new(ProxySelector.CreateHandler(mode, protocol, host, port));
+
         Updates = new UpdateService(
-            new UpdateChecker(
-                RepositorySlug,
-                (mode, protocol, host, port) =>
-                    new HttpClient(ProxySelector.CreateHandler(mode, protocol, host, port))),
+            new UpdateChecker(RepositorySlug, BuildClient),
             Settings,
-            currentVersion);
+            currentVersion,
+            new WindowsUpdateInstaller(),
+            BuildClient);
 
         // 界面语言在开窗之前就要定下来，否则首屏会闪一下默认语言。
         AppSettings settings = Settings.GetAsync().GetAwaiter().GetResult();

@@ -1,0 +1,344 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Text;
+using FFXIVSubmarineLedger.Application.Updates;
+
+namespace FFXIVSubmarineLedger.Platform.Windows.Updates;
+
+/// <summary>
+/// 目录级自替换。Windows 不允许覆盖正在运行的 EXE，所以主程序把「新版本目录」
+/// 解压好、写一份计划，再让新版本自己以更新器身份跑起来；主程序退出后它才动文件。
+///
+/// 和单文件版（FFXIVConfigManager）的差别只有一处：这里换的是整个程序目录，
+/// 所以要先把旧目录整份备份，失败时才能原地还原。
+/// </summary>
+public static class WindowsDirectoryUpdate
+{
+    private const string ApplySwitch = "--apply-update";
+    private const string CleanupSwitch = "--cleanup-update";
+    private const string BackupSuffix = ".update-backup";
+
+    /// <summary>等主程序退出最多 2 分钟；再久就不像是「正在关闭」了。</summary>
+    private static readonly TimeSpan ParentExitTimeout = TimeSpan.FromSeconds(120);
+
+    /// <summary>新版本启动后要活过这段时间才算更新成功，否则回滚。</summary>
+    private static readonly TimeSpan StartupProbe = TimeSpan.FromSeconds(5);
+
+    /// <summary>等新版本写出启动确认的上限。慢机器冷启动也要在这个时间内进到 Main。</summary>
+    private static readonly TimeSpan StartupTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// 在 <c>Program.Main</c> 最前面调用。是更新器相关参数就整个接手，返回 true 表示别再往下走。
+    /// </summary>
+    public static bool TryRun(string[] args, out int exitCode)
+    {
+        exitCode = 0;
+
+        if (args.Length >= 2 && args[0].Equals(ApplySwitch, StringComparison.Ordinal))
+        {
+            exitCode = Apply(args[1]);
+            return true;
+        }
+
+        if (args.Length >= 3 && args[0].Equals(CleanupSwitch, StringComparison.Ordinal))
+        {
+            Cleanup(args[1], args[2]);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static int Apply(string planPath)
+    {
+        string logPath = Path.Combine(Path.GetTempPath(), "FFXIVSubmarineLedger-update-error.log");
+
+        try
+        {
+            UpdatePackage.Plan plan = UpdatePackage.Plan.Read(planPath);
+            logPath = plan.LogPath;
+            Log(logPath, $"更新器启动，pid={Environment.ProcessId}，等父进程 {plan.ParentProcessId} 退出");
+
+            WaitForExit(plan.ParentProcessId, ParentExitTimeout);
+
+            string install = Path.GetFullPath(plan.InstallDirectory);
+            string package = Path.GetFullPath(plan.PackageDirectory);
+            string backup = install + BackupSuffix;
+
+            if (!Directory.Exists(install))
+                throw new DirectoryNotFoundException($"安装目录不存在：{install}");
+
+            if (!Directory.Exists(package))
+                throw new DirectoryNotFoundException($"解压目录不存在：{package}");
+
+            Log(logPath, $"备份 {install} -> {backup}");
+            DirectoryMirror.Delete(backup);
+            DirectoryMirror.Copy(install, backup);
+
+            try
+            {
+                Log(logPath, "覆盖程序目录");
+                DirectoryMirror.Copy(package, install, overwrite: true);
+
+                string executable = Path.Combine(install, UpdatePackage.ExecutableName);
+                if (!File.Exists(executable))
+                    throw new InvalidDataException("覆盖之后找不到主程序。");
+
+                // 新版本自己负责清理暂存目录：它退出后我们才释放文件句柄。
+                string staging = Path.GetDirectoryName(Path.GetDirectoryName(package))!;
+                Log(logPath, $"启动新版本 {executable}");
+                using Process started = Process.Start(new ProcessStartInfo(executable)
+                {
+                    UseShellExecute = false,
+                    WorkingDirectory = install,
+                    Arguments = string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"{CleanupSwitch} \"{staging}\" {Environment.ProcessId}"),
+                }) ?? throw new InvalidOperationException("新版本没能启动。");
+
+                // 光看进程活着不够：.NET 起不来时会弹个错误框挂着，进程一直在但界面没有。
+                // 让新版本自己在 Main 一进来就写个确认文件，写了才算真的起来了。
+                if (!WaitForStartup(staging, started, StartupTimeout))
+                    throw new InvalidOperationException("新版本没有完成启动。");
+
+                Log(logPath, "更新成功，删除备份");
+                DirectoryMirror.Delete(backup);
+                TryDelete(planPath);
+                return 0;
+            }
+            catch (Exception exception)
+            {
+                Log(logPath, "覆盖失败，开始回滚：" + exception);
+                Rollback(install, backup, logPath);
+                return 1;
+            }
+        }
+        catch (Exception exception)
+        {
+            Log(logPath, "更新失败：" + exception);
+            Log(Path.Combine(Path.GetTempPath(), "FFXIVSubmarineLedger-update-error.log"), exception.ToString());
+            return 1;
+        }
+    }
+
+    /// <summary>把备份整份盖回去，再把旧版本拉起来。回滚本身失败只能留日志了。</summary>
+    private static void Rollback(string install, string backup, string logPath)
+    {
+        try
+        {
+            if (!Directory.Exists(backup))
+            {
+                Log(logPath, "没有备份可用，回滚跳过");
+                return;
+            }
+
+            DirectoryMirror.Copy(backup, install, overwrite: true);
+
+            string executable = Path.Combine(install, UpdatePackage.ExecutableName);
+            if (File.Exists(executable))
+            {
+                Log(logPath, "已回滚，重新启动旧版本");
+                Process.Start(new ProcessStartInfo(executable)
+                {
+                    UseShellExecute = false,
+                    WorkingDirectory = install,
+                });
+            }
+        }
+        catch (Exception exception)
+        {
+            Log(logPath, "回滚失败：" + exception);
+        }
+    }
+
+    /// <summary>新版本启动后清理暂存目录。更新器进程退出前不能删它自己的 exe。</summary>
+    private static void Cleanup(string stagingDirectory, string updaterPid)
+    {
+        // 第一件事就是告诉更新器「Main 真的进来了」，它靠这个判断更新有没有成功。
+        // 放在这里而不是 UI 初始化之后：.NET host 起不来、程序集加载失败时这里根本不会执行。
+        TryWriteMarker(Path.Combine(stagingDirectory, "started.txt"));
+
+        if (int.TryParse(updaterPid, NumberStyles.Integer, CultureInfo.InvariantCulture, out int pid))
+            WaitForExit(pid, TimeSpan.FromSeconds(60));
+
+        // 刚启动的进程可能还占着文件，删不掉就算了，下次更新会重新建目录。
+        for (int attempt = 0; attempt < 10; attempt++)
+        {
+            try
+            {
+                DirectoryMirror.Delete(stagingDirectory);
+                return;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(200);
+            }
+        }
+    }
+
+    private static void WaitForExit(int pid, TimeSpan timeout)
+    {
+        try
+        {
+            using Process process = Process.GetProcessById(pid);
+            if (!process.WaitForExit((int)timeout.TotalMilliseconds))
+                throw new TimeoutException($"进程 {pid} 在 {timeout.TotalSeconds:0} 秒内没有退出。");
+        }
+        catch (ArgumentException)
+        {
+            // 进程已经没了，正是我们要的状态。
+        }
+    }
+
+    /// <summary>等新版本写出启动确认，再确认它没有马上退出。</summary>
+    private static bool WaitForStartup(string staging, Process process, TimeSpan timeout)
+    {
+        string marker = Path.Combine(staging, "started.txt");
+        DateTime deadline = DateTime.UtcNow + timeout;
+
+        while (DateTime.UtcNow < deadline)
+        {
+            if (File.Exists(marker))
+                return Alive(process, StartupProbe);
+
+            if (process.HasExited)
+                return false;
+
+            Thread.Sleep(200);
+        }
+
+        return false;
+    }
+
+    private static void TryWriteMarker(string path)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, DateTimeOffset.Now.ToString("o", CultureInfo.InvariantCulture));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // 写不出来就是「没启动成功」，更新器会回滚，这正是想要的结果。
+        }
+    }
+
+    private static bool Alive(Process process, TimeSpan probe)
+    {
+        try
+        {
+            if (process.WaitForExit((int)probe.TotalMilliseconds))
+                return false;
+
+            return !process.HasExited;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // 删不掉不影响更新结果。
+        }
+    }
+
+    private static void Log(string path, string message)
+    {
+        try
+        {
+            string? directory = Path.GetDirectoryName(path);
+            if (directory is not null)
+                Directory.CreateDirectory(directory);
+
+            File.AppendAllText(
+                path,
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss.fff} {message}{Environment.NewLine}"),
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // 日志写不进去也不能影响更新本身。
+        }
+    }
+}
+
+/// <summary>把「下载好的新版本」交给更新器。目录不可写时明确说不能装，不硬来。</summary>
+public sealed class WindowsUpdateInstaller : IUpdateInstaller
+{
+    private readonly string _installDirectory;
+
+    public WindowsUpdateInstaller(string? installDirectory = null)
+    {
+        _installDirectory = Path.GetFullPath(installDirectory ?? AppContext.BaseDirectory);
+    }
+
+    public string InstallDirectory => _installDirectory;
+
+    public bool CanInstall =>
+        File.Exists(Path.Combine(_installDirectory, UpdatePackage.ExecutableName))
+        && File.Exists(Path.Combine(_installDirectory, UpdatePackage.CoreAssemblyName));
+
+    public bool CanWriteInstallDirectory
+    {
+        get
+        {
+            if (!CanInstall)
+                return false;
+
+            try
+            {
+                string probe = Path.Combine(_installDirectory, $".write-probe-{Guid.NewGuid():N}");
+                File.WriteAllText(probe, string.Empty);
+                File.Delete(probe);
+                return true;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+    }
+
+    /// <summary>
+    /// 写计划、拉起更新器，并确认它真的活着再返回——调用方紧接着就会退出，
+    /// 这一步失败就没人替换文件了，程序会凭空消失。
+    /// </summary>
+    public void Launch(PreparedUpdate update)
+    {
+        ArgumentNullException.ThrowIfNull(update);
+
+        string staging = Path.GetDirectoryName(update.PackageDirectory)
+            ?? throw new InvalidOperationException("暂存目录不对。");
+
+        string planPath = Path.Combine(staging, "update-plan.json");
+        string logPath = Path.Combine(staging, "update.log");
+
+        new UpdatePackage.Plan(Environment.ProcessId, _installDirectory, update.PackageDirectory, logPath)
+            .Write(planPath);
+
+        using Process updater = Process.Start(new ProcessStartInfo(update.ExecutablePath)
+        {
+            UseShellExecute = false,
+            WorkingDirectory = update.PackageDirectory,
+            Arguments = $"--apply-update \"{planPath}\"",
+        }) ?? throw new InvalidOperationException("更新器没能启动。");
+
+        // 等它过完「读计划」这一步：连计划都读不出来的话，主程序不能退出。
+        Thread.Sleep(1500);
+
+        if (updater.HasExited)
+            throw new InvalidOperationException($"更新器启动后立刻退出了（退出码 {updater.ExitCode}）。");
+    }
+}
