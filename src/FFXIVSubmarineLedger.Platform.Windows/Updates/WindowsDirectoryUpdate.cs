@@ -48,8 +48,10 @@ public static class WindowsDirectoryUpdate
 
         if (args.Length >= 3 && args[0].Equals(CleanupSwitch, StringComparison.Ordinal))
         {
-            Cleanup(args[1], args[2]);
-            return true;
+            // 返回 false 而不是 true：这个进程就是更新后的新版本，清理完要接着把界面打开。
+            // 之前这里 return true，等于「更新完程序自己关掉」，用户会以为出事了。
+            CleanupInBackground(args[1], args[2]);
+            return false;
         }
 
         return false;
@@ -209,29 +211,43 @@ public static class WindowsDirectoryUpdate
         }
     }
 
-    /// <summary>新版本启动后清理暂存目录。更新器进程退出前不能删它自己的 exe。</summary>
-    private static void Cleanup(string stagingDirectory, string updaterPid)
+    /// <summary>
+    /// 新版本启动后清理暂存目录。只有写启动确认这一步是同步的——更新器全靠它判断更新成没成，
+    /// 所以必须放在 UI 初始化之前，.NET host 起不来时这里根本不会执行。
+    /// 等更新器退出、删目录都丢到后台：更新器要等我们「活着」几秒才算成功，
+    /// 主线程在这儿干等的话，用户看到的是「程序关了，半天不出窗口」。
+    /// </summary>
+    private static void CleanupInBackground(string stagingDirectory, string updaterPid)
     {
-        // 第一件事就是告诉更新器「Main 真的进来了」，它靠这个判断更新有没有成功。
-        // 放在这里而不是 UI 初始化之后：.NET host 起不来、程序集加载失败时这里根本不会执行。
         TryWriteMarker(Path.Combine(stagingDirectory, "started.txt"));
 
-        if (int.TryParse(updaterPid, NumberStyles.Integer, CultureInfo.InvariantCulture, out int pid))
-            WaitForExit(pid, TimeSpan.FromSeconds(60));
-
-        // 刚启动的进程可能还占着文件，删不掉就算了，下次更新会重新建目录。
-        for (int attempt = 0; attempt < 10; attempt++)
+        ThreadPool.QueueUserWorkItem(_ =>
         {
             try
             {
-                DirectoryMirror.Delete(stagingDirectory);
-                return;
+                if (int.TryParse(updaterPid, NumberStyles.Integer, CultureInfo.InvariantCulture, out int pid))
+                    WaitForExit(pid, TimeSpan.FromSeconds(60));
+
+                // 刚启动的进程可能还占着文件，删不掉就算了，下次更新会重新建目录。
+                for (int attempt = 0; attempt < 10; attempt++)
+                {
+                    try
+                    {
+                        DirectoryMirror.Delete(stagingDirectory);
+                        return;
+                    }
+                    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                    {
+                        Thread.Sleep(200);
+                    }
+                }
             }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-                Thread.Sleep(200);
+                // 后台清理失败不能把正常启动的程序带下去；残留的暂存目录下次更新时会重建。
+                Debug.WriteLine($"清理暂存目录失败：{exception}");
             }
-        }
+        });
     }
 
     private static void WaitForExit(int pid, TimeSpan timeout)

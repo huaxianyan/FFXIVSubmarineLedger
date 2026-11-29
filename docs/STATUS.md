@@ -6,6 +6,14 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 
 近期工作重心：等真实收艇样本反馈，按「未命中」与「未标明艇」两类问题补词表和归属判定。
 
+## STATUS-018：更新装完不会自己重新打开（2026-11-29）
+
+- 用户反馈：更新成功了，但程序自动关闭后不再启动，让人以为出了问题。
+- 根因：`--cleanup-update` 分支在 `TryRun` 里做完清理就 `return true`，`Program.Main` 直接返回——这个进程就是更新后的新版本，等于「更新完自己关掉」。清理里还有 `WaitForExit(更新器, 60s)`，同步等的话界面要空等半分钟。
+- 修：`CleanupInBackground` 同步写 `started.txt`（更新器判定成败靠它，且必须早于 UI 初始化），等更新器退出与删暂存丢后台线程，`TryRun` 返回 false 让主流程继续进 UI。
+- 验证：`DirectoryMirrorTests.CleanupModeWritesTheMarkerAndContinuesIntoTheUi`（断言返回 false + marker 已写）；端到端跑完整更新后查 `startup.log`，新进程（参数含 `--cleanup-update`）走完 `AppBuilder → App.Initialize → 主窗口已建 → 窗口已显示 → 数据库就绪`。Domain 210 + Desktop 41。
+- 注意：端到端时本机已有一个实例在跑，新版本走到单实例锁后被让位退出；真机更新时旧实例已退出，不受影响。
+
 ## STATUS-017：自动更新装不上的两个路径 bug（2026-11-29）
 
 - 用户反馈：v0.1.5 点「下载并安装」，结束后打开还是 v0.1.5。

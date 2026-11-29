@@ -93,6 +93,25 @@ public sealed class DirectoryMirrorTests : IDisposable
             WindowsDirectoryUpdate.StagingDirectoryFor(package));
     }
 
+    /// <summary>
+    /// 带 --cleanup-update 启动的那个进程就是更新后的新版本：写启动确认、后台清理，
+    /// 然后必须继续把界面打开。以前这里直接退出，用户看到的是「更新完程序自己关掉了」。
+    /// </summary>
+    [Fact]
+    public void CleanupModeWritesTheMarkerAndContinuesIntoTheUi()
+    {
+        string staging = Path.Combine(_root, "staging");
+        Directory.CreateDirectory(staging);
+
+        // 用本进程的 pid：后台线程会一直在等它退出，不会把 staging 删掉，断言才稳定。
+        string pid = Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        bool handled = WindowsDirectoryUpdate.TryRun(["--cleanup-update", staging, pid], out int exitCode);
+
+        Assert.False(handled);
+        Assert.Equal(0, exitCode);
+        Assert.True(File.Exists(Path.Combine(staging, "started.txt")));
+    }
+
     [Fact]
     public void RefusesToOverwriteWhenNotAsked()
     {
