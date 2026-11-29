@@ -12,7 +12,7 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 - 原因：`RosterEditor` 逐条 `UpdateAsync`，第一条就把 A 改成 B 的名字，而 B 还占着这个名字，唯一索引立即拒绝；异常又没被角色页捕获，冒到 `Program.Main` 的兜底，弹成了「程序启动失败」。
 - 修法：新增 `ISubmarineRepository.RenameAsync`，一个事务里先把待改的艇挪到临时名（`__tmp-<guid>`）再统一写最终名，互换/轮换都能过。角色页保存改成攒一批一次提交。
 - 顺带：角色页保存捕获非校验异常，显示「保存失败：…」而不是弹启动失败；全局兜底文案改成「程序出错了，需要重新打开」。
-- 测试：`PersistenceSmokeTests.RenamingTwoSubmarinesSwapsTheirNamesInOneTransaction`（改回逐条写会挂）、`RosterEditorTests.SwappingTwoSubmarineNamesGoesThroughAsOneBatch`。Domain 211 + Desktop 35 全过。
+- 测试：`PersistenceSmokeTests.RenamingTwoSubmarinesSwapsTheirNamesInOneTransaction`（改回逐条写会挂）、`RosterEditorTests.SwappingTwoSubmarineNamesGoesThroughAsOneBatch`。Domain 209 + Desktop 35 全过。
 
 ## STATUS-014：能删掉多余的艇、不再凭空建艇（2026-11-29）
 

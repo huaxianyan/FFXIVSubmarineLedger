@@ -32,7 +32,7 @@ public sealed class RosterEditorTests
         Assert.Equal("Garuda", characters.Items.Single().World);
         Assert.Equal(["Cranberry", "Strawberry"], submarines.Items.Select(x => x.Name).Order());
         Assert.Equal(1, characters.Updates);
-        Assert.Equal(2, submarines.Updates);
+        Assert.Equal(2, submarines.Renames);
     }
 
     [Fact]
