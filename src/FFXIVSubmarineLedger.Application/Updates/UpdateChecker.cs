@@ -89,7 +89,7 @@ public sealed class UpdateChecker(
             publishedAt = parsed;
         }
 
-        (string? packageUrl, string? checksumUrl) = ParseAssets(root);
+        (string? packageUrl, string? checksumUrl) = ParseAssets(root, version);
 
         return new ReleaseInfo(AppVersion.Describe(version), tag, htmlUrl, publishedAt, packageUrl, checksumUrl);
     }
@@ -98,11 +98,12 @@ public sealed class UpdateChecker(
     /// 从 assets 里挑更新包和它的校验文件。名字必须完全对得上，
     /// 这样发布流程换了产物名时只会「不能自动更新」，不会下到别的东西。
     /// </summary>
-    private static (string? PackageUrl, string? ChecksumUrl) ParseAssets(JsonElement root)
+    private static (string? PackageUrl, string? ChecksumUrl) ParseAssets(JsonElement root, Version version)
     {
         if (!root.TryGetProperty("assets", out JsonElement assets) || assets.ValueKind != JsonValueKind.Array)
             return (null, null);
 
+        string expected = UpdatePackage.ArchiveName(version);
         string? packageUrl = null;
         string? checksumUrl = null;
 
@@ -119,9 +120,9 @@ public sealed class UpdateChecker(
             if (name is null || url is null)
                 continue;
 
-            if (name.Equals(UpdatePackage.FileName, StringComparison.Ordinal))
+            if (name.Equals(expected, StringComparison.Ordinal))
                 packageUrl = url;
-            else if (name.Equals(UpdatePackage.FileName + ".sha256", StringComparison.Ordinal))
+            else if (name.Equals(expected + ".sha256", StringComparison.Ordinal))
                 checksumUrl = url;
         }
 

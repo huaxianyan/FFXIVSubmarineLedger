@@ -106,7 +106,7 @@
 - xUnit
 - 模块化单体：`Domain` / `Application` / `Infrastructure` / `Platform.Windows` / `Desktop`
 - 界面文案暂用硬编码简体中文；`.resx` 本地化暂不引入
-- 发布：`tools/publish.ps1` 打自包含目录包 → 去掉 PDB → 压缩为 `artifacts/FFXIVSubmarineLedger-win-x64.zip` → 生成同名 `.sha256`。文件名固定、不带版本号：自动更新按这个名字在 Release 里找包，改了要同步改 `UpdatePackage.FileName`。**不用单文件发布**：Tesseract 的本地库加载器（InteropDotNet）靠 `Assembly.Location` 拼路径，单文件打包后那是空值，构造引擎时直接抛空引用；实测已确认，不是猜测。自包含目录包比单文件大（约 54 MB），换来的是一钥直接能跑。
+- 发布：`tools/publish.ps1` 打自包含目录包 → 去掉 PDB → 压缩为 `artifacts/FFXIVSubmarineLedger-<版本>.zip` → 生成同名 `.sha256`。文件名带版本号（发布规范要求，下载到本地不会互相覆盖），自动更新按 tag 版本拼这个名字找资产。**不用单文件发布**：Tesseract 的本地库加载器（InteropDotNet）靠 `Assembly.Location` 拼路径，单文件打包后那是空值，构造引擎时直接抛空引用；实测已确认，不是猜测。自包含目录包比单文件大（约 54 MB），换来的是一钥直接能跑。
 - 许可证：GPL-3.0-only
 
 **图像与文本识别**：
@@ -282,7 +282,7 @@ IChatLogParser.TryParse(LogLine line, out LootEntry entry)
 
 ### 更新检查、代理与自动更新
 
-- **自动更新**：检查到新版后，设置页出现「下载并安装」。下载 `FFXIVSubmarineLedger-win-x64.zip`、流式算 SHA-256 与发布页的 `.sha256` 比对、解压到 `%LocalAppData%\FFXIVSubmarineLedger\updates\<guid>`；随后用**新版本自己**当更新器（`--apply-update <计划>`），主程序退出，更新器等父进程退出后备份整个程序目录、整份覆盖、启动新版本。新版本在 `Main` 第一行写 `started.txt`，更新器靠它判断「真的起来了」而不是「进程还挂着」——.NET host 起不来时会弹错误框，光看进程存活会把失败当成功。新版本启动后 5 秒内退出、或 30 秒内没写确认文件，都回滚到备份并重启旧版本。
+- **自动更新**：检查到新版后，设置页出现「下载并安装」。下载 `FFXIVSubmarineLedger-<版本>.zip`、流式算 SHA-256 与发布页的 `.sha256` 比对、解压到 `%LocalAppData%\FFXIVSubmarineLedger\updates\<guid>`；随后用**新版本自己**当更新器（`--apply-update <计划>`），主程序退出，更新器等父进程退出后备份整个程序目录、整份覆盖、启动新版本。新版本在 `Main` 第一行写 `started.txt`，更新器靠它判断「真的起来了」而不是「进程还挂着」——.NET host 起不来时会弹错误框，光看进程存活会把失败当成功。新版本启动后 5 秒内退出、或 30 秒内没写确认文件，都回滚到备份并重启旧版本。
 - **不改分发形态**：仍然是「解压到任意目录即用」。安装目录取自 `AppContext.BaseDirectory`，覆盖前先探测可写（装到 Program Files 这类地方只提示手动下载，不请求管理员权限）。数据在 `%LocalAppData%\FFXIVSubmarineLedger`，更新不碰。
 - **只覆盖、不删除**：旧版本多出来的文件留在原地，用户自己放在程序目录里的东西也不会被删。
 - **只查版本号**：`GET https://api.github.com/repos/huaxianyan/FFXIVSubmarineLedger/releases/latest`，比对 `tag_name` 与当前版本。不下载、不安装、不上传任何东西。

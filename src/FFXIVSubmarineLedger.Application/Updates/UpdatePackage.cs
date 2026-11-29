@@ -21,8 +21,12 @@ public sealed record PreparedUpdate(string Version, string TagName, string Packa
 /// </summary>
 public static class UpdatePackage
 {
-    /// <summary>发布产物名。跟 <c>tools/publish.ps1</c> 必须一致，改名就两头一起改。</summary>
-    public const string FileName = "FFXIVSubmarineLedger-win-x64.zip";
+    /// <summary>
+    /// 发布产物名：<c>FFXIVSubmarineLedger-&lt;版本&gt;.zip</c>。跟 <c>tools/publish.ps1</c> 必须一致，
+    /// 改名就两头一起改。带版本号是发布规范要求的：下载到本地才不会互相覆盖。
+    /// </summary>
+    public static string ArchiveName(Version version) =>
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"FFXIVSubmarineLedger-{version}.zip");
 
     public const string ExecutableName = "FFXIVSubmarineLedger.exe";
 
@@ -51,7 +55,7 @@ public static class UpdatePackage
         string expected = await DownloadChecksumAsync(client, release.ChecksumUrl!, ct).ConfigureAwait(false);
 
         Directory.CreateDirectory(stagingRoot);
-        string archivePath = Path.Combine(stagingRoot, FileName);
+        string archivePath = Path.Combine(stagingRoot, ArchiveName(new Version(release.Version)));
 
         await DownloadArchiveAsync(client, release.PackageUrl!, archivePath, progress, ct).ConfigureAwait(false);
 

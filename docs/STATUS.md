@@ -9,10 +9,10 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 ## STATUS-013：自动更新（2026-11-29）
 
 - 用户反馈「检查更新就真的只是能检查」，希望像 FFXIVConfigManager 一样能自己装。参考了那个项目的 `WindowsSelfUpdate`：它换的是单文件 exe，我们自包含多文件，改成整目录替换。
-- 流程：解析 Release 里的 `FFXIVSubmarineLedger-win-x64.zip` + `.sha256` → 下载并流式校验 → 解压到 `%LocalAppData%\FFXIVSubmarineLedger\updates\<guid>` → 新版本自己当更新器 → 主程序退出 → 备份 + 整份覆盖 → 启动新版本 → 5 秒后确认成功，失败则整份回滚。
+- 流程：解析 Release 里的 `FFXIVSubmarineLedger-<版本>.zip` + `.sha256` → 下载并流式校验 → 解压到 `%LocalAppData%\FFXIVSubmarineLedger\updates\<guid>` → 新版本自己当更新器 → 主程序退出 → 备份 + 整份覆盖 → 启动新版本 → 5 秒后确认成功，失败则整份回滚。
 - 关键坑：**成功判定不能只看进程存活**。验证时把新版本 `deps.json` 改坏，.NET host 弹错误框把进程挂住，第一版判定逻辑把它当成了成功。改成新版本在 `Main` 里写 `started.txt`、更新器等这个文件，再重测才正确回滚。
 - 端到端跑过两次（成功 / 回滚），新增 `UpdatePackageTests`（7 条：校验不一致、缺主程序、路径越界、绝对路径、资产解析）与 `DirectoryMirrorTests`（4 条：覆盖保留目标独有文件、不覆盖时抛、删只读目录）。Domain 202 + Desktop 35 全过。
-- 产物名改成固定的 `FFXIVSubmarineLedger-win-x64.zip`，`tools/publish.ps1` 与 `RELEASE.md` 同步。
+- 产物名沿用 `FFXIVSubmarineLedger-<版本>.zip`：一开始改成了不带版本号的固定名，与发布规范（产物名带版本号）冲突，又改回来。自动更新按 tag 版本拼名字找资产。
 
 ## STATUS-012：一次收艇的多笔记录改成一次提交（2026-11-28）
 

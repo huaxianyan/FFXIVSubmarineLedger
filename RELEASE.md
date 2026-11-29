@@ -9,8 +9,8 @@
 
 ## 产物
 
-- `powershell -File tools/publish.ps1` → `artifacts/FFXIVSubmarineLedger-win-x64.zip` + `.sha256`（自包含目录包，约 59 MB）。
-- **产物名是固定的，不带版本号**：程序内自动更新按这个名字在 Release 里找包和校验文件，改名会让自动更新静默退回手动下载。改名前先改 `UpdatePackage.FileName`。
+- `powershell -File tools/publish.ps1` → `artifacts/FFXIVSubmarineLedger-<版本>.zip` + `.sha256`（自包含目录包，约 59 MB）。
+- **产物名格式固定为 `FFXIVSubmarineLedger-<版本>.zip`**：程序内自动更新按 tag 的版本号拼这个名字去找包和校验文件。改格式要同时改 `tools/publish.ps1` 与 `UpdatePackage.ArchiveName`，否则自动更新会静默退回手动下载。
 - Release 必须同时上传 zip 和 `.sha256` 两个附件，缺一个就只能手动下载。
 - 本机执行策略未设（等同 Restricted），跑脚本得加 `-ExecutionPolicy Bypass`：
   `powershell -NoProfile -ExecutionPolicy Bypass -File tools/publish.ps1`。

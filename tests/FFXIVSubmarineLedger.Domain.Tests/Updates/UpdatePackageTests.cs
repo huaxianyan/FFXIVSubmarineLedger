@@ -86,8 +86,8 @@ public sealed class UpdatePackageTests : IDisposable
           "tag_name": "v0.2.0",
           "html_url": "https://github.com/huaxianyan/FFXIVSubmarineLedger/releases/tag/v0.2.0",
           "assets": [
-            { "name": "FFXIVSubmarineLedger-win-x64.zip", "browser_download_url": "https://example.invalid/pkg.zip" },
-            { "name": "FFXIVSubmarineLedger-win-x64.zip.sha256", "browser_download_url": "https://example.invalid/pkg.zip.sha256" }
+            { "name": "FFXIVSubmarineLedger-0.2.0.zip", "browser_download_url": "https://example.invalid/pkg.zip" },
+            { "name": "FFXIVSubmarineLedger-0.2.0.zip.sha256", "browser_download_url": "https://example.invalid/pkg.zip.sha256" }
           ]
         }
         """;
@@ -108,7 +108,7 @@ public sealed class UpdatePackageTests : IDisposable
           "tag_name": "v0.2.0",
           "html_url": "https://example.invalid/tag",
           "assets": [
-            { "name": "FFXIVSubmarineLedger-win-x64.zip", "browser_download_url": "https://example.invalid/pkg.zip" }
+            { "name": "FFXIVSubmarineLedger-0.2.0.zip", "browser_download_url": "https://example.invalid/pkg.zip" }
           ]
         }
         """;
@@ -160,7 +160,7 @@ public sealed class UpdatePackageTests : IDisposable
                 ? new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = new StringContent(
-                        $"{checksum}  {UpdatePackage.FileName}\n",
+                        $"{checksum}  {UpdatePackage.ArchiveName(new Version(0, 2, 0))}\n",
                         Encoding.UTF8,
                         "text/plain"),
                 }

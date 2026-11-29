@@ -4,8 +4,8 @@
 
 .DESCRIPTION
     自包含目录发布，然后去掉调试符号、压成 zip、生成校验文件。
-    产物名固定为 `<项目名>-win-x64.zip`：自动更新按这个名字在 Release 里找包，
-    带版本号的话每次发版都得改代码。
+    产物名按 `<项目名>-<版本号>.zip`：只出一个包，所以不带架构段。
+    自动更新按 tag 版本号拼这个名字找资产，格式跟 UpdatePackage.ArchiveName 必须一致。
 
     不用单文件发布：Tesseract 的本地库加载器靠当前程序位置拼路径，
     单文件打包后那是空的，构造引擎时直接抛空引用（详见 docs/PLAN.md 第 3 节）。
@@ -57,7 +57,7 @@ dotnet publish (Join-Path $root 'src/FFXIVSubmarineLedger.Desktop/FFXIVSubmarine
 # 调试符号不进分发包。
 Get-ChildItem $output -Filter *.pdb -File | Remove-Item -Force
 
-$name = "FFXIVSubmarineLedger-win-x64.zip"
+$name = "FFXIVSubmarineLedger-$Version.zip"
 $zip = Join-Path $dist $name
 if (Test-Path $zip) { Remove-Item $zip -Force }
 
