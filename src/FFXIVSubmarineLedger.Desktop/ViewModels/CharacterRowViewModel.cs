@@ -142,7 +142,13 @@ public sealed partial class SubmarineSlotViewModel : ObservableObject
     [ObservableProperty]
     private string _editName;
 
-    public string Placeholder => Loc.Format("characters.submarinePlaceholder", Number);
+    /// <summary>
+    /// 新位置提示「可留空」；已有的艇清空就是删掉它，提示必须不一样，
+    /// 否则用户会以为清空等于没填。
+    /// </summary>
+    public string Placeholder => Id is null
+        ? Loc.Format("characters.submarinePlaceholder", Number)
+        : Loc.Get("characters.submarineClearToRemove");
 
     public void Relocalize() => OnPropertyChanged(nameof(Placeholder));
 }

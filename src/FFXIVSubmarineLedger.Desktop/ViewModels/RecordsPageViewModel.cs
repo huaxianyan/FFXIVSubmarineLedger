@@ -793,11 +793,19 @@ public sealed partial class RecordsPageViewModel : ObservableObject
 
                     if (submarine is null)
                     {
-                        submarine = new Submarine { CharacterId = group.Key.Character, Name = effective };
-                        await _submarines.AddAsync(submarine).ConfigureAwait(true);
+                        // 这个角色名下已经有艇、名字却对不上：不要再凭空建一艘。
+                        // 以前这里无脑新建，玩家自己登记的名字和游戏里的默认名（Submarine-1 之类）
+                        // 同时存在，一个角色底下能长出 8 艘艇。认不出就让用户手选，或者去角色页改名。
+                        // 只有一艘艇都没有时（第一次收艇）才按日志里的名字建。
+                        IReadOnlyList<string> owned = _ownership.SubmarinesOf(group.Key.Character);
+                        if (SubmarineRegistration.ShouldCreate(owned))
+                        {
+                            submarine = new Submarine { CharacterId = group.Key.Character, Name = effective };
+                            await _submarines.AddAsync(submarine).ConfigureAwait(true);
+                        }
                     }
 
-                    submarineId = submarine.Id;
+                    submarineId = submarine?.Id;
                 }
 
                 Domain.Records.LootRecord record = LootRecordFactory.Build(

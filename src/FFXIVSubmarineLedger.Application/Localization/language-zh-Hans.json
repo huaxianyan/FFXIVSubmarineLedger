@@ -51,6 +51,8 @@
   "validation.submarineNameRequired": "艇名不能空着。",
   "validation.submarineDuplicate": "这个角色下已经有一艘叫「{0}」的艇了。",
   "validation.submarineMissing": "找不到这艘艇，刷新后再试。",
+  "characters.submarineClearToRemove": "清空即删除这艘艇",
+  "validation.submarineHasRecords": "「{0}」这艘艇下面还有 {1} 条记录，先到统计页删掉这些记录，或者保留它。",
   "validation.duplicate": "角色「{0}」已经存在。",
   "records.dropTitle": "把收艇截图拖到这里",
   "records.dropTitleHasImage": "再拖一张就替换掉当前这张",

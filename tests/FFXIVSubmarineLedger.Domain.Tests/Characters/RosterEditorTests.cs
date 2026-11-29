@@ -2,6 +2,7 @@ using FFXIVSubmarineLedger.Application.Abstractions;
 using FFXIVSubmarineLedger.Application.Characters;
 using FFXIVSubmarineLedger.Application.Errors;
 using FFXIVSubmarineLedger.Domain.Characters;
+using FFXIVSubmarineLedger.Domain.Records;
 
 namespace FFXIVSubmarineLedger.Domain.Tests.Characters;
 
@@ -19,7 +20,7 @@ public sealed class RosterEditorTests
         Character character = characters.Add("Tiina Branford", "Titan");
         Submarine first = submarines.Add(character.Id, "Blackberry");
         Submarine second = submarines.Add(character.Id, "Blueberry");
-        RosterEditor editor = new(characters, submarines);
+        RosterEditor editor = Editor(characters, submarines);
 
         await editor.SaveAsync(
             character.Id,
@@ -42,7 +43,7 @@ public sealed class RosterEditorTests
         Character character = characters.Add("Tiina Branford", "Titan");
         Submarine first = submarines.Add(character.Id, "Blackberry");
         Submarine second = submarines.Add(character.Id, "Blueberry");
-        RosterEditor editor = new(characters, submarines);
+        RosterEditor editor = Editor(characters, submarines);
 
         // 两艘写成一个名字：整张卡退回去，角色名和第一艘艇名都不能已经写进去。
         await Assert.ThrowsAsync<ValidationException>(() => editor.SaveAsync(
@@ -65,7 +66,7 @@ public sealed class RosterEditorTests
         Character mine = characters.Add("Tiina Branford", "Titan");
         characters.Add("Tiina Alt", "Titan");
         Submarine submarine = submarines.Add(mine.Id, "Blackberry");
-        RosterEditor editor = new(characters, submarines);
+        RosterEditor editor = Editor(characters, submarines);
 
         await Assert.ThrowsAsync<ValidationException>(() => editor.SaveAsync(
             mine.Id,
@@ -78,19 +79,21 @@ public sealed class RosterEditorTests
     }
 
     [Fact]
-    public async Task RefusesToBlankAnExistingSubmarineName()
+    public async Task BlankNameCountsAsRemoval()
     {
         FakeCharacters characters = new();
         FakeSubmarines submarines = new();
         Character character = characters.Add("Tiina Branford", "Titan");
         Submarine submarine = submarines.Add(character.Id, "Blackberry");
-        RosterEditor editor = new(characters, submarines);
 
-        await Assert.ThrowsAsync<ValidationException>(() => editor.SaveAsync(
+        // 空白字符串跟清空等价：都是「这艘不要了」。
+        await Editor(characters, submarines).SaveAsync(
             character.Id,
             "Tiina Branford",
             "Titan",
-            [new RosterSubmarine(submarine.Id, "  ")]));
+            [new RosterSubmarine(submarine.Id, "  ")]);
+
+        Assert.Empty(submarines.Items);
     }
 
     [Fact]
@@ -100,7 +103,7 @@ public sealed class RosterEditorTests
         FakeSubmarines submarines = new();
         Character character = characters.Add("Tiina Branford", "Titan");
         Submarine blackberry = submarines.Add(character.Id, "Blackberry");
-        RosterEditor editor = new(characters, submarines);
+        RosterEditor editor = Editor(characters, submarines);
 
         await editor.SaveAsync(
             character.Id,
@@ -124,7 +127,7 @@ public sealed class RosterEditorTests
     {
         FakeCharacters characters = new();
         FakeSubmarines submarines = new();
-        RosterEditor editor = new(characters, submarines);
+        RosterEditor editor = Editor(characters, submarines);
 
         Character created = await editor.AddAsync(
             "Tiina Branford",
@@ -144,7 +147,7 @@ public sealed class RosterEditorTests
         FakeSubmarines submarines = new();
         Character character = characters.Add("Tiina Branford", "Titan");
         Submarine blackberry = submarines.Add(character.Id, "Blackberry");
-        RosterEditor editor = new(characters, submarines);
+        RosterEditor editor = Editor(characters, submarines);
 
         // 玩家手填不会照抄游戏里的写法：大小写、空格不同都还是同一个名字。
         foreach (string same in new[] { "blackberry", "Black berry", "BLACKBERRY" })
@@ -163,7 +166,7 @@ public sealed class RosterEditorTests
         FakeCharacters characters = new();
         FakeSubmarines submarines = new();
         characters.Add("Tiina Branford", "Titan");
-        RosterEditor editor = new(characters, submarines);
+        RosterEditor editor = Editor(characters, submarines);
 
         await Assert.ThrowsAsync<ValidationException>(() => editor.AddAsync("tiina branford", "titan", []));
         await Assert.ThrowsAsync<ValidationException>(() => editor.AddAsync("TIINA BRANFORD", "TITAN", []));
@@ -174,7 +177,7 @@ public sealed class RosterEditorTests
     {
         FakeCharacters characters = new();
         FakeSubmarines submarines = new();
-        RosterEditor editor = new(characters, submarines);
+        RosterEditor editor = Editor(characters, submarines);
 
         await Assert.ThrowsAsync<ValidationException>(() => editor.AddAsync(
             "Tiina Branford",
@@ -192,7 +195,7 @@ public sealed class RosterEditorTests
         FakeSubmarines submarines = new();
         Character character = characters.Add("Tiina Branford", "Titan");
         Submarine submarine = submarines.Add(character.Id, "Blackberry");
-        RosterEditor editor = new(characters, submarines);
+        RosterEditor editor = Editor(characters, submarines);
 
         await editor.SaveAsync(
             character.Id,
@@ -202,6 +205,46 @@ public sealed class RosterEditorTests
 
         // 名字换了，ID 没换：历史记录还挂在同一艘艇上。
         Assert.Contains(submarines.Items, x => x.Id == submarine.Id && x.Name == "Strawberry");
+    }
+
+    [Fact]
+    public async Task ClearingAnExistingNameRemovesThatSubmarine()
+    {
+        FakeCharacters characters = new();
+        FakeSubmarines submarines = new();
+        Character character = characters.Add("Tiina Branford", "Chocobo");
+        Submarine kept = submarines.Add(character.Id, "Blackberry");
+        Submarine removed = submarines.Add(character.Id, "Submarine-1");
+
+        await Editor(characters, submarines).SaveAsync(
+            character.Id,
+            "Tiina Branford",
+            "Chocobo",
+            [new RosterSubmarine(kept.Id, "Blackberry"), new RosterSubmarine(removed.Id, string.Empty)]);
+
+        Assert.DoesNotContain(submarines.Items, x => x.Id == removed.Id);
+        Assert.Contains(submarines.Items, x => x.Id == kept.Id);
+    }
+
+    [Fact]
+    public async Task RefusesToRemoveASubmarineThatStillHasRecords()
+    {
+        FakeCharacters characters = new();
+        FakeSubmarines submarines = new();
+        FakeLootRecords records = new();
+        Character character = characters.Add("Tiina Branford", "Chocobo");
+        Submarine kept = submarines.Add(character.Id, "Submarine-1");
+        Submarine busy = submarines.Add(character.Id, "Submarine-2");
+        records.Counts[busy.Id] = 3;
+
+        // 删了会留下指向不存在艇的记录，统计里就成了孤儿。
+        await Assert.ThrowsAsync<ValidationException>(() => Editor(characters, submarines, records).SaveAsync(
+            character.Id,
+            "Tiina Branford",
+            "Chocobo",
+            [new RosterSubmarine(kept.Id, "Submarine-1"), new RosterSubmarine(busy.Id, string.Empty)]));
+
+        Assert.Contains(submarines.Items, x => x.Id == busy.Id);
     }
 
     private sealed class FakeCharacters : ICharacterRepository
@@ -269,5 +312,43 @@ public sealed class RosterEditorTests
             Updates++;
             return Task.CompletedTask;
         }
+
+        public Task DeleteAsync(Guid id, CancellationToken ct = default)
+        {
+            Items.RemoveAll(x => x.Id == id);
+            return Task.CompletedTask;
+        }
     }
+
+    /// <summary>只有「这艘艇下面有几笔记录」会影响删除判定，其余方法用不到。</summary>
+    private sealed class FakeLootRecords : ILootRecordRepository
+    {
+        public Dictionary<Guid, int> Counts { get; } = [];
+
+        public Task<IReadOnlyList<LootRecord>> ListAsync(
+            DateOnly? from = null, DateOnly? to = null, Guid? characterId = null, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<LootRecord>>([]);
+
+        public Task<LootRecord?> FindAsync(Guid id, CancellationToken ct = default) =>
+            Task.FromResult<LootRecord?>(null);
+
+        public Task AddAsync(LootRecord record, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task AddRangeAsync(IReadOnlyList<LootRecord> records, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task DeleteAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task<int> CountBySubmarineAsync(Guid submarineId, CancellationToken ct = default) =>
+            Task.FromResult(Counts.GetValueOrDefault(submarineId));
+    }
+
+    private static RosterEditor Editor(FakeCharacters characters, FakeSubmarines submarines) =>
+        Editor(characters, submarines, new FakeLootRecords());
+
+    private static RosterEditor Editor(
+        FakeCharacters characters,
+        FakeSubmarines submarines,
+        FakeLootRecords lootRecords) =>
+        new(characters, submarines, lootRecords);
 }

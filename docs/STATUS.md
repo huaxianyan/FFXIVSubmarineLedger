@@ -6,6 +6,13 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 
 近期工作重心：等真实收艇样本反馈，按「未命中」与「未标明艇」两类问题补词表和归属判定。
 
+## STATUS-014：能删掉多余的艇、不再凭空建艇（2026-11-29）
+
+- 用户反馈：先在角色页填了 4 个艇名，自动收艇时日志里是游戏默认名（`Submarine-1`..`Submarine-4`），对不上就新建了 4 艘，一个角色底下变成 8 艘。想删掉自己填的那 4 个，清空名字却报「艇名不能空着」——那条校验把清空当误操作拒绝了。
+- 修法一：**已有艇清空名字就是删除**。占位文案改成「清空即删除这艘艇」，删之前数一下记录，有记录就拒绝（`validation.submarineHasRecords`，带数量），避免留下孤儿记录。仓储加 `ISubmarineRepository.DeleteAsync` 与 `ILootRecordRepository.CountBySubmarineAsync`。
+- 修法二：**收艇不再凭空建艇**。只有角色名下一艘艇都没有时才建（`SubmarineRegistration.ShouldCreate`）；已有艇但名字对不上，记录标未归属，让用户手选或去角色页改名。
+- 测试：`RosterEditorTests.ClearingAnExistingNameRemovesThatSubmarine`、`RefusesToRemoveASubmarineThatStillHasRecords`、`BlankNameCountsAsRemoval`，`SubmarineRegistrationTests` 2 条。Domain 206 + Desktop 35 全过。
+
 ## STATUS-013：自动更新（2026-11-29）
 
 - 用户反馈「检查更新就真的只是能检查」，希望像 FFXIVConfigManager 一样能自己装。参考了那个项目的 `WindowsSelfUpdate`：它换的是单文件 exe，我们自包含多文件，改成整目录替换。

@@ -12,4 +12,7 @@ public interface ISubmarineRepository
 
     /// <summary>改已有那艘的名字（游戏里改过名之后同步过来）。</summary>
     Task UpdateAsync(Submarine submarine, CancellationToken ct = default);
+
+    /// <summary>删掉一艘艇。调用方负责确认它下面没有记录。</summary>
+    Task DeleteAsync(Guid id, CancellationToken ct = default);
 }

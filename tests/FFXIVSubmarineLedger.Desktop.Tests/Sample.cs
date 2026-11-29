@@ -30,7 +30,7 @@ internal static class Sample
 
     public static CharacterService Characters { get; } = new(new FakeCharacters());
 
-    public static RosterEditor Roster { get; } = new(new FakeCharacters(), new FakeSubmarines());
+    public static RosterEditor Roster { get; } = new(new FakeCharacters(), new FakeSubmarines(), new FakeRecords());
 
     private static List<LootRecord> CreateRecords()
     {
@@ -71,6 +71,9 @@ internal static class Sample
         public Task AddRangeAsync(IReadOnlyList<LootRecord> records, CancellationToken ct = default) =>
             Task.CompletedTask;
 
+        public Task<int> CountBySubmarineAsync(Guid submarineId, CancellationToken ct = default) =>
+            Task.FromResult(0);
+
         public Task DeleteAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;
     }
 
@@ -85,6 +88,8 @@ internal static class Sample
         public Task AddAsync(Submarine submarine, CancellationToken ct = default) => Task.CompletedTask;
 
         public Task UpdateAsync(Submarine submarine, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task DeleteAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;
     }
 
     private sealed class FakeCharacters : ICharacterRepository

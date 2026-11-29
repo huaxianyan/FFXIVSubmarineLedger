@@ -18,7 +18,10 @@ public sealed record RosterSubmarine(Guid? Id, string Name);
 /// 艇名允许手工填：玩家在游戏里给艇起了名，先登记过名字，之后日志读到就能对上，
 /// 不用等第一次收艇才凭空冒出一艘。没名字的空位直接跳过，不当成错误。
 /// </summary>
-public sealed class RosterEditor(ICharacterRepository characters, ISubmarineRepository submarines)
+public sealed class RosterEditor(
+    ICharacterRepository characters,
+    ISubmarineRepository submarines,
+    ILootRecordRepository lootRecords)
 {
     /// <summary>新建一个角色，顺带把他名下的艇名一起登记。空着的艇名跳过。</summary>
     public async Task<Character> AddAsync(
@@ -80,18 +83,31 @@ public sealed class RosterEditor(ICharacterRepository characters, ISubmarineRepo
 
         IReadOnlyList<Submarine> existing = await submarines.ListAsync(characterId, ct).ConfigureAwait(false);
 
+        List<Submarine> removals = [];
+
         foreach (RosterSubmarine item in roster)
         {
             if (item.Id is not { } id)
                 continue;
 
             // 新填的艇身份是靠名字，名字必须真的属于这个角色。
-            if (existing.All(x => x.Id != id))
-                throw new ValidationException(Loc.Get("validation.submarineMissing"));
+            Submarine submarine = existing.FirstOrDefault(x => x.Id == id)
+                ?? throw new ValidationException(Loc.Get("validation.submarineMissing"));
 
-            // 已有的艇被清空名字是误操作，不当成「不改」悄悄放过。
+            // 已有艇的名字清空就是删掉这艘艇：登记错了名字、或者自动收艇多建出来的，
+            // 只能靠这里清理。删之前要确认它下面没有记录，否则统计里会留下孤儿记录。
             if ((item.Name?.Trim() ?? string.Empty).Length == 0)
-                throw new ValidationException(Loc.Get("validation.submarineNameRequired"));
+                removals.Add(submarine);
+        }
+
+        foreach (Submarine removal in removals)
+        {
+            int count = await lootRecords.CountBySubmarineAsync(removal.Id, ct).ConfigureAwait(false);
+            if (count > 0)
+            {
+                throw new ValidationException(
+                    Loc.Format("validation.submarineHasRecords", removal.Name, count));
+            }
         }
 
         CheckSubmarineNames([.. roster.Select(x => x.Name)]);
@@ -107,10 +123,12 @@ public sealed class RosterEditor(ICharacterRepository characters, ISubmarineRepo
                 throw new ValidationException(Loc.Format("validation.submarineDuplicate", item.Name.Trim()));
         }
 
+        HashSet<Guid> removed = [.. removals.Select(x => x.Id)];
+
         Dictionary<Guid, string> renames = [];
         foreach (RosterSubmarine item in roster)
         {
-            if (item.Id is { } id)
+            if (item.Id is { } id && !removed.Contains(id))
                 renames[id] = item.Name.Trim();
         }
 
@@ -123,8 +141,15 @@ public sealed class RosterEditor(ICharacterRepository characters, ISubmarineRepo
             await characters.UpdateAsync(target, ct).ConfigureAwait(false);
         }
 
+        // 先删再改再建：删掉的位置空出来，同一次保存里填的新名字不会撞上它。
+        foreach (Submarine removal in removals)
+            await submarines.DeleteAsync(removal.Id, ct).ConfigureAwait(false);
+
         foreach (Submarine submarine in existing)
         {
+            if (removed.Contains(submarine.Id))
+                continue;
+
             if (!renames.TryGetValue(submarine.Id, out string? next)
                 || string.Equals(next, submarine.Name, StringComparison.Ordinal))
                 continue;

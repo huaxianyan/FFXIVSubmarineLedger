@@ -51,6 +51,8 @@
   "validation.submarineNameRequired": "潜水艦名を入力してください。",
   "validation.submarineDuplicate": "このキャラクターには既に「{0}」という潜水艦があります。",
   "validation.submarineMissing": "潜水艦が見つかりません。再読み込みしてください。",
+  "characters.submarineClearToRemove": "空欄にするとこの艦を削除します",
+  "validation.submarineHasRecords": "「{0}」には {1} 件の記録があります。統計ページで記録を消すか、このまま残してください。",
   "validation.duplicate": "キャラクター「{0}」は既に登録されています。",
   "records.dropTitle": "収集結果のスクリーンショットをここにドロップ",
   "records.dropTitleHasImage": "もう 1 枚ドロップすると置き換えます",

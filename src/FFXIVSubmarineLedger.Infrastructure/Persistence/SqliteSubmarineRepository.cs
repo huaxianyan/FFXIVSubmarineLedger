@@ -64,6 +64,16 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
         });
     }
 
+    public Task DeleteAsync(Guid id, CancellationToken ct = default)
+    {
+        using SqliteConnection connection = database.Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM submarines WHERE id = $id;";
+        command.Parameters.AddWithValue("$id", id.ToString());
+        command.ExecuteNonQuery();
+        return Task.CompletedTask;
+    }
+
     public Task UpdateAsync(Submarine submarine, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(submarine);

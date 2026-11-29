@@ -122,6 +122,15 @@ public sealed class SqliteLootRecordRepository(SqliteDatabase database) : ILootR
         }
     }
 
+    public Task<int> CountBySubmarineAsync(Guid submarineId, CancellationToken ct = default)
+    {
+        using SqliteConnection connection = database.Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM loot_records WHERE submarine_id = $submarine;";
+        command.Parameters.AddWithValue("$submarine", submarineId.ToString());
+        return Task.FromResult(Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture));
+    }
+
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
         using SqliteConnection connection = database.Open();

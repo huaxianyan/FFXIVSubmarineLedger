@@ -35,7 +35,7 @@ public sealed class ApplicationComposition
         Settings = new SettingsService(settingsStore);
         Records = new SqliteLootRecordRepository(database);
         Submarines = new SqliteSubmarineRepository(database);
-        Roster = new RosterEditor(characterRepository, Submarines);
+        Roster = new RosterEditor(characterRepository, Submarines, Records);
         Backup = new BackupService(new SqliteBackupStore(database));
 
         Version currentVersion = Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(0, 1, 0);
