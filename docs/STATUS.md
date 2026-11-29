@@ -13,6 +13,7 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 - 修：`CleanupInBackground` 同步写 `started.txt`（更新器判定成败靠它，且必须早于 UI 初始化），等更新器退出与删暂存丢后台线程，`TryRun` 返回 false 让主流程继续进 UI。
 - 验证：`DirectoryMirrorTests.CleanupModeWritesTheMarkerAndContinuesIntoTheUi`（断言返回 false + marker 已写）；端到端跑完整更新后查 `startup.log`，新进程（参数含 `--cleanup-update`）走完 `AppBuilder → App.Initialize → 主窗口已建 → 窗口已显示 → 数据库就绪`。Domain 210 + Desktop 41。
 - 注意：端到端时本机已有一个实例在跑，新版本走到单实例锁后被让位退出；真机更新时旧实例已退出，不受影响。
+- **用户实测通过**（v0.1.9 → v0.1.10）：更新后旧窗口关闭、新版本窗口自动弹出，设置页显示版本为最新。自动更新链路（下载 → 校验 → 备份 → 替换 → 启动 → 清理）至此端到端跑通。
 
 ## STATUS-017：自动更新装不上的两个路径 bug（2026-11-29）
 
