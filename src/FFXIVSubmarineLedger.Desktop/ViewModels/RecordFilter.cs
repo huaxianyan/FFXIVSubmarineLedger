@@ -8,20 +8,20 @@ using FFXIVSubmarineLedger.Domain.Records;
 namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 
 /// <summary>
-/// 角色 / 艇的筛选条件。收艇记录页和收益统计页各持一份，界面上的样式一致
-/// （标题栏里那一块，见 <c>MainWindow</c>）。
+/// Character/submarine filter state. The ledger and statistics pages each hold one; the UI is
+/// shared (the title-bar block, see <c>MainWindow</c>).
 /// </summary>
 public sealed partial class RecordFilter : ObservableObject
 {
     private IReadOnlyList<LootRecord> _all = [];
 
-    /// <summary>重建下拉期间不往外发 Changed，结束时统一发一次。</summary>
+    /// <summary>Suppress Changed while rebuilding dropdowns; emit once at the end.</summary>
     private bool _suppressChanged;
     private Func<Guid, string> _submarineNameOf = _ => string.Empty;
 
     public ObservableCollection<FilterOption> CharacterOptions { get; } = [];
 
-    /// <summary>艇筛选下拉。必须先选角色才会填内容。</summary>
+    /// <summary>Submarine dropdown; populated only after a character is selected.</summary>
     public ObservableCollection<FilterOption> SubmarineOptions { get; } = [];
 
     [ObservableProperty]
@@ -31,28 +31,28 @@ public sealed partial class RecordFilter : ObservableObject
     [ObservableProperty]
     private FilterOption? _selectedSubmarine;
 
-    // CalendarDatePicker.SelectedDate 是 DateTime?（不是 DatePicker 的 DateTimeOffset?），
-    // 绑错类型会在界面上直接报 InvalidCastException，所以这里跟着控件走。
+    // CalendarDatePicker.SelectedDate is DateTime? (not DatePicker's DateTimeOffset?);
+    // binding the wrong type throws InvalidCastException straight into the UI, so follow the control.
 
-    /// <summary>日期范围起点。空表示不限。</summary>
+    /// <summary>Range start; empty means unbounded.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RangeLabel))]
     [NotifyPropertyChangedFor(nameof(HasRange))]
     private DateTime? _rangeStart;
 
-    /// <summary>日期范围终点。空表示不限。</summary>
+    /// <summary>Range end; empty means unbounded.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RangeLabel))]
     [NotifyPropertyChangedFor(nameof(HasRange))]
     private DateTime? _rangeEnd;
 
-    /// <summary>艇名在角色范围内才唯一，所以没选角色时不给筛艇。</summary>
+    /// <summary>Submarine names are unique only within a character, so no submarine filter without one.</summary>
     public bool CanFilterBySubmarine => SelectedCharacter?.Id is not null;
 
-    /// <summary>有没有在按日期筛。日历图标按钮据此高亮。</summary>
+    /// <summary>Whether a date filter is active; the calendar icon button highlights on it.</summary>
     public bool HasRange => RangeStart is not null || RangeEnd is not null;
 
-    /// <summary>筛选按钮上显示的那句话：没选就是「全部日期」，选了就报出这段。</summary>
+    /// <summary>Text on the filter button: "all dates" when unset, otherwise the range.</summary>
     public string RangeLabel
     {
         get
@@ -66,7 +66,7 @@ public sealed partial class RecordFilter : ObservableObject
         }
     }
 
-    /// <summary>筛选变了。持有者据此重算自己的数据。</summary>
+    /// <summary>The filter changed; owners recompute their data on it.</summary>
     public event EventHandler? Changed;
 
     partial void OnSelectedCharacterChanged(FilterOption? value) => RebuildSubmarines(notifyChanged: false);
@@ -83,10 +83,10 @@ public sealed partial class RecordFilter : ObservableObject
     partial void OnRangeEndChanged(DateTime? value) =>
         Changed?.Invoke(this, EventArgs.Empty);
 
-    /// <summary>换语言后重算按钮上的文字（没选日期时那串是本地化文案）。</summary>
+    /// <summary>Recompute the button text after a language switch (the unset text is localized).</summary>
     public void Relocalize() => OnPropertyChanged(nameof(RangeLabel));
 
-    /// <summary>把日期范围清掉，回到「全部日期」。</summary>
+    /// <summary>Clear the date range, back to "all dates".</summary>
     [RelayCommand]
     private void ClearRange()
     {
@@ -95,8 +95,9 @@ public sealed partial class RecordFilter : ObservableObject
     }
 
     /// <summary>
-    /// 按当前的角色与记录重建两个下拉，然后通知一次。
-    /// 艇的可选项取自这个角色实际有记录的艇：没有记录的艇拿来筛也没意义。
+    /// Rebuild both dropdowns from the current character and records, then notify once.
+    /// Submarine options come from submarines this character actually has records for: filtering
+    /// by a submarine with no records is pointless.
     /// </summary>
     public void Reset(
         IReadOnlyList<Character> owners,
@@ -111,7 +112,7 @@ public sealed partial class RecordFilter : ObservableObject
         foreach (Character owner in owners)
             CharacterOptions.Add(new FilterOption(owner.Id, owner.DisplayName));
 
-        // 保持用户当前的选择；数据源变了也不该把选择悄悄丢掉。
+        // Keep the user's current selection; a changed data source must not silently drop it.
         FilterOption? previous = SelectedCharacter;
         SelectedCharacter = previous?.Id is { } id && CharacterOptions.Any(x => x.Id == id)
             ? CharacterOptions.First(x => x.Id == id)
@@ -120,7 +121,7 @@ public sealed partial class RecordFilter : ObservableObject
         RebuildSubmarines(notifyChanged: true);
     }
 
-    /// <summary>把筛选条件套到记录上。</summary>
+    /// <summary>Apply the filter to records.</summary>
     public IReadOnlyList<LootRecord> Apply(IReadOnlyList<LootRecord> all)
     {
         IEnumerable<LootRecord> filtered = all;
@@ -133,7 +134,7 @@ public sealed partial class RecordFilter : ObservableObject
 
         if (RangeStart is not null || RangeEnd is not null)
         {
-            // 只给了一头就当作那一头不限；两头都给了但反了，按用户想要的区间理解。
+            // One-sided ranges treat the missing side as unbounded; a reversed pair is read as the intended span.
             DateOnly from = RangeStart is { } start ? DateOnly.FromDateTime(start) : DateOnly.MinValue;
             DateOnly to = RangeEnd is { } end ? DateOnly.FromDateTime(end) : DateOnly.MaxValue;
 
@@ -149,9 +150,10 @@ public sealed partial class RecordFilter : ObservableObject
     private void RebuildSubmarines() => RebuildSubmarines(notifyChanged: false);
 
     /// <summary>
-    /// 重建艇的下拉。<paramref name="notifyChanged" /> 为 false 时只收一遍 Changed——
-    /// 换角色时重建下拉本身就可能触发一次 Changed（艇确实换了），再补一次会让
-    /// 统计页全量重算两遍；换语言时下拉内容重建但选择没变，才需要显式通知一次。
+    /// Rebuild the submarine dropdown. With <paramref name="notifyChanged" /> false, Changed is
+    /// emitted at most once: switching characters may already trigger one (the submarine truly
+    /// changed) and a second would recompute the statistics page twice. A language switch rebuilds
+    /// options without changing the selection, which does need the explicit notify.
     /// </summary>
     private void RebuildSubmarines(bool notifyChanged)
     {
@@ -174,7 +176,7 @@ public sealed partial class RecordFilter : ObservableObject
                 SubmarineOptions.Add(new FilterOption(submarineId, _submarineNameOf(submarineId)));
         }
 
-            // 换了角色，原来选的艇不属于这个人了，回到「全部艇」。
+            // After a character switch the old pick belongs to someone else; back to "all submarines".
             FilterOption? previous = SelectedSubmarine;
             SelectedSubmarine = previous?.Id is { } id && SubmarineOptions.Any(x => x.Id == id)
                 ? SubmarineOptions.First(x => x.Id == id)

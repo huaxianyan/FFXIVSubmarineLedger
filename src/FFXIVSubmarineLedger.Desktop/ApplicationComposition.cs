@@ -13,10 +13,10 @@ using FFXIVSubmarineLedger.Platform.Windows.Updates;
 
 namespace FFXIVSubmarineLedger.Desktop;
 
-/// <summary>组合根：手工装配依赖，不引入 DI 容器。</summary>
+/// <summary>Composition root: manual wiring, no DI container.</summary>
 public sealed class ApplicationComposition
 {
-    /// <summary>更新检查的仓库（GitHub API 路径用）。</summary>
+    /// <summary>Repository for update checks (the GitHub API path).</summary>
     private const string RepositorySlug = "huaxianyan/FFXIVSubmarineLedger";
 
     private ApplicationComposition(SqliteDatabase database, string dataDirectory)
@@ -24,8 +24,9 @@ public sealed class ApplicationComposition
         Database = database;
         DataDirectory = dataDirectory;
 
-        // 建表必须赶在下面读设置之前：设置存在 settings 表里，全新安装时这个表还不存在，
-        // 先读就是 “no such table: settings”，程序连开都开不了（v0.1.2 之前每个版本都这样）。
+        // Schema must exist before the settings read below: settings live in the settings table, which a
+        // fresh install does not have yet — reading first failed with "no such table" on every release
+        // before v0.1.2.
         database.Initialize();
 
         ICharacterRepository characterRepository = new SqliteCharacterRepository(database);
@@ -49,11 +50,11 @@ public sealed class ApplicationComposition
             new WindowsUpdateInstaller(),
             BuildClient);
 
-        // 界面语言在开窗之前就要定下来，否则首屏会闪一下默认语言。
+        // The UI language must be decided before the window opens, or the first paint flashes the default language.
         AppSettings settings = Settings.GetAsync().GetAwaiter().GetResult();
         Loc.Instance.SetLanguage(settings.UiLanguage);
 
-        // 词表只在真要用时读，读不到也不至于开不了程序。
+        // The catalog loads lazily; a missing catalog must not prevent the app from starting.
         CatalogSource = new Lazy<ItemCatalog>(() => ItemCatalog.Load());
     }
 
@@ -65,7 +66,7 @@ public sealed class ApplicationComposition
 
     public CharacterService Characters { get; }
 
-    /// <summary>角色卡整张保存（角色名 + 服务器 + 每艘艇的名字一起校验一起写）。</summary>
+    /// <summary>Whole-roster save (name + world + every submarine name validated and written together).</summary>
     public RosterEditor Roster { get; }
 
     public SettingsService Settings { get; }
@@ -74,7 +75,7 @@ public sealed class ApplicationComposition
 
     public ISubmarineRepository Submarines { get; }
 
-    /// <summary>当前的程序版本号，界面与用户代理里都用它。</summary>
+    /// <summary>Current app version, used by the UI and the user agent.</summary>
     public UpdateService Updates { get; }
 
     public BackupService Backup { get; }
@@ -83,13 +84,13 @@ public sealed class ApplicationComposition
 
     public static ApplicationComposition Create()
     {
-        // 程序改过名：旧目录里的账要跟着搬到新目录，否则用户会以为数据丢了。
+        // The app was renamed: migrate the ledger from the old directory, or users will think data was lost.
         WindowsPaths.MigrateLegacyDataDirectory();
 
         return Create(WindowsPaths.DefaultDataDirectory());
     }
 
-    /// <summary>指定数据目录装配一套（测试用；生产走 <see cref="Create()"/>）。</summary>
+    /// <summary>Compose with an explicit data directory (tests; production uses <see cref="Create()"/>).</summary>
     public static ApplicationComposition Create(string dataDirectory)
     {
         SqliteDatabase database = new(WindowsPaths.DatabasePath(dataDirectory));

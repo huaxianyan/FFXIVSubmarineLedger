@@ -10,7 +10,7 @@ public partial class SettingsPageView : UserControl
 {
     public SettingsPageView() => InitializeComponent();
 
-    /// <summary>代理的输入框失焦时才保存，避免每敲一个字写一次库。</summary>
+    /// <summary>Save proxy fields on lost focus, not per keystroke, to avoid a DB write per character.</summary>
     private void OnProxyFieldLostFocus(object? sender, FocusChangedEventArgs e) =>
         (DataContext as SettingsPageViewModel)?.SaveUpdateOptions();
 
@@ -19,7 +19,7 @@ public partial class SettingsPageView : UserControl
         base.OnDataContextChanged(e);
         if (DataContext is SettingsPageViewModel viewModel)
         {
-            // 更新器已经在等这个进程退出，装完必须真的关掉窗口，文件才替换得动。
+            // The updater is already waiting for this process to exit; the window must truly close or files cannot be replaced.
             viewModel.ShutdownForUpdate = () =>
                 (Avalonia.Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
 

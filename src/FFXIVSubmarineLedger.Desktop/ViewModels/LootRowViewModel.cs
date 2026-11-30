@@ -7,20 +7,21 @@ using FFXIVSubmarineLedger.Infrastructure.Parsing;
 namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 
 /// <summary>
-/// 确认界面里的一行：一条认出（或人工补上）的入手记录，数量和品质可改。
+/// One row of the confirm UI: a recognized (or manually added) loot line, with editable quantity and quality.
 ///
-/// 识别给的是建议值，不是结论。HQ 标记被 OCR 吞掉、歧义物名被猜错都要在这一层改掉。
+/// Recognition proposes values; it does not decide. A swallowed HQ mark or a wrong guess among
+/// ambiguous names is corrected at this layer.
 /// </summary>
 public sealed partial class LootRowViewModel : ObservableObject
 {
     private readonly IReadOnlyList<LootCatalogEntry> _candidates;
 
-    /// <param name="loot">识别结果。</param>
-    /// <param name="characterChoices">可归属的角色。</param>
-    /// <param name="selectedCharacter">日志里读到的角色，认不出时为 <c>null</c>。</param>
-    /// <param name="submarineChoices">该角色名下的艇 + 「未标明」，供人工纠正归属。</param>
-    /// <param name="characterNote">角色名需要人看一眼时的提示（读歪了、认不出），其余情况为空。</param>
-    /// <param name="submarineNote">艇名需要人看一眼时的提示（读歪了、分不清），其余情况为空。</param>
+    /// <param name="loot">Recognition result.</param>
+    /// <param name="characterChoices">Characters available for attribution.</param>
+    /// <param name="selectedCharacter">Character as read from the log; null when unrecognized.</param>
+    /// <param name="submarineChoices">That character's submarines plus "unassigned", for manual correction.</param>
+    /// <param name="characterNote">Hint when the character name needs a human (misread, unknown); empty otherwise.</param>
+    /// <param name="submarineNote">Hint when the submarine name needs a human (misread, ambiguous); empty otherwise.</param>
     public LootRowViewModel(
         RecognizedLoot loot,
         IReadOnlyList<CharacterRef> characterChoices,
@@ -47,13 +48,14 @@ public sealed partial class LootRowViewModel : ObservableObject
         _quantity = loot.Quantity;
         _isHighQuality = loot.IsHighQuality;
         _unitPriceOverride = 0;
-        // 词表外的物名也是真收益，默认勾上，只差一个单价；否则整批都未知时界面看着像「什么都没读到」。
+        // Unknown item names are real loot too: checked by default, missing only a price. Otherwise an
+    // all-unknown batch would look like "nothing was read".
         _isIncluded = true;
     }
 
     public int LineNumber { get; }
 
-    /// <summary>这一行可以归到哪个角色。日志里读到的角色名作为默认值。</summary>
+    /// <summary>Characters this line can be attributed to; the log-read name is the default.</summary>
     public IReadOnlyList<CharacterRef> CharacterChoices { get; }
 
     [ObservableProperty]
@@ -65,13 +67,13 @@ public sealed partial class LootRowViewModel : ObservableObject
 
     public string CharacterLabel => SelectedCharacter?.Label ?? Loc.Get("records.characterUnmarked");
 
-    /// <summary>日志里读到的角色名原文，换角色时用来重新对艇名。</summary>
+    /// <summary>Raw character name from the log, used to re-match the submarine name on character change.</summary>
     public string RawCharacterName { get; }
 
-    /// <summary>日志里读到的艇名原文，换角色时用来重新对艇名。</summary>
+    /// <summary>Raw submarine name from the log, used to re-match on character change.</summary>
     public string RawSubmarineName { get; }
 
-    /// <summary>角色名需要人看一眼时的提示，比如「角色名读成「Tilna Branford」，已按「Tiina Branford」记」。</summary>
+    /// <summary>Hint when the character name needs a human, e.g. "read as X, recorded as Y".</summary>
     public string CharacterNote { get; private set; }
 
     public bool HasCharacterNote => CharacterNote.Length > 0;
@@ -83,16 +85,16 @@ public sealed partial class LootRowViewModel : ObservableObject
         OnPropertyChanged(nameof(HasCharacterNote));
     }
 
-    /// <summary>这一行属于哪艘艇的可选项。换角色时会整批换掉。</summary>
+    /// <summary>Submarine choices for this line; replaced wholesale on character change.</summary>
     [ObservableProperty]
     private IReadOnlyList<SubmarineChoice> _submarineChoices;
 
     /// <summary>
-    /// 换了角色就换一套艇选项：艇名只在角色范围内唯一。
-    /// 原来的选择还在就保留，不在就回到「未标明」。
+    /// A new character means a new set of submarine choices: names are unique only within a character.
+    /// Keep the current pick when still valid, otherwise fall back to "unassigned".
     /// </summary>
-    /// <param name="choices">新角色名下的艇 + 「未标明」。</param>
-    /// <param name="preferred">想选中的艇名（重新对过之后的结果），空或不在列表里就回到「未标明」。</param>
+    /// <param name="choices">The new character's submarines plus "unassigned".</param>
+    /// <param name="preferred">Desired submarine name after re-matching; empty or missing falls back to "unassigned".</param>
     public void ResetSubmarines(IReadOnlyList<SubmarineChoice> choices, string? preferred)
     {
         SubmarineChoices = choices;
@@ -100,8 +102,8 @@ public sealed partial class LootRowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 归属的艇。识别可能把相邻两艘艇的收益串在一起（收益行文本完全相同时尤其容易），
-    /// 所以这里必须能人工改。空串表示未标明。
+    /// Attributed submarine. Recognition can interleave two submarines' loot (identical loot-line
+    /// text makes this likely), so manual correction is mandatory here. Empty string means unassigned.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SubmarineName))]
@@ -110,10 +112,10 @@ public sealed partial class LootRowViewModel : ObservableObject
 
     public string? SubmarineName => string.IsNullOrEmpty(SelectedSubmarine.Name) ? null : SelectedSubmarine.Name;
 
-    /// <summary>OCR 读出的原始物名。没命中词表时靠它判断。</summary>
+    /// <summary>Raw OCR'd item name; the basis for judgment when the catalog misses.</summary>
     public string ItemText { get; }
 
-    /// <summary>可选的道具。只有歧义时才有多个。</summary>
+    /// <summary>Candidate items; more than one only when ambiguous.</summary>
     public IReadOnlyList<LootCatalogEntry> Candidates => _candidates;
 
     public bool HasCandidateChoice => _candidates.Count > 1;
@@ -121,8 +123,8 @@ public sealed partial class LootRowViewModel : ObservableObject
     public string SubmarineLabel => SubmarineName ?? Loc.Get("records.subUnmarked");
 
     /// <summary>
-    /// 艇名需要人看一眼时的提示，比如「艇名读成「Strawberrv」，已按「Strawberry」记」。
-    /// 空串表示这一行的归属没歧义。
+    /// Hint when the submarine name needs a human, e.g. "read as Strawberrv, recorded as Strawberr" + 'y'.
+    /// Empty string means this line's attribution is unambiguous.
     /// </summary>
     public string SubmarineNote { get; private set; }
 
@@ -135,7 +137,7 @@ public sealed partial class LootRowViewModel : ObservableObject
         OnPropertyChanged(nameof(HasSubmarineNote));
     }
 
-    /// <summary>换语言后刷新这一行里由文案拼出来的部分。</summary>
+    /// <summary>Refresh composed strings in this row after a language switch.</summary>
     public void Relocalize()
     {
         foreach (SubmarineChoice choice in SubmarineChoices)
@@ -165,13 +167,13 @@ public sealed partial class LootRowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(Subtotal))]
     private bool _isHighQuality;
 
-    /// <summary>词表外的物名要手填单价，填了才能入账。</summary>
+    /// <summary>Manual price for unknown items; required before the row can be booked.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UnitPrice))]
     [NotifyPropertyChangedFor(nameof(Subtotal))]
     private decimal _unitPriceOverride;
 
-    /// <summary>取消勾选就不入账，用于删掉误收的行。</summary>
+    /// <summary>Unchecked rows are not booked; use it to drop mistaken lines.</summary>
     [ObservableProperty]
     private bool _isIncluded;
 
@@ -179,10 +181,10 @@ public sealed partial class LootRowViewModel : ObservableObject
 
     public bool IsUnknown => SelectedItem is null;
 
-    /// <summary>物名能不能是 HQ。不能的话把开关置灰，避免用户勾了却没效果。</summary>
+    /// <summary>Whether the item can be HQ. Disable the toggle otherwise, so checking it does nothing visible.</summary>
     public bool CanBeHighQuality => SelectedItem?.CanBeHq == true;
 
-    /// <summary>物名允许 HQ 且用户勾了 HQ，才算 HQ 价。</summary>
+    /// <summary>HQ pricing applies only when the item allows HQ and the user checked it.</summary>
     public bool EffectiveHighQuality => IsHighQuality && SelectedItem?.CanBeHq == true;
 
     public long UnitPrice => SelectedItem is { } item
@@ -200,8 +202,8 @@ public sealed partial class LootRowViewModel : ObservableObject
             $"@ {UnitPrice:N0}{(EffectiveHighQuality ? "（HQ）" : string.Empty)} = {Subtotal:N0}");
 
     /// <summary>
-    /// 落库时一律用规范名（词表里的第一门写法），不用当前界面语言的名字：
-    /// 存成显示名的话，切换语言后再落库的记录就会和之前的名字对不上。
+    /// Always store the canonical name (the catalog's first spelling), never the current UI language name:
+    /// storing display names would break matching with records saved under other languages.
     /// </summary>
     public LootEntryInput ToEntry() => new(
         SelectedItem?.ItemId ?? 0,

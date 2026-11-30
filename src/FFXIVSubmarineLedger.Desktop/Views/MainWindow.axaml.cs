@@ -11,7 +11,7 @@ public partial class MainWindow : Window
     {
         base.OnOpened(e);
 
-        // 看门狗只认这个标记，不用窗口标题找窗口（双实例时会认错）。
+        // The watchdog trusts only this flag, never a window-title search (that misfires with two instances).
         Program.MainWindowVisible = true;
     }
 
@@ -22,8 +22,9 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// 确保窗口落在某个真实屏幕上。多显示器拔掉、分辨率或缩放改过之后，窗口可能被摆到看不见的地方——
-    /// 那种情况在任务管理器里看是「进程在跑」，屏幕上什么都没有。这里把窗口拉回主屏中央。
+    /// Keep the window on a real screen. After a monitor is unplugged or resolution/scaling changes,
+    /// the window can sit somewhere invisible — Task Manager shows "running" while the screen shows
+    /// nothing. Pull it back to the primary screen's center.
     /// </summary>
     private void EnsureOnScreen()
     {
@@ -35,7 +36,7 @@ public partial class MainWindow : Window
 
             PixelRect work = target.WorkingArea;
 
-            // 屏幕上至少要有这么大一块落在工作区内，否则就当作跑到外面去了。
+            // At least this much must sit inside the working area, or the window counts as off-screen.
             const int minimumVisible = 80;
 
             bool visible =
@@ -59,7 +60,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            // 位置修正失败不该阻止窗口显示，记一笔就够。
+            // A failed position fix must not block the window; log it and move on.
             StartupDiagnostics.RecordException("修正窗口位置", exception);
         }
     }

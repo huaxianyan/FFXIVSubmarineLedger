@@ -5,7 +5,7 @@ using FFXIVSubmarineLedger.Domain.Records;
 
 namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 
-/// <summary>收艇记录页里的一条明细。</summary>
+/// <summary>One line on the ledger page.</summary>
 public sealed partial class RecordRowViewModel(
     LootRecord model,
     string characterLabel,
@@ -17,16 +17,16 @@ public sealed partial class RecordRowViewModel(
 
     public string DateLabel { get; } = model.Date.ToString("yyyy-MM-dd");
 
-    /// <summary>艇名。一笔收益属于哪艘艇，比属于哪个角色更常用。</summary>
+    /// <summary>Submarine name. Which submarine earned loot is asked more often than which character.</summary>
     public string SubmarineLabel { get; } = submarineLabel;
 
-    /// <summary>角色名 @ 服务器。</summary>
+    /// <summary>"Name @ World".</summary>
     public string CharacterLabel { get; } = characterLabel;
 
-    /// <summary>主显示：带单位的概数（19.1 万 Gil）。</summary>
+    /// <summary>Primary: rounded magnitude with a unit.</summary>
     public string TotalLabel { get; } = GilFormat.Compact(model.TotalValue);
 
-    /// <summary>副行：精确值（190,177 Gil）。</summary>
+    /// <summary>Secondary: exact value ("190,177 Gil").</summary>
     public string DetailTotalLabel { get; } = GilFormat.Full(model.TotalValue);
 
     public bool HasDetailTotal => GilFormat.HasDetail(model.TotalValue);

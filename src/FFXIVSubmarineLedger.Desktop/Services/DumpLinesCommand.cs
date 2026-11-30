@@ -6,10 +6,11 @@ using FFXIVSubmarineLedger.Infrastructure.Recognition;
 namespace FFXIVSubmarineLedger.Desktop.Services;
 
 /// <summary>
-/// 开发期命令：不开窗口，把一张截图切出的文本行写到文本文件里。
+/// Dev command: dump the text lines cut from a screenshot to a file, no window.
 ///
-/// 用途是对真实样本核对行定位结果——行框画在预览图上靠肉眼看，几何数值靠这个对齐
-/// 版本量出来的期望值。用法：`FFXIVSubmarineLedger.exe --dump-lines &lt;图片&gt; &lt;输出.txt&gt;`。
+/// For verifying line detection against real samples — boxes on the preview are judged by eye,
+/// geometry by these numbers against measured expectations. Usage:
+/// FFXIVSubmarineLedger.exe --dump-lines &lt;image&gt; &lt;output.txt&gt;.
 /// </summary>
 internal static class DumpLinesCommand
 {
@@ -28,7 +29,7 @@ internal static class DumpLinesCommand
 
     public static void Run(string imagePath, string outputPath)
     {
-        // 解码位图要走平台图像管线，所以只初始化平台、不建窗口。
+        // Decoding a bitmap needs the platform imaging pipeline: init the platform, skip the window.
         AppBuilder.Configure<App>().UsePlatformDetect().SetupWithoutStarting();
 
         using var bitmap = new Bitmap(imagePath);

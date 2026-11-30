@@ -12,8 +12,8 @@ using FFXIVSubmarineLedger.Infrastructure.Catalog;
 namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 
 /// <summary>
-/// 收艇记录页：逐条明细。筛选在标题栏里（<c>MainWindow</c>），
-/// 与收益统计页同一套样式，但各持一份条件、互不影响。
+/// Ledger page: line-by-line records. Filtering sits in the title bar (<c>MainWindow</c>),
+/// styled like the statistics page but with its own independent filter state.
 /// </summary>
 public sealed partial class LedgerPageViewModel : ObservableObject
 {
@@ -43,12 +43,12 @@ public sealed partial class LedgerPageViewModel : ObservableObject
         Filter.Changed += (_, _) => ApplyFilter();
     }
 
-    /// <summary>这一页自己的筛选条件。</summary>
+    /// <summary>This page's own filter state.</summary>
     public RecordFilter Filter { get; } = new();
 
     public ObservableCollection<RecordRowViewModel> Records { get; } = [];
 
-    /// <summary>加载失败时的一句话。fire-and-forget 调用没人观察异常，只能靠自己摆出来。</summary>
+    /// <summary>Load-failure message. Fire-and-forget calls have nobody observing exceptions, so this must surface it.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasStatus))]
     private string _statusMessage = string.Empty;
@@ -84,17 +84,17 @@ public sealed partial class LedgerPageViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            // fire-and-forget 调用（换语言、切页）不会有人观察异常，不接住就停在旧数据上。
+            // Fire-and-forget callers (language switch, page switch) observe no exceptions; without this catch the page freezes on stale data.
             StatusMessage = Loc.Format("stats.loadFailed", exception.Message);
         }
     }
 
-    /// <summary>换语言后重来一遍：筛选下拉的标签和物品名都要换成当前语言。</summary>
+    /// <summary>Reload after a language switch: filter labels and item names must follow.</summary>
     public void Relocalize() => _ = LoadAsync();
 
     private void ApplyFilter()
     {
-        // 新的在前：刚记的那笔一眼能看到。
+        // Newest first: the just-recorded voyage should be visible immediately.
         IReadOnlyList<LootRecord> filtered = [.. Filter
             .Apply(_all)
             .OrderByDescending(x => x.Date)
@@ -129,7 +129,7 @@ public sealed partial class LedgerPageViewModel : ObservableObject
         ? _submarineNames.GetValueOrDefault(id, Loc.Get("stats.unknownSubmarine"))
         : Loc.Get("records.subUnmarked");
 
-    /// <summary>落库记的是日志语言的名字；显示时按 ItemId 换成界面语言。</summary>
+    /// <summary>Storage keeps the log-language name; display maps by ItemId to the UI language.</summary>
     private string ResolveItemName(uint itemId, string fallback) =>
         itemId != 0 && TryFindItem(itemId) is { } entry ? entry.DisplayName : fallback;
 

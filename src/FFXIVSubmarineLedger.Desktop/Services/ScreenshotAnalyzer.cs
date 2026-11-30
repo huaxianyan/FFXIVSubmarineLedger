@@ -7,19 +7,20 @@ using FFXIVSubmarineLedger.Infrastructure.Recognition;
 namespace FFXIVSubmarineLedger.Desktop.Services;
 
 /// <summary>
-/// 把 Avalonia 位图和识别算法接起来：读像素 → 转灰度 → 定位文本行 → 生成叠加预览图。
+/// Bridges Avalonia bitmaps and the recognition algorithms: read pixels, grayscale, detect text
+/// lines, build the overlay preview.
 ///
-/// 会创建 WriteableBitmap，所以必须在 UI 线程上调用。日志截图通常不到一千像素见方，
-/// 整个流程在毫秒级，直接同步跑不会卡界面。
+/// Creates a WriteableBitmap, so it must run on the UI thread. Log screenshots are usually under
+/// 1000px square and the whole flow is millisecond-scale; running it synchronously never stalls the UI.
 /// </summary>
 internal static class ScreenshotAnalyzer
 {
-    /// <summary>定位结果与叠加预览图。</summary>
-    /// <param name="Lines">检出的文本行，自上而下。</param>
-    /// <param name="Overlay">画了行框的预览图。</param>
-    /// <param name="Gray">转换后的灰度图，供后续 OCR 使用。</param>
-    /// <param name="Width">原图像素宽。</param>
-    /// <param name="Height">原图像素高。</param>
+    /// <summary>Detection result with the overlay preview.</summary>
+    /// <param name="Lines">Detected text lines, top to bottom.</param>
+    /// <param name="Overlay">Preview with line boxes drawn.</param>
+    /// <param name="Gray">Grayscale image for the OCR pass.</param>
+    /// <param name="Width">Source pixel width.</param>
+    /// <param name="Height">Source pixel height.</param>
     public sealed record AnalyzedScreenshot(
         IReadOnlyList<TextLine> Lines,
         Bitmap Overlay,
@@ -49,7 +50,7 @@ internal static class ScreenshotAnalyzer
     {
         var buffer = new byte[width * height * 4];
 
-        // CopyPixels 只接受 ILockedFramebuffer，借一张临时位图当缓冲用。
+        // CopyPixels only accepts ILockedFramebuffer; borrow a temp bitmap as the buffer.
         using WriteableBitmap staging = new(
             new PixelSize(width, height),
             new Vector(96, 96),
@@ -85,7 +86,7 @@ internal static class ScreenshotAnalyzer
             double red = bgra[index + 2];
             double alpha = bgra[index + 3] / 255.0;
 
-            // BT.601 亮度权重；带透明通道的图先合成到黑底上，避免读到无意义的底色。
+            // BT.601 luma weights; composite transparent images onto black first so no meaningless backdrop is read.
             double luminance = ((red * 299) + (green * 587) + (blue * 114)) / 1000.0;
             gray[i] = (byte)Math.Clamp(luminance * alpha, 0, 255);
         }

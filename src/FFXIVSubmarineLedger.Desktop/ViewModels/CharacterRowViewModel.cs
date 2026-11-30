@@ -8,12 +8,12 @@ using FFXIVSubmarineLedger.Domain.Characters;
 namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 
 /// <summary>
-/// 角色列表里的一行：名字、服务器、名下的艇。点「编辑」就把这三样一起变成可改的，
-/// 保存时一口气提交——艇名和角色名本来就是同一张卡上的东西。
+/// One row of the character list: name, world, submarines. "Edit" makes all three editable and
+/// saves in one shot — submarine names and the character are one card.
 /// </summary>
 public sealed partial class CharacterRowViewModel(Character model, CharacterManagerViewModel owner) : ObservableObject
 {
-    /// <summary>游戏里一个角色最多 4 艘潜水艇。</summary>
+    /// <summary>A character can own at most 4 submarines in game.</summary>
     public const int SubmarineSlots = 4;
 
     public Guid Id => model.Id;
@@ -32,23 +32,23 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
 
     public string ToggleLabel => model.IsActive ? Loc.Get("characters.disable") : Loc.Get("characters.enable");
 
-    /// <summary>第一次点删除后为 true：按钮变成「确认删除」，再点才真删。</summary>
+    /// <summary>true after the first delete click: the button turns into "confirm delete"; the second click deletes.</summary>
     [ObservableProperty]
     private bool _isPendingDelete;
 
-    /// <summary>本次保存会删艇（清空了已有艇的名字）时，第一次点保存先确认。</summary>
+    /// <summary>Set when this save would delete submarines (an existing name was cleared); the first save click confirms.</summary>
     [ObservableProperty]
     private bool _isPendingSaveConfirm;
 
-    /// <summary>保存按钮的文字。确认期换成「确认保存」。</summary>
+    /// <summary>Save button text; swaps to "confirm save" during confirmation.</summary>
     public string SaveLabel => IsPendingSaveConfirm
         ? Loc.Get("characters.confirmSave")
         : Loc.Get("characters.saveEdit");
 
-    /// <summary>删除按钮的文字。确认期换成更凶的措辞。</summary>
+    /// <summary>Delete button text; harsher wording during confirmation.</summary>
     public string DeleteLabel => IsPendingDelete ? Loc.Get("characters.confirmDelete") : Loc.Get("characters.delete");
 
-    /// <summary>正在编辑。改的时候整张卡片切到输入框，艇名一起改、一起保存。</summary>
+    /// <summary>Editing state: the whole card switches to input fields; submarine names edit and save together.</summary>
     [ObservableProperty]
     private bool _isEditing;
 
@@ -58,12 +58,12 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [ObservableProperty]
     private string _editWorld = model.World;
 
-    /// <summary>这个角色名下的艇，横排显示在卡片下方（只显示已经有的）。</summary>
+    /// <summary>Submarines of this character, shown in a row under the card (existing ones only).</summary>
     public ObservableCollection<SubmarineRowViewModel> Submarines { get; } = [];
 
     /// <summary>
-    /// 编辑态的位置：已有的艇 + 补足到 4 个的空位。
-    /// 新角色一开始一艘都没有，也要能先把名字填进去，不用等第一次收艇。
+    /// Edit-state slots: existing submarines plus empties up to 4.
+    /// A brand-new character owns none yet, but names should be fillable before the first voyage.
     /// </summary>
     public ObservableCollection<SubmarineSlotViewModel> Slots { get; } = [];
 
@@ -75,7 +75,7 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
             slot.Relocalize();
     }
 
-    /// <summary>换一批艇（首次加载、保存后重拉都用这个）。</summary>
+    /// <summary>Replace the submarine list (first load and post-save refresh both use this).</summary>
     public void SetSubmarines(IReadOnlyList<Submarine> submarines)
     {
         Submarines.Clear();
@@ -84,7 +84,7 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
             Submarines.Add(new SubmarineRowViewModel(submarine, this));
     }
 
-    /// <summary>进编辑态：角色字段与艇名位置都回到当前值，别留着上次没提交的输入。</summary>
+    /// <summary>Enter edit mode: fields and slots reset to current values, discarding uncommitted input.</summary>
     public void BeginEdit()
     {
         IsPendingSaveConfirm = false;
@@ -103,8 +103,8 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     }
 
     /// <summary>
-    /// 拖动换位置：把 <paramref name="source" /> 挪到 <paramref name="target" /> 那一格，然后立刻存顺序。
-    /// 日志里没有「第几艘」，顺序只能由用户定，所以拖完必须马上落库，不能等下次保存。
+    /// Drag to reorder: move <paramref name="source" /> to <paramref name="target" />'s slot, then persist immediately.
+    /// The log carries no "submarine #N", so order is user-defined and must be saved right away, not on the next save.
     /// </summary>
     public Task MoveSubmarineAsync(SubmarineRowViewModel source, SubmarineRowViewModel target)
     {
@@ -121,7 +121,7 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [RelayCommand]
     private void StartEdit() => BeginEdit();
 
-    /// <summary>编辑态里是否删了艇：某个已有艇的槽位名字被清空，保存时它会被删掉。</summary>
+    /// <summary>Whether editing deleted a submarine: an existing slot's name was cleared and saving removes it.</summary>
     public bool WillDeleteSubmarines()
     {
         foreach (SubmarineRowViewModel submarine in Submarines)
@@ -154,20 +154,20 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     private Task Delete() => owner.DeleteAsync(this);
 }
 
-/// <summary>角色下面的一艘艇（展示用）：名字来自日志或手填，游戏里改名后在这里改一次。</summary>
+/// <summary>A submarine under this character (display): named from the log or by hand; rename once here after renaming in game.</summary>
 public sealed partial class SubmarineRowViewModel(Submarine model, CharacterRowViewModel owner) : ObservableObject
 {
     public Guid Id => model.Id;
 
     public string Name => model.Name;
 
-    /// <summary>它属于哪张角色卡。拖动换位时要靠这个把顺序写回去。</summary>
+    /// <summary>Owning card; drag-reorder uses it to write the order back.</summary>
     public CharacterRowViewModel Owner { get; } = owner;
 }
 
 /// <summary>
-/// 编辑态的一个艇名位置。<see cref="Id"/> 是空的就是还没落库的新位置——
-/// 填了名字保存时新建，空着就当没填。
+/// One edit-state slot. Empty <see cref="Id"/> means not yet persisted — a filled name creates
+/// it on save, an empty one counts as unfilled.
 /// </summary>
 public sealed partial class SubmarineSlotViewModel : ObservableObject
 {
@@ -183,18 +183,18 @@ public sealed partial class SubmarineSlotViewModel : ObservableObject
 
     public Guid? Id { get; }
 
-    /// <summary>第几个位置，从 1 开始，只用来区分占位提示。</summary>
+    /// <summary>Slot index from 1, only to differentiate placeholder text.</summary>
     public int Number { get; }
 
-    /// <summary>已经有这艘艇时它的当前名字，新位置为空。</summary>
+    /// <summary>Current name when the submarine exists; empty for new slots.</summary>
     public string Name => _name;
 
     [ObservableProperty]
     private string _editName;
 
     /// <summary>
-    /// 新位置提示「可留空」；已有的艇清空就是删掉它，提示必须不一样，
-    /// 否则用户会以为清空等于没填。
+    /// New slots hint "optional"; clearing an existing name deletes it — the hints must differ,
+    /// or users read clearing as "left unfilled".
     /// </summary>
     public string Placeholder => Id is null
         ? Loc.Format("characters.submarinePlaceholder", Number)

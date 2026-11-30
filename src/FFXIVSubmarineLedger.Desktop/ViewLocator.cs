@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace FFXIVSubmarineLedger.Desktop;
 
-/// <summary>按命名约定把 ViewModel 映射到同名 View。</summary>
+/// <summary>Maps ViewModels to same-named Views by naming convention.</summary>
 public sealed class ViewLocator : IDataTemplate
 {
     public Control? Build(object? param)

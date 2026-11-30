@@ -40,7 +40,7 @@ public partial class RecordsPageView : UserControl
     {
         base.OnAttachedToVisualTree(e);
 
-        // Ctrl+V 挂在窗口上才稳：焦点落在页面里哪个控件上都照样生效。
+        // Ctrl+V on the window is the reliable spot: it works no matter which control holds focus.
         if (TopLevel.GetTopLevel(this) is { } topLevel)
             topLevel.AddHandler(KeyDownEvent, OnTopLevelKeyDown, RoutingStrategies.Tunnel);
     }
@@ -54,8 +54,9 @@ public partial class RecordsPageView : UserControl
     }
 
     /// <summary>
-    /// 装进一张图之后把预览滚进视野。截图多半是「宽而扁」的背包区域，按容器宽度铺开以后
-    /// 纵向会超出首屏，不滚一下用户就只能看到上半截。
+    /// Scroll the preview into view once an image loads. Screenshots are usually wide and short; laid
+    /// out at container width they overflow the first screen vertically, and without scrolling the
+    /// user sees only the top half.
     /// </summary>
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -65,13 +66,13 @@ public partial class RecordsPageView : UserControl
         if (ViewModel?.HasImage != true)
             return;
 
-        // 等这一轮布局跑完再滚，否则量到的还是旧尺寸。
+        // Scroll after this layout pass, or the measured size is still the old one.
         Dispatcher.UIThread.Post(() => PreviewPanel.BringIntoView(), DispatcherPriority.Background);
     }
 
     private async void OnTopLevelKeyDown(object? sender, KeyEventArgs e)
     {
-        // 本页没有任何文本输入框，所以只要页面可见，接管 Ctrl+V 不会影响别处。
+        // This page has no text inputs, so taking over Ctrl+V while visible affects nothing else.
         if (!IsVisible || e.Handled)
             return;
 

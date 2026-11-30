@@ -6,9 +6,9 @@ using FFXIVSubmarineLedger.Platform.Windows.GameChat;
 namespace FFXIVSubmarineLedger.Desktop.Services;
 
 /// <summary>
-/// 开发期命令：从游戏聊天框读一遍内容写成文本，用来核对真实行格式。
+/// Dev command: read the game chat box once into a text file to verify real line formats.
 ///
-/// 用法：`FFXIVSubmarineLedger.exe --dump-chat &lt;输出.txt&gt;`（权限需与游戏同级）。
+/// Usage: FFXIVSubmarineLedger.exe --dump-chat &lt;output.txt&gt; (privilege must match the game's).
 /// </summary>
 internal static class DumpChatCommand
 {
@@ -38,8 +38,8 @@ internal static class DumpChatCommand
 
         IReadOnlyList<string> lines = reader.ReadNewLines();
 
-        // 紧接着再读一次：用来确认读取器给的是「增量」还是「把整段历史重放一遍」。
-        // 增量则第二轮应接近 0；重放则第二轮与第一轮几乎一样多。
+        // Read again immediately: tells whether the reader delivers increments or replays the whole history.
+        // Incremental means round 2 is near zero; replay means round 2 is nearly as large as round 1.
         Thread.Sleep(1000);
         IReadOnlyList<string> second = reader.ReadNewLines();
 
@@ -49,7 +49,7 @@ internal static class DumpChatCommand
         foreach (string line in lines)
             text.AppendLine(line);
 
-        // 顺手把认出的入手行也列上，一条命令核完整条链。
+        // Also list recognized loot lines, verifying the whole chain with one command.
         IReadOnlyList<RecognizedLoot> loot = LootScanner.Scan(lines, ItemCatalog.Load());
         text.AppendLine();
         text.AppendLine(CultureInfo.InvariantCulture, $"入手 {loot.Count} 条");

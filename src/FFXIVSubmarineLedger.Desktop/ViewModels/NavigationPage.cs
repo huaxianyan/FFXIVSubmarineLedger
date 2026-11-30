@@ -1,20 +1,20 @@
 namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 
-/// <summary>主窗口左侧导航对应的页面。</summary>
+/// <summary>Pages behind the main window's left navigation.</summary>
 public enum NavigationPage
 {
-    /// <summary>收艇记账：截图识别入口。</summary>
+    /// <summary>Voyage bookkeeping: the screenshot recognition entry.</summary>
     Records,
 
-    /// <summary>收益统计：日/月/年走势。</summary>
+    /// <summary>Statistics: day/month/year trends.</summary>
     Statistics,
 
-    /// <summary>收艇记录：逐条明细。</summary>
+    /// <summary>Ledger: line-by-line records.</summary>
     Ledger,
 
-    /// <summary>角色管理：收益归属对象。</summary>
+    /// <summary>Character management: who loot belongs to.</summary>
     Characters,
 
-    /// <summary>设置。</summary>
+    /// <summary>Settings.</summary>
     Settings,
 }

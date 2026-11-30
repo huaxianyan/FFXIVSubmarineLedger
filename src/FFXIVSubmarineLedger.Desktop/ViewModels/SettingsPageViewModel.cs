@@ -16,8 +16,8 @@ using FFXIVSubmarineLedger.Platform.Windows;
 namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 
 /// <summary>
-/// 设置页。除了展示存放位置，主要作用是让用户能把数据拿出来——
-/// 数据库在 AppData 里，不给导出入口等于没有备份。
+/// Settings page. Beyond showing where data lives, its main job is getting data OUT —
+/// the database sits in AppData, and without an export path there is effectively no backup.
 /// </summary>
 public sealed partial class SettingsPageViewModel(
     Func<TopLevel?> topLevelProvider,
@@ -29,15 +29,15 @@ public sealed partial class SettingsPageViewModel(
     Lazy<ItemCatalog> catalog,
     ChatLogDump chatDump) : ObservableObject
 {
-    /// <summary>代理三种模式的选项。文字随语言变，换语言时重建。</summary>
+    /// <summary>Proxy mode options; text follows the language and is rebuilt on switch.</summary>
     public IReadOnlyList<ProxyOption> ProxyOptions { get; private set; } = BuildProxyOptions();
 
-    /// <summary>自定义代理的协议选项。</summary>
+    /// <summary>Protocol options for the custom proxy.</summary>
     public IReadOnlyList<ProtocolOption> ProtocolOptions { get; private set; } = BuildProtocolOptions();
 
     public string CurrentVersionLabel => Loc.Format("settings.currentVersion", AppVersion.Describe(updates.Current));
 
-    /// <summary>启动时是否自动检查更新。</summary>
+    /// <summary>Whether to check for updates at startup.</summary>
     [ObservableProperty]
     private bool _checkForUpdates = true;
 
@@ -50,36 +50,36 @@ public sealed partial class SettingsPageViewModel(
     [ObservableProperty]
     private string _proxyHost = string.Empty;
 
-    /// <summary>端口用字符串接：输入框里删空的时候不能变成 0。</summary>
+    /// <summary>Port as a string: clearing the box must not turn into 0.</summary>
     [ObservableProperty]
     private string _proxyPort = string.Empty;
 
-    /// <summary>上次检查的结果，直接就是给人看的句子。</summary>
+    /// <summary>Last check result, already a human-readable sentence.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUpdateStatus))]
     private string _updateStatusLabel = string.Empty;
 
     public bool HasUpdateStatus => UpdateStatusLabel.Length > 0;
 
-    /// <summary>有可打开的发布页时才显示「打开发布页」。</summary>
+    /// <summary>"Open release page" shows only when there is a page to open.</summary>
     [ObservableProperty]
     private bool _hasRelease;
 
     private ReleaseInfo? _release;
 
-    /// <summary>只有自定义模式才需要填协议、地址与端口。</summary>
+    /// <summary>Protocol/host/port fields apply only in custom mode.</summary>
     public bool CanEditProxy => SelectedProxy?.Mode == ProxyMode.Custom;
 
-    /// <summary>调试记录的存放目录，界面上直接展示路径。</summary>
+    /// <summary>Debug dump directory, shown as a path in the UI.</summary>
     public string ChatLogFolder => chatDump.Folder;
 
-    /// <summary>调试模式：把从游戏读到的聊天原文记成 txt，供其它语言的客户端用户发回样本。</summary>
+    /// <summary>Debug mode: dump raw chat lines to txt so other-language users can send back samples.</summary>
     [ObservableProperty]
     private bool _dumpChatLog;
 
     partial void OnDumpChatLogChanged(bool value)
     {
-        // 运行时开关跟着变，装载时也算（让监听一开始就用对状态）。
+        // The runtime switch follows; also applied on load so the watch starts in the right state.
         chatDump.Enabled = value;
 
         if (_loadingUpdateOptions)
@@ -100,7 +100,7 @@ public sealed partial class SettingsPageViewModel(
         }
     }
 
-    /// <summary>装载设置时不要回写，否则一进页面就写一遍库。</summary>
+    /// <summary>No write-back while loading, or merely opening the page writes the DB.</summary>
     private bool _loadingUpdateOptions;
 
     partial void OnCheckForUpdatesChanged(bool value)
@@ -117,7 +117,7 @@ public sealed partial class SettingsPageViewModel(
             SaveUpdateOptions();
     }
 
-    /// <summary>换协议时，把端口补成这个协议的默认值——用户不用自己去查该填哪个。</summary>
+    /// <summary>On protocol change, fill the port with that protocol's default — no need to look it up.</summary>
     partial void OnSelectedProtocolChanged(ProtocolOption? value)
     {
         if (_loadingUpdateOptions || value is null)
@@ -125,14 +125,14 @@ public sealed partial class SettingsPageViewModel(
 
         int current = ParsedPort();
 
-        // 只在端口空着、或者还是别的协议的默认值时替换，不覆盖用户自己填的数。
+        // Replace only when the port is empty or still another protocol's default; never overwrite a user-typed value.
         if (current == 0 || IsDefaultPortOfAnotherProtocol(current))
             ProxyPort = ProxySelector.DefaultPort(value.Protocol).ToString(CultureInfo.InvariantCulture);
 
         SaveUpdateOptions();
     }
 
-    /// <summary>页面显示时把设置读进来。</summary>
+    /// <summary>Load settings when the page becomes visible.</summary>
     public void EnsureUpdateOptionsLoaded()
     {
         if (SelectedProxy is not null)
@@ -143,7 +143,7 @@ public sealed partial class SettingsPageViewModel(
         ProtocolOptions = BuildProtocolOptions();
         OnPropertyChanged(nameof(ProtocolOptions));
 
-        // 设置已经缓存过，这里是本地 SQLite 读，可以同步等。
+        // Settings are cached; this is a local SQLite read, fine to await synchronously.
         AppSettings current = settings.GetAsync().GetAwaiter().GetResult();
 
         _loadingUpdateOptions = true;
@@ -171,7 +171,7 @@ public sealed partial class SettingsPageViewModel(
             ShowResult(last);
     }
 
-    /// <summary>保存更新与代理设置。输入框在失焦时调用，避免每敲一个字就写库。</summary>
+    /// <summary>Save update and proxy settings, called on lost focus to avoid a DB write per keystroke.</summary>
     public void SaveUpdateOptions()
     {
         if (SelectedProxy is null)
@@ -200,11 +200,11 @@ public sealed partial class SettingsPageViewModel(
             port);
     }
 
-    /// <summary>端口栏填的字符串转成数字，填了非数字或空着都算 0。</summary>
+    /// <summary>Parse the port field; non-numeric or empty counts as 0.</summary>
     private int ParsedPort() =>
         int.TryParse(ProxyPort, NumberStyles.Integer, CultureInfo.InvariantCulture, out int port) ? port : 0;
 
-    /// <summary>这个端口是不是别的协议的默认值——是的话就该跟着协议一起换掉。</summary>
+    /// <summary>Whether the port is another protocol's default — if so it should follow the protocol change.</summary>
     private static bool IsDefaultPortOfAnotherProtocol(int port) =>
         Enum.GetValues<ProxyProtocol>().Any(x => ProxySelector.DefaultPort(x) == port);
 
@@ -217,14 +217,14 @@ public sealed partial class SettingsPageViewModel(
         ShowResult(result);
     }
 
-    /// <summary>有新版、而且这个目录真的能写，才给「下载并安装」。</summary>
+    /// <summary>"Download and install" shows only with a new version AND a writable install directory.</summary>
     [ObservableProperty]
     private bool _canInstallUpdate;
 
     [ObservableProperty]
     private bool _installingUpdate;
 
-    /// <summary>下载进度，例如「12.3 / 58.9 MB」。不下载时为空。</summary>
+    /// <summary>Download progress, e.g. "12.3 / 58.9 MB"; empty when not downloading.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasInstallProgress))]
     private string _installProgress = string.Empty;
@@ -242,7 +242,7 @@ public sealed partial class SettingsPageViewModel(
 
         try
         {
-            // 下载 + 校验 + 解压可能几十秒，进度按已下载大小刷。
+            // Download + verify + extract can take tens of seconds; progress tracks downloaded size.
             Progress<UpdateDownloadProgress> progress = new(x => InstallProgress = DescribeProgress(x));
 
             await updates.InstallAsync(progress).ConfigureAwait(true);
@@ -250,7 +250,7 @@ public sealed partial class SettingsPageViewModel(
             UpdateStatusLabel = Loc.Get("settings.updateInstalling");
             InstallProgress = string.Empty;
 
-            // 更新器已经在等这个进程退出；这里必须真的退，文件才替换得掉。
+            // The updater waits for this process to exit; a real exit is required or files cannot be replaced.
             if (ShutdownForUpdate is { } shutdown)
                 shutdown();
             else
@@ -267,7 +267,7 @@ public sealed partial class SettingsPageViewModel(
         }
     }
 
-    /// <summary>退出程序，让更新器接管。由窗口层注入。</summary>
+    /// <summary>Exit the app and hand over to the updater; injected by the window layer.</summary>
     public Action? ShutdownForUpdate { get; set; }
 
     private static string DescribeProgress(UpdateDownloadProgress progress) =>
@@ -286,8 +286,8 @@ public sealed partial class SettingsPageViewModel(
     }
 
     /// <summary>
-    /// 可选的显示语言，直接来自随程序分发的语言资源：加一门语言只需加一个资源，
-    /// 这里不用动。语言只影响界面与道具名，不影响收集。
+    /// Available display languages come straight from the shipped resources: adding a language is
+    /// one resource file, no code change. Language affects UI and item names only, never collection.
     /// </summary>
     public IReadOnlyList<LanguageChoice> Languages { get; } =
     [
@@ -297,7 +297,7 @@ public sealed partial class SettingsPageViewModel(
     [ObservableProperty]
     private LanguageChoice? _selectedLanguage = null;
 
-    /// <summary>页面第一次显示时把当前语言对上下拉。</summary>
+    /// <summary>Sync the language dropdown on first show.</summary>
     public void EnsureLanguageSelected()
         => SelectedLanguage ??= Languages.FirstOrDefault(x => x.Tag == Loc.Instance.Language) ?? Languages[0];
 
@@ -323,14 +323,14 @@ public sealed partial class SettingsPageViewModel(
 
     public bool HasStatus => StatusMessage.Length > 0;
 
-    /// <summary>页面第一次显示时调用，避免在构造函数里读文件。</summary>
+    /// <summary>Called on first show, avoiding file reads in the constructor.</summary>
     public void EnsureCatalogLoaded()
     {
         CatalogLabel = Loc.Get("settings.catalogLoading");
         LoadCatalogLabel();
     }
 
-    /// <summary>换语言后刷新页内由代码拼出来的文字。</summary>
+    /// <summary>Rebuild code-composed strings after a language switch.</summary>
     public void Relocalize()
     {
         EnsureLanguageSelected();
@@ -415,7 +415,7 @@ public sealed partial class SettingsPageViewModel(
     {
         try
         {
-            // 还没记录过时目录不存在，先建出来再打开，用户才知道文件会落在哪。
+            // The directory does not exist until the first dump; create it before opening so the user sees where files land.
             Directory.CreateDirectory(ChatLogFolder);
             WindowsShell.OpenFolder(ChatLogFolder);
             StatusMessage = Loc.Get("settings.openedChatLog");
@@ -461,7 +461,8 @@ public sealed partial class SettingsPageViewModel(
     }
 
     /// <summary>
-    /// 导入是整体替换，所以先把当前数据存一份到数据目录，用户点错了还能退回来。
+    /// Import replaces everything, so snapshot the current data into the data directory first —
+    /// a wrong import can be rolled back.
     /// </summary>
     [RelayCommand]
     private async Task ImportBackupAsync()

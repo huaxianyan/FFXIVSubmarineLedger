@@ -16,11 +16,11 @@ using FFXIVSubmarineLedger.Infrastructure.Catalog;
 namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 
 /// <summary>
-/// 收益统计页。口径全在 <see cref="LootStatistics"/> 与 <see cref="LootTrend"/> 里，
-/// 这一层只负责把数摆到界面上。
+/// Statistics page. All scope rules live in <see cref="LootStatistics"/> and <see cref="LootTrend"/>;
+/// this layer only puts numbers on screen.
 ///
-/// 明细和筛选都在 <see cref="LedgerPageViewModel" />：两页共用同一份筛选结果，
-/// 不会出现「明细 5 笔、统计算了 7 笔」。
+/// Details and filtering live in <see cref="LedgerPageViewModel" />: both pages share one filtered
+/// result, so "5 rows in the ledger, 7 in statistics" can never happen.
 /// </summary>
 public sealed partial class StatisticsPageViewModel : ObservableObject
 {
@@ -51,7 +51,7 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
         Filter.Changed += (_, _) => ApplyFilter();
     }
 
-    /// <summary>这一页自己的筛选条件。和收艇记录页同一套样式，各管各的。</summary>
+    /// <summary>This page's own filter; same styling as the ledger page, independent state.</summary>
     public RecordFilter Filter { get; } = new();
 
     public ObservableCollection<ItemShareRowViewModel> Items { get; } = [];
@@ -63,7 +63,7 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     [ObservableProperty]
     private string _totalLabel = "0";
 
-    /// <summary>总收益的精确值（363,215,608 Gil），作副行。一万以下为空，不占位。</summary>
+    /// <summary>Exact total ("363,215,608 Gil") as the secondary line; empty below 10k to save space.</summary>
     [ObservableProperty]
     private string _totalDetailLabel = string.Empty;
 
@@ -91,10 +91,10 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     [ObservableProperty]
     private string _itemCountLabel = string.Empty;
 
-    /// <summary>每日趋势只画最近这么多天。更早的日子挤在图上已经看不清，逐点悬停也没意义。</summary>
+    /// <summary>Daily trend keeps only this many recent days; older days are unreadable on the chart and hover per point becomes pointless.</summary>
     private const int DailyTrendWindow = 90;
 
-    /// <summary>每月趋势只画最近这么多个月。</summary>
+    /// <summary>Monthly trend keeps only this many recent months.</summary>
     private const int MonthlyTrendWindow = 24;
 
     [ObservableProperty]
@@ -114,8 +114,8 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     public string TrendTitle => IsMonthly ? Loc.Get("stats.trendMonth") : Loc.Get("stats.trendDay");
 
     /// <summary>
-    /// 趋势图只画一段，别处（总计、角色/艇统计、导出）仍是全部记录，
-    /// 所以图旁边要写清这一段是多少，免得以为数据少了。
+    /// The trend chart draws only a window while totals, per-character/submarine stats and exports
+    /// use all records — label the window next to the chart so it never reads as missing data.
     /// </summary>
     public string TrendWindowLabel => IsMonthly
         ? Loc.Format("stats.trendWindowMonth", MonthlyTrendWindow)
@@ -127,25 +127,25 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
 
     public bool IsEmpty => IsLoaded && _filtered.Count == 0;
 
-    /// <summary>每日收益走势。</summary>
+    /// <summary>Daily value trend.</summary>
     [ObservableProperty]
     private TrendSeries? _trend;
 
-    /// <summary>换语言后重算页内文字。</summary>
+    /// <summary>Recompute page text after a language switch.</summary>
     public void Relocalize()
     {
         OnPropertyChanged(nameof(TrendTitle));
         _ = LoadAsync();
     }
 
-    /// <summary>重算整页汇总。</summary>
+    /// <summary>Recompute the page summary.</summary>
     public void Load()
     {
         ApplyFilter();
         IsLoaded = true;
     }
 
-    /// <summary>刷新数据源后重算。</summary>
+    /// <summary>Recompute after the data source refreshes.</summary>
     public async Task LoadAsync()
     {
         try
@@ -162,8 +162,8 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            // fire-and-forget 调用（换语言、切页）不会有人观察异常，
-            // 不接住的话界面就停在旧数据上，一句解释都没有。
+            // Fire-and-forget callers (language switch, page switch) observe no exceptions; without this
+            // catch the page freezes on stale data with no explanation.
             StatusMessage = Loc.Format("stats.loadFailed", exception.Message);
         }
     }
@@ -270,7 +270,7 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
             IsMonthly ? TrendGranularity.Month : TrendGranularity.Day,
             IsMonthly ? MonthlyTrendWindow : DailyTrendWindow);
 
-    /// <summary>落库记的是日志语言的名字；显示时按 ItemId 换成界面语言。</summary>
+    /// <summary>Storage keeps the log-language name; display maps by ItemId to the UI language.</summary>
     private string ResolveItemName(uint itemId, string fallback) =>
         itemId != 0 && TryFindItem(itemId) is { } entry ? entry.DisplayName : fallback;
 
@@ -293,12 +293,12 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
         ? _submarineNames.GetValueOrDefault(id, Loc.Get("stats.unknownSubmarine"))
         : Loc.Get("records.subUnmarked");
 
-    /// <summary>主显示：带单位的概数。</summary>
+    /// <summary>Primary: rounded magnitude with a unit.</summary>
     private static string GilCompact(long value) => GilFormat.Compact(value);
 
     private static string GilCompact(double value) => GilFormat.Compact((long)value);
 
-    /// <summary>副行：精确值。一万以下与主显示相同，留空不占位。</summary>
+    /// <summary>Secondary: exact value. Below 10k it equals the primary; left empty to save space.</summary>
     private static string GilDetail(long value) => GilFormat.HasDetail(value) ? GilFormat.Full(value) : string.Empty;
 
     private static string GilDetail(double value) => GilDetail((long)value);

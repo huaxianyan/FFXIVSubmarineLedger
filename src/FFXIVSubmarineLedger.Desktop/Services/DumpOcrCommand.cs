@@ -8,9 +8,9 @@ using FFXIVSubmarineLedger.Infrastructure.Recognition;
 namespace FFXIVSubmarineLedger.Desktop.Services;
 
 /// <summary>
-/// 开发期命令：不开窗口，把每条文本行的 OCR 结果写进文本文件，用来量识别准确率。
+/// Dev command: dump per-line OCR results to a file, no window, for measuring accuracy.
 ///
-/// 用法：`FFXIVSubmarineLedger.exe --dump-ocr &lt;图片&gt; &lt;输出.txt&gt; &lt;tessdata 目录&gt;`。
+/// Usage: FFXIVSubmarineLedger.exe --dump-ocr &lt;image&gt; &lt;output.txt&gt; &lt;tessdata dir&gt;.
 /// </summary>
 internal static class DumpOcrCommand
 {
@@ -26,7 +26,7 @@ internal static class DumpOcrCommand
         imagePath = args[1];
         outputPath = args[2];
 
-        // 不传就用程序目录下的模型，与界面走同一条解析路径。
+        // Without an argument, use the model next to the executable — same path as the UI.
         tessdataPath = args.Length >= 4 ? args[3] : string.Empty;
         return true;
     }
@@ -54,7 +54,7 @@ internal static class DumpOcrCommand
                 $"#{line.Index + 1:00} | {lineText}");
         }
 
-        // 顺手把识别出来的入手行也列上，方便一次命令核完整条链。
+        // Also list recognized loot lines, verifying the whole chain with one command.
         IReadOnlyList<RecognizedLoot> loot = LootScanner.Scan(recognized, ItemCatalog.Load());
         text.AppendLine();
         text.AppendLine(CultureInfo.InvariantCulture, $"入手 {loot.Count} 条");

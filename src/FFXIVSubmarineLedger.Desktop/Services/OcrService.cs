@@ -3,17 +3,17 @@ using FFXIVSubmarineLedger.Infrastructure.Recognition;
 namespace FFXIVSubmarineLedger.Desktop.Services;
 
 /// <summary>
-/// 把行定位、预处理和 OCR 串起来，供界面调用。
+/// Chains line detection, preprocessing and OCR for the UI.
 ///
-/// Tesseract 引擎不是线程安全的，也不便宜，所以整个进程只留一个实例，访问串行化；
-/// 识别本身放到线程池跑，界面线程只等结果。
+/// The Tesseract engine is neither thread-safe nor cheap: one instance per process, serialized
+/// access; recognition itself runs on the thread pool while the UI thread waits.
 /// </summary>
 internal sealed class OcrService : IDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private TesseractLineReader? _reader;
 
-    /// <summary>逐行读出文字，顺序与传入的行一致。识别失败的行给空串，不打断整批。</summary>
+    /// <summary>Read lines in order; a failed line yields an empty string instead of aborting the batch.</summary>
     public async Task<IReadOnlyList<string>> ReadLinesAsync(GrayImage image, IReadOnlyList<TextLine> lines)
     {
         ArgumentNullException.ThrowIfNull(image);
@@ -37,7 +37,7 @@ internal sealed class OcrService : IDisposable
                     }
                     catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
-                        // 单行读失败不值得让整张图作废，界面上会显示成空行。
+                        // One failed line must not void the whole image; it shows as an empty row.
                         texts.Add(string.Empty);
                     }
                 }

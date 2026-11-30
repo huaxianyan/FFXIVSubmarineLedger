@@ -8,10 +8,10 @@ using FFXIVSubmarineLedger.Application.Records;
 namespace FFXIVSubmarineLedger.Desktop.Controls;
 
 /// <summary>
-/// 收益走势折线。自绘而不引图表库：只需要一条折线加几个刻度，
-/// 图表库的坐标轴、主题、包体积成本都不划算。
+/// Value trend line. Hand-drawn instead of a chart library: one line plus a few ticks is all we
+/// need, and a library's axes, theming and payload are not worth it.
 ///
-/// 数据里的空档由 <see cref="LootTrend"/> 补 0，所以折线不会把「那天没收益」画成斜线。
+/// Data gaps are zero-filled by <see cref="LootTrend"/>, so the line never draws "no loot that day" as a slope.
 /// </summary>
 public sealed class TrendChart : Control
 {
@@ -41,12 +41,13 @@ public sealed class TrendChart : Control
         set => SetValue(SeriesProperty, value);
     }
 
-    /// <summary>鼠标当前指着的点，-1 表示没有。</summary>
+    /// <summary>Point under the mouse, -1 for none.</summary>
     private int _hoverIndex = -1;
 
     /// <summary>
-    /// 横坐标落在哪个点上。图很窄的时候点距不到一个像素，但仍然按最近的点算——
-    /// 折线本身已经看不出单个点了，至少指针指哪儿能报哪儿的值。
+    /// Which point the pointer x lands on. In a narrow chart point spacing drops below a pixel,
+    /// but nearest-point still wins: the line hides individual points, yet the pointer readout
+    /// should always name a real value.
     /// </summary>
     public int IndexAt(double x)
     {
@@ -65,7 +66,7 @@ public sealed class TrendChart : Control
         return Math.Clamp((int)Math.Round(ratio * (count - 1)), 0, count - 1);
     }
 
-    /// <summary>把指针位置换算成「指到哪个点」，渲染探针也走这条路，看到的和真实操作一致。</summary>
+    /// <summary>Map pointer position to a point; the render probe uses the same path, so what it sees matches real interaction.</summary>
     public void HoverAt(double x)
     {
         int index = x < PaddingLeft - 8 || x > Bounds.Width - PaddingRight + 8 ? -1 : IndexAt(x);
@@ -110,7 +111,7 @@ public sealed class TrendChart : Control
         if (plotWidth <= 4 || plotHeight <= 4)
             return;
 
-        // 三条水平参考线，最高那条对应最大值。
+        // Three horizontal reference lines; the top one marks the maximum.
         for (int i = 0; i < 3; i++)
         {
             double y = PaddingTop + (plotHeight * i / 2.0);
@@ -155,7 +156,7 @@ public sealed class TrendChart : Control
 
         context.DrawGeometry(null, new Pen(LineBrush, 2), line);
 
-        // 只有一个点时折线画不出来，补一个点。
+        // A single point draws no line; duplicate it.
         if (count == 1)
             context.DrawEllipse(LineBrush, null, Position(0), 3, 3);
 
@@ -172,8 +173,8 @@ public sealed class TrendChart : Control
     }
 
     /// <summary>
-    /// 悬停时画一条竖线、点上的圆点，再给一个写着日期和精确金额的小框。
-    /// 框贴着点上方，顶到边就翻到下方，左右夹在绘图区里。
+    /// On hover draw a vertical guide, a dot on the point, and a small box with date and exact value.
+    /// The box sits above the point, flips below when clipped, and stays inside the plot area horizontally.
     /// </summary>
     private void DrawHover(
         DrawingContext context,
@@ -229,7 +230,7 @@ public sealed class TrendChart : Control
         context.DrawText(formatted, position);
     }
 
-    /// <summary>坐标轴上的金额：大数用紧凑写法（99.5 万），小数照常。<summary>
+    /// <summary>Axis money: compact for large values ("99.5-man"), plain for small ones.<summary>
     private static string FormatValue(long value) => GilFormat.CompactNumber(value);
 
     private static string FormatPeriod(DateOnly period, TrendGranularity granularity) =>

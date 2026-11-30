@@ -5,10 +5,10 @@ using FFXIVSubmarineLedger.Application.Localization;
 namespace FFXIVSubmarineLedger.Desktop.Localization;
 
 /// <summary>
-/// XAML 里取界面文案：<c>Text="{loc:Tr Records.Save}"</c>。
+/// UI strings in XAML: Text="{loc:Tr Records.Save}".
 ///
-/// 每个绑定拿到自己的 <see cref="LocalizedText" />，换语言时由 <see cref="Loc" /> 逐个通知，
-/// 界面即时刷新，不用重建窗口。
+/// Each binding gets its own <see cref="LocalizedText" />; a language switch notifies each one
+/// via <see cref="Loc" />, refreshing the UI without rebuilding the window.
 /// </summary>
 public sealed class TrExtension : MarkupExtension
 {

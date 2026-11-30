@@ -6,12 +6,12 @@ using FFXIVSubmarineLedger.Platform.Windows.GameChat;
 namespace FFXIVSubmarineLedger.Desktop.Services;
 
 /// <summary>
-/// 开发期命令：只导出与收艇相关的聊天行，用于排查「读到了但认不出」。
+/// Dev command: export only voyage-relevant chat lines, for "read but not recognized" debugging.
 ///
-/// 相比 <c>--dump-chat</c>，它不落盘无关聊天内容，只写：
-/// 读取器状态、聊天码分布、含关键字的行、以及这些行的解析判定。
+/// Unlike --dump-chat it omits unrelated chat, writing only: reader state, chat-code
+/// distribution, lines containing keywords, and the parser's verdict on them.
 ///
-/// 用法：`FFXIVSubmarineLedger.exe --dump-chat-diag &lt;输出.txt&gt;`。
+/// Usage: FFXIVSubmarineLedger.exe --dump-chat-diag &lt;output.txt&gt;.
 /// </summary>
 internal static class DumpChatDiagCommand
 {
@@ -45,7 +45,7 @@ internal static class DumpChatDiagCommand
 
         text.AppendLine(CultureInfo.InvariantCulture, $"行数 {lines.Count}");
 
-        // 聊天码分布：日志行开头的 4 位码，能看出这类消息属于哪一类。
+        // Chat-code distribution: the 4-digit code at each line's start tells the message category.
         var codes = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (string line in lines)
         {
@@ -82,7 +82,7 @@ internal static class DumpChatDiagCommand
         text.AppendLine();
         text.AppendLine(CultureInfo.InvariantCulture, $"关键字命中 {hits} 行");
 
-        // 走一遍完整识别链，看最终能算出多少钱、哪些物名不在词表里。
+        // Run the full recognition chain: final money, and which item names miss the catalog.
         IReadOnlyList<RecognizedLoot> loot = LootScanner.Scan(lines, ItemCatalog.Load());
         text.AppendLine();
         text.AppendLine(CultureInfo.InvariantCulture, $"识别结果 {loot.Count} 条：");
@@ -103,7 +103,7 @@ internal static class DumpChatDiagCommand
         File.WriteAllText(outputPath, text.ToString());
     }
 
-    /// <summary>取行首的聊天码。<c>--dump-chat</c> 的形态是「[HH:MM] 内容」，这里按冒号前四位猜。</summary>
+    /// <summary>Chat code at the line head. --dump-chat lines look like "[HH:MM] text"; guess from the four digits before the colon.</summary>
     private static string ExtractCode(string line)
     {
         int end = line.IndexOf(']', StringComparison.Ordinal);

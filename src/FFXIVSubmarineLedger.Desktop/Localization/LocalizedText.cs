@@ -4,11 +4,12 @@ using FFXIVSubmarineLedger.Application.Localization;
 namespace FFXIVSubmarineLedger.Desktop.Localization;
 
 /// <summary>
-/// 一条界面文案的绑定源：持有一个键，<see cref="Value" /> 按当前语言取值。
+/// Binding source for one UI string: holds a key; <see cref="Value" /> reads it in the current language.
 ///
-/// 为什么不直接绑到 <see cref="Loc" /> 的索引器：Avalonia 12 的绑定引擎不会因为
-/// <c>PropertyChanged("Item[]")</c>（甚至属性名为空的全量通知）重新求值索引器路径，
-/// 结果是换语言后界面保持原样——用户报过「切到日语还有很多中文」。用普通属性通知才可靠。
+/// Why not bind the <see cref="Loc" /> indexer directly: Avalonia 12's binding engine does not
+/// re-evaluate indexer paths on PropertyChanged("Item[]") (nor on an empty-property-name full
+/// refresh), so the UI stays in the old language after a switch — a user reported "still Chinese
+/// after switching to Japanese". Plain property notification is the reliable route.
 /// </summary>
 public sealed class LocalizedText : INotifyPropertyChanged
 {
@@ -32,7 +33,7 @@ public sealed class LocalizedText : INotifyPropertyChanged
 
     internal void Relocalize() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
 
-    /// <summary>换语言后通知所有还活着的绑定。视图销毁后弱引用自然失效，不会留着。</summary>
+    /// <summary>Notify all live bindings after a language switch; weak references die with their views.</summary>
     private static void RelocalizeAll()
     {
         lock (Live)

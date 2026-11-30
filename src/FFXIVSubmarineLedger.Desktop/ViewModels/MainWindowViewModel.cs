@@ -54,7 +54,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             composition.CatalogSource,
             _chatDump);
 
-        // 换语言后页头、页标签与统计里的文案要跟着变。
+        // After a language switch, page headers, tab labels and statistics strings must follow.
         _ = CheckForUpdatesOnStartupAsync();
 
         Loc.Instance.LanguageChanged += (_, _) =>
@@ -86,7 +86,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public SettingsPageViewModel Settings { get; }
 
-    /// <summary>启动后自动查一次更新；查不到就安静地算了，不打扰记账。</summary>
+    /// <summary>Auto-check for updates once at startup; a failed check stays quiet and never disturbs bookkeeping.</summary>
     private async Task CheckForUpdatesOnStartupAsync()
     {
         try
@@ -102,7 +102,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            // 更新检查失败不该占据状态栏：用户没要求这件事。
+            // A failed update check must not occupy the status bar: the user did not ask for it.
         }
     }
 
@@ -128,10 +128,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public bool IsLedgerPage => CurrentPage == NavigationPage.Ledger;
 
-    /// <summary>标题栏的筛选只在这两页有意义。</summary>
+    /// <summary>The title-bar filter is meaningful only on these two pages.</summary>
     public bool IsFilterPage => CurrentPage is NavigationPage.Ledger or NavigationPage.Statistics;
 
-    /// <summary>当前页那套筛选条件，标题栏绑它。</summary>
+    /// <summary>The current page's filter; the title bar binds to it.</summary>
     public RecordFilter ActiveFilter => CurrentPage == NavigationPage.Statistics
         ? Statistics.Filter
         : Ledger.Filter;
@@ -206,7 +206,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public async Task InitializeAsync()
     {
-        // 先把调试开关读进来：用户可能在设置页里开过，重启后开监听就该继续记。
+        // Read the debug switch first: if the user enabled it on the settings page, a restarted watch should keep dumping.
         AppSettings settings = await _composition.Settings.GetAsync().ConfigureAwait(true);
         _chatDump.Enabled = settings.DumpChatLog;
 

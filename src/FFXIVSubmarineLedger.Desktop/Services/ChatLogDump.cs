@@ -3,23 +3,23 @@ using System.Text;
 namespace FFXIVSubmarineLedger.Desktop.Services;
 
 /// <summary>
-/// 调试用：把从游戏聊天框读到的原文追加到 txt。
+/// Debug: append raw chat lines read from the game to a txt file.
 ///
-/// 目的是让其它语言的客户端用户把样本发回来，照着补对应语言的解析规则。
-/// 读取器每次调用都返回整段累计历史，所以这里按「同一行出现的次数」去重：
-/// 只写这一轮比之前多出来的那几条，不会把整个缓冲反复写进文件。
+/// The point is collecting samples from other-language clients to add parsing rules for them.
+/// The reader returns the whole accumulated history per call, so dedup counts occurrences of
+/// identical lines: only the delta over previous rounds is written, never the full buffer again.
 /// </summary>
 public sealed class ChatLogDump(string dataDirectory)
 {
     private readonly object _gate = new();
 
-    /// <summary>每条原文已经写过几次。缓冲是环形表，旧行会被挤掉，这里只增不减。</summary>
+    /// <summary>Times each raw line has been written. The buffer is a ring (old lines get pushed out); counts only grow.</summary>
     private readonly Dictionary<string, int> _written = new(StringComparer.Ordinal);
 
     private string? _path;
     private int _total;
 
-    /// <summary>由设置页控制。关掉时 <see cref="Write"/> 直接返回，不碰磁盘。</summary>
+    /// <summary>Controlled from the settings page; when off, <see cref="Write"/> returns without touching disk.</summary>
     public bool Enabled { get; set; }
 
     public string Folder { get; } = Path.Combine(dataDirectory, "chatlog");
@@ -46,7 +46,7 @@ public sealed class ChatLogDump(string dataDirectory)
         }
     }
 
-    /// <summary>返回这次真正写进文件的行数。</summary>
+    /// <summary>Number of lines actually written this round.</summary>
     public int Write(IReadOnlyList<string> lines)
     {
         if (!Enabled || lines.Count == 0)
@@ -102,7 +102,7 @@ public sealed class ChatLogDump(string dataDirectory)
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                // 盘满或目录没权限时不打断收艇，关掉开关让用户能在设置页看到状态。
+                // A full disk or bad permissions must not interrupt bookkeeping; switch off so the settings page shows the state.
                 Enabled = false;
                 return 0;
             }

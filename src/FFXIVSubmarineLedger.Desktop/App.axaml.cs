@@ -7,7 +7,7 @@ using FFXIVSubmarineLedger.Platform.Windows;
 
 namespace FFXIVSubmarineLedger.Desktop;
 
-// 这里必须写全限定名：本项目的 FFXIVSubmarineLedger.Application 命名空间会遮蔽 Avalonia.Application。
+// Fully qualified on purpose: this project's FFXIVSubmarineLedger.Application namespace shadows Avalonia.Application.
 public partial class App : Avalonia.Application
 {
     public override void Initialize()
@@ -21,9 +21,10 @@ public partial class App : Avalonia.Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // 先建窗口、先让窗口显示出来，再去打开数据库。
-            // 库里被别的进程占着时（比如上次的实例没退干净），开库会等锁——那段时间窗口还不在，
-            // 用户看到的就是「进程在跑，界面不出来」。把顺序倒过来，至少界面先出现、状态栏能说话。
+            // Show the window first, open the database after.
+            // When another process holds the DB (a previous instance that did not exit cleanly), opening
+            // waits on the lock — with the original order the user saw "process running, no window". This
+            // order at least puts the UI up where the status bar can talk.
             StartupDiagnostics.Record("OnFrameworkInitializationCompleted：准备建窗口");
             MainWindow window = new();
             StartupDiagnostics.Record("主窗口已建，交给生命周期");
@@ -53,13 +54,13 @@ public partial class App : Avalonia.Application
 
                 try
                 {
-                    // 页面要用到剪贴板和文件选择器，这些只有窗口建出来之后才拿得到，所以传一个延迟取值。
+                    // Pages need the clipboard and file pickers, which exist only after the window does — hence the deferred accessor.
                     viewModel = new MainWindowViewModel(composition, () => window);
                     window.DataContext = viewModel;
 
                     await viewModel.InitializeAsync().ConfigureAwait(true);
 
-                    // 开发期方便：--image <路径> 启动时直接灌一张截图，省得反复手动拖图调检测。
+                    // Dev convenience: --image <path> feeds a screenshot at startup, avoiding repeated manual drags.
                     if (PreloadImagePath(desktop.Args) is { } preload)
                         viewModel.Records.LoadFromPath(preload);
                 }

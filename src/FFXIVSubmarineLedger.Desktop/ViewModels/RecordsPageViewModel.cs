@@ -20,8 +20,8 @@ using FFXIVSubmarineLedger.Platform.Windows.GameChat;
 namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 
 /// <summary>
-/// 收艇记账页。把截图弄进来、切行、认字、对词表、算出本次收益，
-/// 由用户逐行核对后写入记录。
+/// Voyage bookkeeping page. Bring a screenshot in, split lines, OCR, match the catalog, price
+/// the voyage; the user confirms line by line before anything is recorded.
 /// </summary>
 public sealed partial class RecordsPageViewModel : ObservableObject
 {
@@ -33,15 +33,15 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     private readonly SharlayanChatReader _chat = new();
     private readonly ChatLogDump _chatDump;
 
-    /// <summary>每载入一张图就加一，识别完发现代数变了就丢弃结果（用户可能已换成另一张）。</summary>
+    /// <summary>Incremented per loaded image; a finished recognition with a stale generation is dropped (the user may have swapped images).</summary>
     private int _recognizeGeneration;
 
-    /// <summary>已落成记录的入手行，避免同一批历史被重复加入。</summary>
+    /// <summary>Loot lines already turned into records, so replayed history is not added twice.</summary>
     private readonly LootAccumulator _accumulator = new();
 
     private CancellationTokenSource? _watchCancellation;
 
-    /// <summary>自动监听的轮询间隔。3 秒足够跟上收艇节奏，也不会把 CPU 拉起来。</summary>
+    // 3s keeps up with voyage pace without spinning the CPU.
     private static readonly TimeSpan WatchInterval = TimeSpan.FromSeconds(3);
 
     public RecordsPageViewModel(
@@ -59,7 +59,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         _chatDump = chatDump;
         Characters = characters;
 
-        // 行集合一有变化（识别结果进来、清场）就重算合计：不依赖调用方记着刷新。
+        // Recompute totals on any row change (recognition results, clear): never rely on callers remembering to refresh.
         LootRows.CollectionChanged += (_, _) => RefreshLootTotals();
 
         Characters.PropertyChanged += (_, args) =>
@@ -67,7 +67,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
             if (args.PropertyName != nameof(CharacterManagerViewModel.Rows))
                 return;
 
-            // 角色页加/删了角色：可选角色立刻跟上，已经解析好的行不动（它们各自选了谁是谁）。
+            // Characters added/removed on the character page: choices follow immediately; resolved rows stay untouched (each has its own pick).
             _ownership = new OwnershipResolver(BuildCharacterRefs(), []);
             RefreshOwnershipSummary();
         };
@@ -106,7 +106,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     [ObservableProperty]
     private string _lineHint = string.Empty;
 
-    /// <summary>OCR 读到的逐行文字，只用于核对识别质量。</summary>
+    /// <summary>Per-line OCR text, only for checking recognition quality.</summary>
     [ObservableProperty]
     private string _ocrText = string.Empty;
 
@@ -123,13 +123,13 @@ public sealed partial class RecordsPageViewModel : ObservableObject
 
     public string WatchButtonLabel => IsWatching ? Loc.Get("records.watchStop") : Loc.Get("records.watchStart");
 
-    /// <summary>句子里的金额：概数在前，精确值放括号，与界面主副关系一致。</summary>
+    /// <summary>Money in a sentence: rounded first, exact in parentheses, mirroring the primary/secondary layout.</summary>
     private static string MoneyWithCompact(long value) =>
         GilFormat.HasDetail(value)
             ? string.Create(CultureInfo.InvariantCulture, $"{GilFormat.Compact(value)}（{GilFormat.Full(value)}）")
             : GilFormat.Full(value);
 
-    /// <summary>换语言后刷新页内由代码拼出来的文字。</summary>
+    /// <summary>Rebuild code-composed strings after a language switch.</summary>
     public void Relocalize()
     {
         OnPropertyChanged(nameof(WatchButtonLabel));
@@ -140,14 +140,14 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         RefreshLootTotals();
     }
 
-    /// <summary>认出的入手记录，逐行可改数量与品质，取消勾选就不入账。</summary>
+    /// <summary>Recognized loot lines; quantity and quality editable per row, unchecked rows are not booked.</summary>
     public ObservableCollection<LootRowViewModel> LootRows { get; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLootSummary))]
     private string _lootSummary = string.Empty;
 
-    /// <summary>拖拽悬停中，用于把拖放区高亮出来。</summary>
+    /// <summary>Drag hover state, drives the drop-zone highlight.</summary>
     [ObservableProperty]
     private bool _isDragOver;
 
@@ -162,12 +162,12 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     public bool HasLootRows => LootRows.Count > 0;
 
     /// <summary>
-    /// 底部三张引导卡只在「既没有图、也没有识别结果」时露出来。
-    /// 直读聊天框拿到的结果同样不需要再看「怎么把图弄进来」。
+    /// The three guide cards appear only when there is neither an image nor recognition results.
+    /// Results from direct chat reading equally need no "how to bring an image in" guidance.
     /// </summary>
     public bool ShowIntakeGuides => !HasImage && LootRows.Count == 0;
 
-    /// <summary>能入账：至少一行有数量有价，并且**每一行都认出了角色**（不能悄悄漏掉某一行）。</summary>
+    /// <summary>Bookable: at least one priced row, and **every row has a character** (no silent drops).</summary>
     public bool CanSave
     {
         get
@@ -177,23 +177,24 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         }
     }
 
-    /// <summary>会真正入账的行：勾着、有数量、有价。</summary>
+    /// <summary>Rows that would actually be booked: checked, priced.</summary>
     private List<LootRowViewModel> IncludedRows() =>
     [
         .. LootRows.Where(x => x.IsIncluded && x.EffectedQuantity > 0 && x.UnitPrice > 0),
     ];
 
-    /// <summary>预览图。勾上叠加就显示画了行框的版，否则显示原图。</summary>
+    /// <summary>Preview image; with the overlay on, shows the line-boxed version, else the original.</summary>
     public Bitmap? Preview => ShowLineOverlay && Overlay is not null ? Overlay : Source;
 
     public bool HasStatus => StatusMessage.Length > 0;
 
-    /// <summary>角色与艇的解析器：启用中的角色 + 各自名下的艇。每次识别、落库前刷新。</summary>
+    /// <summary>Ownership resolver: active characters and their submarines, refreshed per recognition and before saving.</summary>
     private OwnershipResolver _ownership = new([], []);
 
     /// <summary>
-    /// 这笔收益记到谁名下。角色从日志行里读（「角色名は …を入手」），不再有默认角色：
-    /// 全部认出来就是一个角色名，分给多个角色就报个数，有认不出的先报出来。
+    /// Who owns the loot being booked. Characters come from the log lines ("name ha ... wo nyushoku"),
+    /// no default character anymore: a single name books as that character, multiple names report the
+    /// count, and unrecognized ones block first.
     /// </summary>
     public string OwnershipSummary { get; private set; } = string.Empty;
 
@@ -220,7 +221,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         RefreshLootTotals();
     }
 
-    /// <summary>读系统剪贴板。视图层的 Ctrl+V 也走这里。</summary>
+    /// <summary>Read the system clipboard; the view's Ctrl+V uses the same path.</summary>
     public async Task ReadFromClipboardAsync()
     {
         if (_topLevelProvider()?.Clipboard is not { } clipboard)
@@ -231,7 +232,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
 
         try
         {
-            // 截图工具一般直接放位图；从资源管理器复制的则是图片文件。
+            // Screenshot tools drop a bitmap directly; copying from Explorer yields an image file.
             Bitmap? bitmap = await clipboard.TryGetBitmapAsync().ConfigureAwait(true);
             if (bitmap is not null)
             {
@@ -254,7 +255,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         }
     }
 
-    /// <summary>拖放落点。</summary>
+    /// <summary>Drop target for dragged images.</summary>
     public async Task AcceptDroppedAsync(IDataTransfer? transfer)
     {
         if (transfer is null)
@@ -316,8 +317,8 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 从磁盘路径直接载入一张图。给开发期的 <c>--image</c> 启动参数用，
-    /// 免得每次调检测都要手动拖一张进去；正常交互走拖放/剪贴板/选择器。
+    /// Load an image from a path directly. For the dev-time <c>--image</c> argument, so detection
+    /// tuning does not need a manual drag each run; normal interaction uses drag/clipboard/picker.
     /// </summary>
     public void LoadFromPath(string path)
     {
@@ -346,7 +347,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
 
     private void Accept(Bitmap bitmap, string source)
     {
-        // 旧位图不主动 Dispose：合成器可能还持有它，交给 GC 更稳妥，单张也只有几百 KB。
+        // Do not Dispose the old bitmap: the compositor may still hold it, GC is safer, and one image is only a few hundred KB.
         Source = bitmap;
         SourceLabel = source;
         ImageInfo = Loc.Format("records.imageInfo", bitmap.PixelSize.Width, bitmap.PixelSize.Height);
@@ -436,12 +437,13 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 开关自动监听。打开后每 3 秒读一次新聊天，一旦出现入手行就自动加进本次账。
+    /// Toggle auto-watch. While on, new chat is read every 3 seconds and loot lines join the current batch automatically.
     ///
-    /// 游戏里的聊天框是固定 1000 条的环形表，所以「先收完艇、再开程序」也能补读——
-    /// 只要这中间没有刷出 1000 条新聊天把它顶掉。
+    /// The in-game chat log is a fixed 1000-entry ring, so "voyage finished, app opened afterwards"
+    /// still reads the backlog — as long as 1000 new lines did not push it out meanwhile.
     ///
-    /// 命令本身是同步的：监听循环在后台跑，否则 async 命令执行期间按钮会被禁用，想停都停不了。
+    // The command itself is synchronous: the loop runs in the background, otherwise the async command
+// disables its own button for the whole run and stopping becomes impossible.
     /// </summary>
     [RelayCommand]
     private void ToggleWatch()
@@ -493,7 +495,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            // 用户点了停止，正常退出。
+            // The user pressed stop; exit normally.
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
@@ -511,20 +513,22 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 把新读到的聊天行并进本次账。
+    /// Merge newly read chat lines into the current batch.
     ///
-    /// 读取器每次调用都会把整段累计历史再给一遍（实测第二轮与首轮同为 624 行），
-    /// 所以必须去重；去重键是「艇名 + 原始行」（`LootAccumulator`），不能按「同一句话
-    /// 出现过几次」算——同名道具分属两艘艇时会被并成一条。
+    /// The reader replays the whole accumulated history on every call (round 2 and round 1 both
+    /// returned 624 lines in testing), so dedup is mandatory. The key is "submarine name + raw line"
+    /// (LootAccumulator); counting occurrences of identical text would merge the same item from two
+    /// submarines into one.
     /// </summary>
-    /// <summary>上一轮扫描压下了几行没结算。大于零且不降说明上游不再回放历史，收益会漏记。</summary>
+    /// <summary>Lines held back last round. Above zero and not shrinking means upstream stopped replaying history and loot is silently lost.</summary>
     private int _lastUnattributedCount;
 
     private async Task<IReadOnlyList<RecognizedLoot>> MergeChatLinesAsync(IReadOnlyList<string> lines)
     {
-        // 归属必须在**整段有序缓冲**上算：只看新出现的那几行，往往拿不到后面那行「探索完了」，
-        // 归属就会从错误的上文里算出来（实测把 Cranberry 的一笔记到了 Blackberry）。
-        // 还没等到艇名的行先不结算，等下一轮有了归属再算。
+        // Attribution must run over the **whole ordered buffer**: looking only at the new lines usually
+        // misses the later "voyage complete" line, attributing from the wrong context (one voyage's loot
+        // really was booked to the wrong submarine this way). Lines still waiting for a name stay
+        // unsettled until the next round's attribution.
         LootScanner.ScanResult scan = LootScanner.ScanDetailed(lines, _catalog.Value, includeUnattributed: false);
         _lastUnattributedCount = scan.UnattributedCount;
         IReadOnlyList<RecognizedLoot> loot = _accumulator.TakeNew(scan.Results);
@@ -533,14 +537,14 @@ public sealed partial class RecordsPageViewModel : ObservableObject
 
         await RefreshOwnershipAsync().ConfigureAwait(true);
 
-        // 只追加，不清空：用户可能已经改过前面几行的数量或品质。
+        // Append only, never clear: the user may have edited earlier rows' quantity or quality.
         AddRows(loot);
         return loot;
     }
 
     /// <summary>
-    /// 直接从游戏聊天框读一遍。读到的文本是游戏自己的渲染结果，
-    /// 不会出现 OCR 那种认错字或漏掉 HQ 标记的问题；读不到时仍可退回截图识别。
+    /// Read the game chat box directly. The text is the game's own rendering — none of OCR's
+    /// misreads or dropped HQ marks; when reading fails, screenshot recognition remains the fallback.
     /// </summary>
     [RelayCommand]
     private async Task ReadChatLogAsync()
@@ -591,7 +595,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         AddRows(loot);
     }
 
-    /// <summary>把识别结果变成确认行（追加，不清空已有行）。</summary>
+    /// <summary>Turn recognition results into confirm rows (append; existing rows stay).</summary>
     private void AddRows(IReadOnlyList<RecognizedLoot> loot)
     {
         foreach (RecognizedLoot entry in loot)
@@ -614,8 +618,8 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 一行确认行可选的艇：该角色名下已有的 + 本行出现的 + 「未标明」。
-    /// 识别把两艘艇的收益串在一起、或者艇名读歪了，用户能在这里改回去。
+    /// Submarine choices for a confirm row: the character's existing submarines + the name in this
+    /// line + "unassigned". Interleaved voyages or misreads are corrected here by the user.
     /// </summary>
     private IReadOnlyList<SubmarineChoice> SubmarineChoicesFor(CharacterRef? character, params string?[] extra)
     {
@@ -633,7 +637,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         return choices;
     }
 
-    /// <summary>刷新角色与各自名下的艇。每次识别、落库前刷新，界面上的解析放旧了也不会造新对象。</summary>
+    /// <summary>Refresh characters and their submarines per recognition and before saving, so stale UI parsing never creates phantom objects.</summary>
     private async Task RefreshOwnershipAsync()
     {
         IReadOnlyList<Submarine> submarines = await _submarines.ListAsync().ConfigureAwait(true);
@@ -653,7 +657,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     private static string Labels(IReadOnlyList<CharacterRef> characters) =>
         characters.Count == 0 ? string.Empty : string.Join(" / ", characters.Select(x => x.Label));
 
-    /// <summary>刷新「收益记入」那一行的说明：认出的角色、或者还差几行没选角色。</summary>
+    /// <summary>Refresh the "loot recorded" line: the recognized character, or how many rows still lack one.</summary>
     private void RefreshOwnershipSummary()
     {
         List<LootRowViewModel> included = IncludedRows();
@@ -683,15 +687,16 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 行内换了角色：艇名只在角色范围内唯一，所以要换一批艇选项，并按新角色重新对一次艇名。
-    /// 对不上就回到「未标明」，不把上一个角色的艇留着。
+    /// In-row character change: submarine names are unique only within a character, so swap the
+    /// choices and re-match the name against the new character. Unmatched falls back to "unassigned"
+    /// rather than keeping the previous character's submarine.
     /// </summary>
     private void ApplyCharacterChange(LootRowViewModel row)
     {
         string? raw = row.RawSubmarineName.Length > 0 ? row.RawSubmarineName : null;
         Ownership ownership = _ownership.Resolve(row.RawCharacterName.Length > 0 ? row.RawCharacterName : null, raw);
 
-        // 换了角色就不再按日志原文认了，直接对着新角色核对这一行的艇名。
+        // After a character change, do not trust the raw log name; match it against the new character's submarines.
         NameGuess guess = row.SelectedCharacter is { } owner
             ? NameMatcher.Guess(raw, _ownership.SubmarinesOf(owner.Id))
             : new NameGuess(null, NameMatchKind.Missing, []);
@@ -729,7 +734,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 把勾选的行写成一笔记录。归属角色取默认角色，没有默认就取第一个。
+    /// Book checked rows as records.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
@@ -751,7 +756,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
             return;
         }
 
-        // 词表外的物名没填单价就不许写账：静默跳过等于把真收益算丢。
+        // Unknown items without a price must not be booked: silently skipping loses real loot.
         int unpriced = selected.Count(x => x.UnitPrice <= 0);
         if (unpriced > 0)
         {
@@ -759,7 +764,8 @@ public sealed partial class RecordsPageViewModel : ObservableObject
             return;
         }
 
-        // 角色是归属的唯一凭据，认不出就不许入账——静默算到某个人头上比不入账更糟。
+        // The character is the sole ownership credential; unrecognized rows must not book — silently
+// crediting someone is worse than not booking.
         int ownerless = selected.Count(x => x.CharacterId is null);
         if (ownerless > 0)
         {
@@ -771,14 +777,14 @@ public sealed partial class RecordsPageViewModel : ObservableObject
 
         DateOnly date = DateOnly.FromDateTime(DateTime.Now);
 
-        // 落库前再刷新一次、再对一次已有的角色与艇：界面上的解析可能是几分钟前的状态，
-        // 并且这里是对「凭空造出一个新角色/新艇」的最后一道关。
+        // Refresh once more before booking: the UI's parsing may be minutes old, and this is the last
+        // gate against phantom characters/submarines.
         await RefreshOwnershipAsync().ConfigureAwait(true);
 
-        // 艇也一样：日志里认出了艇名却对不上号，这行到底算谁的艇？
-        // 塞给「未标明」以后统计按艇分组就对不上了，逼用户现在选对。
-        // 角色名下一艘艇都没有时（第一次收艇）不拦——那种情况会按日志名字建艇。
-        // 要放在刷新之后：对的是最新的角色与艇，不是几分钟前的界面状态。
+        // Same for submarines: a recognized name that matches nothing — whose submarine is it? Booking
+        // into "unassigned" breaks per-submarine grouping forever, so force the pick now.
+        // A character with no submarines at all is exempt (first voyage creates one from the log name).
+        // Must run after the refresh: match against current data, not minutes-old UI state.
         int unattributedSub = selected.Count(x =>
             x.SelectedCharacter is { } owner
             && x.SubmarineName is { Length: > 0 } name
@@ -797,7 +803,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
 
             List<Domain.Records.LootRecord> pending = [];
 
-            // 一笔记录 = 一个角色 + 一艘艇：这两层都是统计的分组凭据，混在一起就没法各算各的了。
+            // One record = one character + one submarine: both are grouping keys for statistics; mixing them makes separate grouping impossible.
             var groups = included.GroupBy(x => (Character: x.CharacterId!.Value, x.SubmarineName));
 
             foreach (var group in groups)
@@ -815,10 +821,10 @@ public sealed partial class RecordsPageViewModel : ObservableObject
 
                     if (submarine is null)
                     {
-                        // 这个角色名下已经有艇、名字却对不上：不要再凭空建一艘。
-                        // 以前这里无脑新建，玩家自己登记的名字和游戏里的默认名（Submarine-1 之类）
-                        // 同时存在，一个角色底下能长出 8 艘艇。认不出就让用户手选，或者去角色页改名。
-                        // 只有一艘艇都没有时（第一次收艇）才按日志里的名字建。
+                        // The character owns submarines but the name matches none: never create a phantom one.
+                        // The old code created blindly, so player-registered names and game defaults (Submarine-1 ...)
+                        // coexisted and a character grew 8 submarines. Unmatched names go to the user: pick here or
+                        // rename on the character page. Only a character with zero submarines creates from the log name.
                         IReadOnlyList<string> owned = _ownership.SubmarinesOf(group.Key.Character);
                         if (SubmarineRegistration.ShouldCreate(owned))
                         {
@@ -842,7 +848,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
                 total += record.TotalValue;
             }
 
-            // 全部记录一次提交：中途失败就一笔都不进，不会留下半批。
+            // Submit all records at once: a mid-way failure books nothing, never half a batch.
             await _records.AddRangeAsync(pending).ConfigureAwait(true);
 
             string owners = Labels([.. included
