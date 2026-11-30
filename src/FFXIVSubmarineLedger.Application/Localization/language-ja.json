@@ -145,6 +145,8 @@
   "stats.perYear": "年平均",
   "stats.trendDay": "日別の収益推移",
   "stats.trendMonth": "月別の収益推移",
+  "stats.trendWindowDay": "直近 {0} 日のみ表示（他の数値は全期間）",
+  "stats.trendWindowMonth": "直近 {0} か月のみ表示（他の数値は全期間）",
   "stats.byDay": "日別",
   "stats.byMonth": "月別",
   "stats.exportCsv": "CSV を書き出す",

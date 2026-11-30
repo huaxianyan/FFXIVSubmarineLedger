@@ -6,6 +6,14 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 
 近期工作重心：等真实收艇样本反馈，按「未命中」与「未标明艇」两类问题补词表和归属判定。
 
+## STATUS-021：趋势图只画最近一段（2026-11-29）
+
+- 用户要求：趋势图加窗口限制，但**只影响趋势图**，别处的数值仍是全部记录。
+- 实现：`LootTrend.Compute` 加 `maxPoints`（0 = 全部），只截最后 N 个点，起点后移、终点不变；`StatisticsPageViewModel` 里每日 90 天、每月 24 个月；`TrendWindowLabel` 在标题下写「只画最近 90 天，其余数字仍是全部记录」，随按日/按月切换。
+- 测试：`LootTrendTests.Compute_KeepsOnlyTheMostRecentPointsWhenAsked`（40 天数据取 5 天窗口 → 起点 1/16、终点 1/20）、`Compute_KeepsEverythingWhenTheWindowIsLargerThanTheSeries`。Domain 212。
+- 渲染探针确认标题下小字排版正常。
+- 下一步（待用户确认）：日历起止日期筛选，会同时影响总计与趋势。
+
 ## STATUS-020：趋势图加悬停读数（2026-11-29）
 
 - 用户反馈：每日/每月收益趋势鼠标放上去看不到具体数值，只能看到坐标轴上的最大值；并问设计上最多多少天/多少个月。

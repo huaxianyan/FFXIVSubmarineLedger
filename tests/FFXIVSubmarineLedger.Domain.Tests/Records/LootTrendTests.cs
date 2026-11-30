@@ -21,6 +21,42 @@ public sealed class LootTrendTests
         Assert.Equal(300, trend.MaxValue);
     }
 
+    /// <summary>
+    /// 窗口只截显示用的点序列：起点后移，终点始终是最晚一笔，中间的 0 也照样补。
+    /// </summary>
+    [Fact]
+    public void Compute_KeepsOnlyTheMostRecentPointsWhenAsked()
+    {
+        var records = new List<LootRecord>
+        {
+            Record(new DateOnly(2026, 1, 1), 100),
+            Record(new DateOnly(2026, 1, 10), 200),
+            Record(new DateOnly(2026, 1, 20), 300),
+        };
+
+        TrendSeries trend = LootTrend.Compute(records, TrendGranularity.Day, maxPoints: 5);
+
+        Assert.Equal(5, trend.Points.Count);
+        Assert.Equal(new DateOnly(2026, 1, 16), trend.Points[0].Period);
+        Assert.Equal(new DateOnly(2026, 1, 20), trend.Points[^1].Period);
+        Assert.Equal(300, trend.Points[^1].TotalValue);
+    }
+
+    [Fact]
+    public void Compute_KeepsEverythingWhenTheWindowIsLargerThanTheSeries()
+    {
+        var records = new List<LootRecord>
+        {
+            Record(new DateOnly(2026, 1, 1), 100),
+            Record(new DateOnly(2026, 1, 3), 200),
+        };
+
+        TrendSeries trend = LootTrend.Compute(records, TrendGranularity.Day, maxPoints: 90);
+
+        Assert.Equal(3, trend.Points.Count);
+        Assert.Equal(new DateOnly(2026, 1, 1), trend.Points[0].Period);
+    }
+
     [Fact]
     public void Compute_SumsRecordsInsideTheSameDay()
     {

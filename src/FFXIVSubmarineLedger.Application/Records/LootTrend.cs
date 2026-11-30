@@ -30,7 +30,19 @@ public sealed record TrendSeries(TrendGranularity Granularity, IReadOnlyList<Tre
 
 public static class LootTrend
 {
-    public static TrendSeries Compute(IReadOnlyList<LootRecord> records, TrendGranularity granularity)
+    /// <summary>
+    /// 按日或按月汇总。中间没有记录的区间补 0。
+    /// </summary>
+    /// <param name="records">已经筛过的记录。</param>
+    /// <param name="granularity">按日还是按月。</param>
+    /// <param name="maxPoints">
+    /// 只保留最后这么多个点，0 表示全部。只影响趋势图展示——
+    /// 总计、按角色/艇的统计走的是原始记录，不受这个参数影响。
+    /// </param>
+    public static TrendSeries Compute(
+        IReadOnlyList<LootRecord> records,
+        TrendGranularity granularity,
+        int maxPoints = 0)
     {
         ArgumentNullException.ThrowIfNull(records);
 
@@ -49,6 +61,10 @@ public static class LootTrend
         {
             points.Add(new TrendPoint(period, totals.GetValueOrDefault(period)));
         }
+
+        // 窗口只截显示用的点序列：起点跟着后移，终点始终是最晚一笔。
+        if (maxPoints > 0 && points.Count > maxPoints)
+            points = [.. points.TakeLast(maxPoints)];
 
         return new TrendSeries(granularity, points);
     }

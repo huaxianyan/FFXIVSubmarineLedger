@@ -145,6 +145,8 @@
   "stats.perYear": "年均",
   "stats.trendDay": "每日收益走势",
   "stats.trendMonth": "每月收益走势",
+  "stats.trendWindowDay": "只画最近 {0} 天，其余数字仍是全部记录",
+  "stats.trendWindowMonth": "只画最近 {0} 个月，其余数字仍是全部记录",
   "stats.byDay": "按日",
   "stats.byMonth": "按月",
   "stats.exportCsv": "导出 CSV",

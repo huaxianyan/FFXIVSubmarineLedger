@@ -91,8 +91,15 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     [ObservableProperty]
     private string _itemCountLabel = string.Empty;
 
+    /// <summary>每日趋势只画最近这么多天。更早的日子挤在图上已经看不清，逐点悬停也没意义。</summary>
+    private const int DailyTrendWindow = 90;
+
+    /// <summary>每月趋势只画最近这么多个月。</summary>
+    private const int MonthlyTrendWindow = 24;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TrendTitle))]
+    [NotifyPropertyChangedFor(nameof(TrendWindowLabel))]
     private bool _isMonthly;
 
     [ObservableProperty]
@@ -105,6 +112,14 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     private string _statusMessage = string.Empty;
 
     public string TrendTitle => IsMonthly ? Loc.Get("stats.trendMonth") : Loc.Get("stats.trendDay");
+
+    /// <summary>
+    /// 趋势图只画一段，别处（总计、角色/艇统计、导出）仍是全部记录，
+    /// 所以图旁边要写清这一段是多少，免得以为数据少了。
+    /// </summary>
+    public string TrendWindowLabel => IsMonthly
+        ? Loc.Format("stats.trendWindowMonth", MonthlyTrendWindow)
+        : Loc.Format("stats.trendWindowDay", DailyTrendWindow);
 
     public bool HasStatus => StatusMessage.Length > 0;
 
@@ -241,7 +256,10 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     }
 
     private void RefreshTrend() =>
-        Trend = LootTrend.Compute(_filtered, IsMonthly ? TrendGranularity.Month : TrendGranularity.Day);
+        Trend = LootTrend.Compute(
+            _filtered,
+            IsMonthly ? TrendGranularity.Month : TrendGranularity.Day,
+            IsMonthly ? MonthlyTrendWindow : DailyTrendWindow);
 
     /// <summary>落库记的是日志语言的名字；显示时按 ItemId 换成界面语言。</summary>
     private string ResolveItemName(uint itemId, string fallback) =>
