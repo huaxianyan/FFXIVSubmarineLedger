@@ -22,6 +22,18 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 - 教训：**`git checkout <file>` 回滚临时改动时会把同文件的真修复一起带走**——中间出过一次，靠重新打 patch 恢复；临时改动用别的手段（如加环境变量开关）更安全。
 - Domain 214 + Desktop 54，0 警告。审查报告里的第 3 条（RosterEditor 事务）与第 4 条（N+1/假异步）留待下一轮。
 
+## STATUS-024：全仓库注释整改（2026-11-30）
+
+- 按注释新规（默认不写、必须只用英文、只写为什么、顺手清理）扫全仓库 142 个文件、1704 行注释：
+  - Domain：13 个文件整体重写为英文注释
+  - Platform.Windows：SingleInstance / StartupDiagnostics / DirectoryMirror / SharlayanChatReader / WindowsDirectoryUpdate 全译英
+  - Infrastructure：解析器（JapaneseLogLineParser / LootScanner / ItemMatcher / LootAccumulator）、仓储、词表全译英
+  - Application：更新链路、归属、统计、本地化全译英
+  - Desktop：全部 ViewModel、Services、Controls、Views、Program 译英
+  - tests：Domain.Tests + Desktop.Tests 译英；DirectoryMirrorTests 改断英文报错文案
+- 唯一保留的中文是测试断言的界面文案（语言资源本身），不是注释。
+- 代码零改动，0 警告，Domain 217 + Desktop 60 全过。工具脚本在 work/（flexcmt.py 缩进自适应替换器，zh_comments.py 中文注释扫描），已入 .gitignore 的 work 目录不保留。
+
 ## STATUS-023d：三个产品决策落地（分支 fix/review-decisions，2026-11-29）
 
 - 用户拍板审查「疑问」节：看门狗是疏漏、删艇要确认、艇归属要阻断。全部落地并合并进 main：
