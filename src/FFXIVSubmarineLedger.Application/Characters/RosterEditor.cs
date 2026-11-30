@@ -132,20 +132,18 @@ public sealed class RosterEditor(
                 renames[id] = item.Name.Trim();
         }
 
-        // 校验全过了才开始写。
-        if (!string.Equals(target.Name, name, StringComparison.Ordinal)
-            || !string.Equals(target.World, world, StringComparison.Ordinal))
+        // 校验全过了才开始写。写库走一个事务：角色行、删、改名、建要么全成要么全不改，
+        // 不会因为另一个进程占库超时这类运行期失败存下半张卡。
+        bool characterChanged = !string.Equals(target.Name, name, StringComparison.Ordinal)
+            || !string.Equals(target.World, world, StringComparison.Ordinal);
+        if (characterChanged)
         {
             target.Name = name;
             target.World = world;
-            await characters.UpdateAsync(target, ct).ConfigureAwait(false);
         }
 
         // 先删再改再建：删掉的位置空出来，同一次保存里填的新名字不会撞上它。
-        foreach (Submarine removal in removals)
-            await submarines.DeleteAsync(removal.Id, ct).ConfigureAwait(false);
-
-        // 改名攒成一批写：两艘互换名字时逐条改会撞唯一索引。
+        // 改名攒成一批：两艘互换名字时逐条改会撞唯一索引，事务里先挪临时名再落最终名。
         List<SubmarineRename> pending = [];
         foreach (Submarine submarine in existing)
         {
@@ -159,10 +157,8 @@ public sealed class RosterEditor(
             pending.Add(new SubmarineRename(submarine.Id, next));
         }
 
-        if (pending.Count > 0)
-            await submarines.RenameAsync(pending, ct).ConfigureAwait(false);
-
         // 只建卡上新填的那些；已有艇可能在同一次保存里改了名，不能按名字去重判断。
+        List<Submarine> additions = [];
         foreach (RosterSubmarine item in roster)
         {
             if (item.Id is not null)
@@ -172,9 +168,12 @@ public sealed class RosterEditor(
             if (submarineName.Length == 0)
                 continue;
 
-            await submarines.AddAsync(new Submarine { CharacterId = characterId, Name = submarineName }, ct)
-                .ConfigureAwait(false);
+            additions.Add(new Submarine { CharacterId = characterId, Name = submarineName });
         }
+
+        await submarines
+            .SaveRosterAsync(target, characterChanged, [.. removed], pending, additions, ct)
+            .ConfigureAwait(false);
     }
 
     /// <summary>名字是否同一个：与归属解析同一个口径（去空格、不分大小写）。</summary>

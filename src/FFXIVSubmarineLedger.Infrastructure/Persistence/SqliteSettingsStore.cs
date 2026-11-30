@@ -22,8 +22,26 @@ public sealed class SqliteSettingsStore(SqliteDatabase database) : ISettingsStor
         if (value is not string json || json.Length == 0)
             return Task.FromResult(new AppSettings());
 
-        AppSettings settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
-        return Task.FromResult(MigrateLegacyProxyUrl(settings, json));
+        AppSettings settings;
+        try
+        {
+            settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+        }
+        catch (JsonException)
+        {
+            // 设置坏了不该连坐账本：退回默认值，下次保存会把坏行覆盖掉。
+            // 启动路径同步调这里，抛出去用户就只看到「程序启动失败」。
+            return Task.FromResult(new AppSettings());
+        }
+
+        try
+        {
+            return Task.FromResult(MigrateLegacyProxyUrl(settings, json));
+        }
+        catch (JsonException)
+        {
+            return Task.FromResult(settings);
+        }
     }
 
     /// <summary>
