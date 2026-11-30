@@ -20,7 +20,9 @@ public sealed record BackupSubmarine(
     Guid Id,
     Guid CharacterId,
     string Name,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    /// <summary>玩家拖出来的显示顺序。v2 备份没有这个字段，导入时按 null 处理。</summary>
+    int? SortOrder = null);
 
 /// <summary>备份里的一条道具明细。</summary>
 public sealed record BackupLootItem(

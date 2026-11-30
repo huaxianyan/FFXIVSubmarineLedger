@@ -94,7 +94,7 @@ public sealed class RenderProbe
 
         // 角色页：艇名横排显示；编辑时角色与艇一起改、一起存。
         CharacterManagerViewModel roster = new(
-            Sample.Characters, Sample.Roster, Sample.SubmarineRepository, () => null);
+            Sample.Characters, Sample.Roster, Sample.SubmarineRepository, Sample.RecordRepository, () => null);
         await roster.LoadAsync();
 
         Render(new Views.CharacterManagerView { DataContext = roster }, 1100, 700,
@@ -107,7 +107,7 @@ public sealed class RenderProbe
         // 收艇记账页的确认行：每一行带的艇归属确认与艇名提示，看是不是塞得下、有没有被挤掉。
         ItemCatalog catalog = ItemCatalog.Load();
         CharacterManagerViewModel characters = new(
-            Sample.Characters, Sample.Roster, Sample.SubmarineRepository, () => null);
+            Sample.Characters, Sample.Roster, Sample.SubmarineRepository, Sample.RecordRepository, () => null);
         await characters.LoadAsync();
 
         RecordsPageViewModel records = new(

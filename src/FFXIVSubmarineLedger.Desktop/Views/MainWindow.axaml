@@ -45,6 +45,11 @@
             <Setter Property="Background" Value="#285B8DEF" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
+        <Style Selector="Button.danger">
+            <Setter Property="Background" Value="#28E05555" />
+            <Setter Property="BorderBrush" Value="#E05555" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
         <Style Selector="Button.icon">
             <Setter Property="Padding" Value="8" />
             <Setter Property="Background" Value="Transparent" />

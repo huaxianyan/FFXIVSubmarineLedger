@@ -25,4 +25,7 @@ public interface ILootRecordRepository
 
     /// <summary>这艘艇下面有多少笔记录。删艇之前要先看这个，否则会留下指向不存在艇的记录。</summary>
     Task<int> CountBySubmarineAsync(Guid submarineId, CancellationToken ct = default);
+
+    /// <summary>这个角色名下的收益记录数。删除确认时要让用户知道会带走多少东西。</summary>
+    Task<int> CountByCharacterAsync(Guid characterId, CancellationToken ct = default);
 }

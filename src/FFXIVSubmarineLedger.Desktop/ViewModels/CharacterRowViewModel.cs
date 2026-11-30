@@ -32,6 +32,13 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
 
     public string ToggleLabel => model.IsActive ? Loc.Get("characters.disable") : Loc.Get("characters.enable");
 
+    /// <summary>第一次点删除后为 true：按钮变成「确认删除」，再点才真删。</summary>
+    [ObservableProperty]
+    private bool _isPendingDelete;
+
+    /// <summary>删除按钮的文字。确认期换成更凶的措辞。</summary>
+    public string DeleteLabel => IsPendingDelete ? Loc.Get("characters.confirmDelete") : Loc.Get("characters.delete");
+
     /// <summary>正在编辑。改的时候整张卡片切到输入框，艇名一起改、一起保存。</summary>
     [ObservableProperty]
     private bool _isEditing;
