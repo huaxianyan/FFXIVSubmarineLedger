@@ -1,9 +1,11 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using FFXIVSubmarineLedger.Application.Records;
+using FFXIVSubmarineLedger.Desktop.Controls;
 using FFXIVSubmarineLedger.Domain.Catalog;
 using FFXIVSubmarineLedger.Infrastructure.Parsing;
 using FFXIVSubmarineLedger.Desktop.Services;
@@ -44,6 +46,24 @@ public sealed class RenderProbe
         await statistics.LoadAsync();
         Render(new Views.StatisticsPageView { DataContext = statistics }, 1200, 1400,
             Path.Combine(directory, $"{stem}-statistics.png"));
+
+        // 趋势图悬停：指针指到某个点时，要能报出那一天的具体金额。
+        TrendChart chart = new()
+        {
+            Series = new TrendSeries(TrendGranularity.Day, [
+                new TrendPoint(new DateOnly(2026, 11, 1), 120_000),
+                new TrendPoint(new DateOnly(2026, 11, 2), 0),
+                new TrendPoint(new DateOnly(2026, 11, 3), 480_000),
+                new TrendPoint(new DateOnly(2026, 11, 4), 1_730_883),
+                new TrendPoint(new DateOnly(2026, 11, 5), 950_000),
+                new TrendPoint(new DateOnly(2026, 11, 6), 0),
+                new TrendPoint(new DateOnly(2026, 11, 7), 640_000),
+            ]),
+        };
+        chart.Measure(new Size(700, 170));
+        chart.Arrange(new Rect(0, 0, 700, 170));
+        chart.HoverAt(430);
+        Render(chart, 700, 170, Path.Combine(directory, $"{stem}-trend-hover.png"));
 
         // 设置页的代理表单：看协议、地址、端口是不是分开摆的。
         SettingsPageViewModel settings = SettingsForm.Build();
