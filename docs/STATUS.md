@@ -22,6 +22,18 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 - 教训：**`git checkout <file>` 回滚临时改动时会把同文件的真修复一起带走**——中间出过一次，靠重新打 patch 恢复；临时改动用别的手段（如加环境变量开关）更安全。
 - Domain 214 + Desktop 54，0 警告。审查报告里的第 3 条（RosterEditor 事务）与第 4 条（N+1/假异步）留待下一轮。
 
+## STATUS-023c：审查剩余项清理（分支 fix/review-followups，2026-11-29）
+
+- 一次清完审查第 6-16 条，全部合并进 main：
+  - 词表外道具带 HQ 标记；`ScanDetailed` 暴露「压下几行等归属」，监听摘要可见（上游停止回放历史时能第一时间发现漏记）
+  - 更新安装失败删暂存目录；更新器等父进程退出时核对进程名防 PID 复用误判
+  - `ReadNewLines` 支持取消令牌（停止监听半秒内生效）；Dispose 调 `SharlayanMemoryManager.RemoveHandler(pid)`（签名用反射探针确认，探针已删）
+  - `CharacterService` 查重统一走 `NameMatcher.Matches`
+  - 备份 unit_price 读 long；导入校验补艇/部队归属
+  - `LocalizationKeyTests` 覆盖 C# 侧 `Loc.Get/Format`（Application 源码拷到输出目录扫字面量，假键红验证过）
+  - `RecordFilter` 换角色只发一次 Changed；fire-and-forget 的 `LoadAsync` 接住异常摆到状态栏（账本页加了 StatusMessage 显示区）
+- Domain 217 + Desktop 55，0 警告。审查「疑问」节剩三条产品决策，记录在报告里待用户拍板。
+
 ## STATUS-023b：审查第 3/4/5 条（分支 fix/roster-transaction，2026-11-29）
 
 - **RosterEditor 整卡事务**（第 3 条）：`ISubmarineRepository.SaveRosterAsync`——角色行 + 删 + 改名（先挪临时名）+ 建，单事务，任何一步炸了整体回滚；`SaveAsync` 改走它。测试：主键冲突全回滚（含角色名）、真库整卡保存。fake 里也按真事务语义模拟回滚，「存半张」的回归才真的能被抓。
