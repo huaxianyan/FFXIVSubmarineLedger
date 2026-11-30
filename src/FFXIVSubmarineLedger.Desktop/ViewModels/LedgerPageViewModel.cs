@@ -48,6 +48,13 @@ public sealed partial class LedgerPageViewModel : ObservableObject
 
     public ObservableCollection<RecordRowViewModel> Records { get; } = [];
 
+    /// <summary>加载失败时的一句话。fire-and-forget 调用没人观察异常，只能靠自己摆出来。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatus))]
+    private string _statusMessage = string.Empty;
+
+    public bool HasStatus => StatusMessage.Length > 0;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRecords))]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
@@ -61,17 +68,25 @@ public sealed partial class LedgerPageViewModel : ObservableObject
 
     public async Task LoadAsync()
     {
-        _all = await _records.ListAsync().ConfigureAwait(true);
-        IReadOnlyList<Character> owners = await _characters.ListAsync(includeInactive: true).ConfigureAwait(true);
-        IReadOnlyList<Submarine> allSubmarines = await _submarines.ListAsync().ConfigureAwait(true);
+        try
+        {
+            _all = await _records.ListAsync().ConfigureAwait(true);
+            IReadOnlyList<Character> owners = await _characters.ListAsync(includeInactive: true).ConfigureAwait(true);
+            IReadOnlyList<Submarine> allSubmarines = await _submarines.ListAsync().ConfigureAwait(true);
 
-        _names = owners.ToDictionary(x => x.Id, x => x.DisplayName);
-        _submarineNames = allSubmarines.ToDictionary(x => x.Id, x => x.Name);
+            _names = owners.ToDictionary(x => x.Id, x => x.DisplayName);
+            _submarineNames = allSubmarines.ToDictionary(x => x.Id, x => x.Name);
 
-        Filter.Reset(owners, _all, id => SubmarineNameOf(id));
-        ApplyFilter();
+            Filter.Reset(owners, _all, id => SubmarineNameOf(id));
+            ApplyFilter();
 
-        IsLoaded = true;
+            IsLoaded = true;
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // fire-and-forget 调用（换语言、切页）不会有人观察异常，不接住就停在旧数据上。
+            StatusMessage = Loc.Format("stats.loadFailed", exception.Message);
+        }
     }
 
     /// <summary>换语言后重来一遍：筛选下拉的标签和物品名都要换成当前语言。</summary>

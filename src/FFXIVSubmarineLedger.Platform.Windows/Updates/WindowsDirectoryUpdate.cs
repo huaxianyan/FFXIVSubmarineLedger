@@ -287,15 +287,40 @@ public static class WindowsDirectoryUpdate
 
     private static void WaitForExit(int pid, TimeSpan timeout)
     {
+        string? expectedName = null;
         try
         {
             using Process process = Process.GetProcessById(pid);
+            expectedName = process.ProcessName;
             if (!process.WaitForExit((int)timeout.TotalMilliseconds))
                 throw new TimeoutException($"进程 {pid} 在 {timeout.TotalSeconds:0} 秒内没有退出。");
         }
         catch (ArgumentException)
         {
             // 进程已经没了，正是我们要的状态。
+        }
+        catch (TimeoutException) when (IsReusedPid(pid, expectedName))
+        {
+            // 超时时那个 PID 名字对不上：父进程早已退出，PID 被别的程序复用了。
+            // 当作已退出继续更新，而不是回滚报错。
+        }
+    }
+
+    /// <summary>这个 PID 现在的进程名是否已经不是父进程的名字（被系统复用）。</summary>
+    private static bool IsReusedPid(int pid, string? expectedName)
+    {
+        if (string.IsNullOrEmpty(expectedName))
+            return false;
+
+        try
+        {
+            using Process current = Process.GetProcessById(pid);
+            return !string.Equals(current.ProcessName, expectedName, StringComparison.Ordinal);
+        }
+        catch (ArgumentException)
+        {
+            // 等待期间那个进程又退出了：同样算「父进程已退出」。
+            return true;
         }
     }
 

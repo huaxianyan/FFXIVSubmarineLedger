@@ -14,6 +14,9 @@ namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 public sealed partial class RecordFilter : ObservableObject
 {
     private IReadOnlyList<LootRecord> _all = [];
+
+    /// <summary>重建下拉期间不往外发 Changed，结束时统一发一次。</summary>
+    private bool _suppressChanged;
     private Func<Guid, string> _submarineNameOf = _ => string.Empty;
 
     public ObservableCollection<FilterOption> CharacterOptions { get; } = [];
@@ -66,10 +69,13 @@ public sealed partial class RecordFilter : ObservableObject
     /// <summary>筛选变了。持有者据此重算自己的数据。</summary>
     public event EventHandler? Changed;
 
-    partial void OnSelectedCharacterChanged(FilterOption? value) => RebuildSubmarines();
+    partial void OnSelectedCharacterChanged(FilterOption? value) => RebuildSubmarines(notifyChanged: false);
 
-    partial void OnSelectedSubmarineChanged(FilterOption? value) =>
-        Changed?.Invoke(this, EventArgs.Empty);
+    partial void OnSelectedSubmarineChanged(FilterOption? value)
+    {
+        if (!_suppressChanged)
+            Changed?.Invoke(this, EventArgs.Empty);
+    }
 
     partial void OnRangeStartChanged(DateTime? value) =>
         Changed?.Invoke(this, EventArgs.Empty);
@@ -111,7 +117,7 @@ public sealed partial class RecordFilter : ObservableObject
             ? CharacterOptions.First(x => x.Id == id)
             : CharacterOptions[0];
 
-        RebuildSubmarines();
+        RebuildSubmarines(notifyChanged: true);
     }
 
     /// <summary>把筛选条件套到记录上。</summary>
@@ -140,9 +146,20 @@ public sealed partial class RecordFilter : ObservableObject
         return [.. filtered];
     }
 
-    private void RebuildSubmarines()
+    private void RebuildSubmarines() => RebuildSubmarines(notifyChanged: false);
+
+    /// <summary>
+    /// 重建艇的下拉。<paramref name="notifyChanged" /> 为 false 时只收一遍 Changed——
+    /// 换角色时重建下拉本身就可能触发一次 Changed（艇确实换了），再补一次会让
+    /// 统计页全量重算两遍；换语言时下拉内容重建但选择没变，才需要显式通知一次。
+    /// </summary>
+    private void RebuildSubmarines(bool notifyChanged)
     {
-        SubmarineOptions.Clear();
+        bool suppressed = _suppressChanged;
+        _suppressChanged = true;
+        try
+        {
+            SubmarineOptions.Clear();
         SubmarineOptions.Add(new FilterOption(null, Loc.Get("stats.allSubmarines")));
 
         if (SelectedCharacter?.Id is { } characterId)
@@ -157,13 +174,18 @@ public sealed partial class RecordFilter : ObservableObject
                 SubmarineOptions.Add(new FilterOption(submarineId, _submarineNameOf(submarineId)));
         }
 
-        // 换了角色，原来选的艇不属于这个人了，回到「全部艇」。
-        FilterOption? previous = SelectedSubmarine;
-        SelectedSubmarine = previous?.Id is { } id && SubmarineOptions.Any(x => x.Id == id)
-            ? SubmarineOptions.First(x => x.Id == id)
-            : SubmarineOptions[0];
+            // 换了角色，原来选的艇不属于这个人了，回到「全部艇」。
+            FilterOption? previous = SelectedSubmarine;
+            SelectedSubmarine = previous?.Id is { } id && SubmarineOptions.Any(x => x.Id == id)
+                ? SubmarineOptions.First(x => x.Id == id)
+                : SubmarineOptions[0];
+        }
+        finally
+        {
+            _suppressChanged = suppressed;
+        }
 
-        // 上面的赋值可能已经触发过 Changed（艇确实换了），这里再通知一次保证「换角色」生效。
-        Changed?.Invoke(this, EventArgs.Empty);
+        if (notifyChanged && !_suppressChanged)
+            Changed?.Invoke(this, EventArgs.Empty);
     }
 }

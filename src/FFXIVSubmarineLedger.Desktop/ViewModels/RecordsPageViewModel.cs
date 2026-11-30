@@ -471,13 +471,16 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         {
             while (!token.IsCancellationRequested)
             {
-                IReadOnlyList<string> lines = await Task.Run(_chat.ReadNewLines, token).ConfigureAwait(true);
+                IReadOnlyList<string> lines = await Task.Run(() => _chat.ReadNewLines(token), token).ConfigureAwait(true);
                 _chatDump.Write(lines);
 
                 if (lines.Count > 0)
                 {
                     IReadOnlyList<RecognizedLoot> added = await MergeChatLinesAsync(lines).ConfigureAwait(true);
-                    OcrSummary = Loc.Format("records.watchSummary", lines.Count);
+                    OcrSummary = _lastUnattributedCount > 0
+                        ? Loc.Format("records.watchSummary", lines.Count) + " · "
+                            + Loc.Format("records.watchPending", _lastUnattributedCount)
+                        : Loc.Format("records.watchSummary", lines.Count);
 
                     if (added.Count > 0)
                     {
@@ -514,13 +517,17 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     /// 所以必须去重；去重键是「艇名 + 原始行」（`LootAccumulator`），不能按「同一句话
     /// 出现过几次」算——同名道具分属两艘艇时会被并成一条。
     /// </summary>
+    /// <summary>上一轮扫描压下了几行没结算。大于零且不降说明上游不再回放历史，收益会漏记。</summary>
+    private int _lastUnattributedCount;
+
     private async Task<IReadOnlyList<RecognizedLoot>> MergeChatLinesAsync(IReadOnlyList<string> lines)
     {
         // 归属必须在**整段有序缓冲**上算：只看新出现的那几行，往往拿不到后面那行「探索完了」，
         // 归属就会从错误的上文里算出来（实测把 Cranberry 的一笔记到了 Blackberry）。
         // 还没等到艇名的行先不结算，等下一轮有了归属再算。
-        IReadOnlyList<RecognizedLoot> all = LootScanner.Scan(lines, _catalog.Value, includeUnattributed: false);
-        IReadOnlyList<RecognizedLoot> loot = _accumulator.TakeNew(all);
+        LootScanner.ScanResult scan = LootScanner.ScanDetailed(lines, _catalog.Value, includeUnattributed: false);
+        _lastUnattributedCount = scan.UnattributedCount;
+        IReadOnlyList<RecognizedLoot> loot = _accumulator.TakeNew(scan.Results);
         if (loot.Count == 0)
             return [];
 

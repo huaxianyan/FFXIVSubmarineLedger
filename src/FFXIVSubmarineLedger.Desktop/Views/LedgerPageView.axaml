@@ -8,6 +8,10 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="28" Spacing="14">
 
+            <TextBlock FontSize="12" Foreground="#C0E05555" TextWrapping="Wrap"
+                       IsVisible="{Binding HasStatus}"
+                       Text="{Binding StatusMessage}" />
+
             <Border Padding="18" CornerRadius="10" BorderThickness="1"
                     BorderBrush="#40808080" Background="#0A808080"
                     IsVisible="{Binding HasRecords}">

@@ -59,13 +59,41 @@ public sealed class UpdateService(
             "updates",
             Guid.NewGuid().ToString("N"));
 
-        // 解压 60MB 是同步的，别占着界面线程。
-        PreparedUpdate prepared = await Task.Run(
-            () => UpdatePackage.PrepareAsync(client, release, staging, progress, ct),
-            ct).ConfigureAwait(false);
+        PreparedUpdate prepared;
+        try
+        {
+            // 解压 60MB 是同步的，别占着界面线程。
+            prepared = await Task.Run(
+                () => UpdatePackage.PrepareAsync(client, release, staging, progress, ct),
+                ct).ConfigureAwait(false);
 
-        Installer.Launch(prepared);
+            Installer.Launch(prepared);
+        }
+        catch (Exception)
+        {
+            // 失败的安装不能留下一层 60MB 的暂存目录在 LocalAppData 里无限堆积。
+            // 更新器进程若已拉起来就删不掉（exe 被占），删不掉留着下次再说，不掩盖原始异常。
+            TryDeleteStaging(staging);
+            throw;
+        }
+
         return prepared;
+    }
+
+    private static void TryDeleteStaging(string staging)
+    {
+        try
+        {
+            if (Directory.Exists(staging))
+                Directory.Delete(staging, recursive: true);
+        }
+        catch (IOException)
+        {
+            // 文件被占用就留着；没有回收路径才是真正的问题。
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
     }
 
     public Version Current { get; } = current;

@@ -82,6 +82,24 @@ public sealed class BackupService(IBackupStore store)
         if (orphanSubmarine is not null)
             throw new ValidationException(Loc.Format("validation.backupOrphanSubmarine", orphanSubmarine));
 
+        // 艇和部队也得挂在某个角色名下：表上没有这两条外键，放进来就是
+        // 角色页永远看不见的死数据。
+        Guid? orphanSubmarineOwner = document.Submarines
+            .Where(x => !characterIds.Contains(x.CharacterId))
+            .Select(x => (Guid?)x.CharacterId)
+            .FirstOrDefault();
+
+        if (orphanSubmarineOwner is not null)
+            throw new ValidationException(Loc.Format("validation.backupOrphanCharacter", orphanSubmarineOwner));
+
+        Guid? orphanCompany = document.FreeCompanies
+            .Where(x => !characterIds.Contains(x.CharacterId))
+            .Select(x => (Guid?)x.CharacterId)
+            .FirstOrDefault();
+
+        if (orphanCompany is not null)
+            throw new ValidationException(Loc.Format("validation.backupOrphanCharacter", orphanCompany));
+
         await store.ImportAsync(document, ct).ConfigureAwait(false);
 
         return Summarize(document);

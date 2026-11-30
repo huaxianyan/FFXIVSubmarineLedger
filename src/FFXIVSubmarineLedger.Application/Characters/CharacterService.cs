@@ -1,4 +1,5 @@
 using FFXIVSubmarineLedger.Application.Localization;
+using FFXIVSubmarineLedger.Application.Names;
 using FFXIVSubmarineLedger.Application.Abstractions;
 using FFXIVSubmarineLedger.Application.Errors;
 using FFXIVSubmarineLedger.Domain.Characters;
@@ -31,8 +32,9 @@ public sealed class CharacterService(ICharacterRepository characters)
             throw new ValidationException(Loc.Get("validation.nameRequired"));
 
         IReadOnlyList<Character> existing = await characters.ListAsync(ct).ConfigureAwait(false);
-        if (existing.Any(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)
-                              && string.Equals(x.World, world, StringComparison.OrdinalIgnoreCase)))
+        // 与 RosterEditor 同一个口径（NameMatcher：去空格、不分大小写），
+        // 同一个名字从两个入口进来必须得到同一个判重结果。
+        if (existing.Any(x => NameMatcher.Matches(x.Name, name) && NameMatcher.Matches(x.World, world)))
             throw new ValidationException(Loc.Format("validation.duplicate", name));
 
         Character character = new()
