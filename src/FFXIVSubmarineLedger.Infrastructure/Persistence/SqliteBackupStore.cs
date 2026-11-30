@@ -122,9 +122,9 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
             """
-            SELECT id, character_id, name, created_at
+            SELECT id, character_id, name, created_at, sort_order
               FROM submarines
-             ORDER BY name;
+             ORDER BY sort_order, name;
             """;
 
         var result = new List<BackupSubmarine>();
@@ -135,7 +135,8 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
                 Guid.Parse(reader.GetString(0)),
                 Guid.Parse(reader.GetString(1)),
                 reader.GetString(2),
-                DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture)));
+                DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
+                reader.GetInt32(4)));
         }
 
         return result;
@@ -238,13 +239,15 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         command.Transaction = transaction;
         command.CommandText =
             """
-            INSERT INTO submarines (id, character_id, name, created_at)
-            VALUES ($id, $character, $name, $created);
+            INSERT INTO submarines (id, character_id, name, created_at, sort_order)
+            VALUES ($id, $character, $name, $created, $sort);
             """;
         command.Parameters.AddWithValue("$id", submarine.Id.ToString());
         command.Parameters.AddWithValue("$character", submarine.CharacterId.ToString());
         command.Parameters.AddWithValue("$name", submarine.Name);
         command.Parameters.AddWithValue("$created", submarine.CreatedAt.ToString("o", CultureInfo.InvariantCulture));
+        // 旧备份没有顺序字段：给 -1 让导入后按老规矩排（读取时 ORDER BY sort_order, name 会兜住）。
+        command.Parameters.AddWithValue("$sort", submarine.SortOrder ?? -1);
         command.ExecuteNonQuery();
     }
 
