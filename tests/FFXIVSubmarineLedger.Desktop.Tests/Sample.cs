@@ -71,6 +71,9 @@ internal static class Sample
         public Task AddRangeAsync(IReadOnlyList<LootRecord> records, CancellationToken ct = default) =>
             Task.CompletedTask;
 
+        public Task<int> CountByCharacterAsync(Guid characterId, CancellationToken ct = default) =>
+            Task.FromResult(Records.Count(x => x.CharacterId == characterId));
+
         public Task<int> CountBySubmarineAsync(Guid submarineId, CancellationToken ct = default) =>
             Task.FromResult(0);
 

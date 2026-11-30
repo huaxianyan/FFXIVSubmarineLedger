@@ -91,6 +91,43 @@ public sealed class PersistenceSmokeTests : IDisposable
     /// 备份往返必须保住拖出来的艇序。备份恰恰不能把用户特意维护的数据弄丢——
     /// v2 备份没有顺序字段，导入时按 -1 兜底，靠读取时的 ORDER BY 兜住。
     /// </summary>
+    /// <summary>
+    /// 删角色必须在一个事务里带走名下的记录、艇和部队。表之间没有外键，
+    /// 不级联的话统计页会永远留着一堆「未知角色」。
+    /// </summary>
+    [Fact]
+    public async Task DeletingACharacterTakesEverythingWithIt()
+    {
+        SqliteCharacterRepository characters = new(_database);
+        Character character = new() { Name = "Alice", World = "红玉海" };
+        await characters.AddAsync(character);
+        Character other = new() { Name = "Bob", World = "静风原" };
+        await characters.AddAsync(other);
+
+        SqliteSubmarineRepository submarines = new(_database);
+        await submarines.AddAsync(new Submarine { CharacterId = character.Id, Name = "Strawberry" });
+        await submarines.AddAsync(new Submarine { CharacterId = other.Id, Name = "Blackberry" });
+
+        SqliteLootRecordRepository records = new(_database);
+        LootRecord record = new()
+        {
+            CharacterId = character.Id,
+            SubmarineId = null,
+            Date = new DateOnly(2026, 11, 1),
+            Items = [new LootItem { ItemId = 0, Quantity = 60, UnitPrice = 10 }],
+        };
+        await records.AddAsync(record);
+
+        await characters.DeleteAsync(character.Id);
+
+        Assert.Null(await characters.FindAsync(character.Id));
+        Assert.Equal(0, await records.CountByCharacterAsync(character.Id));
+        Assert.Empty(await submarines.ListAsync(character.Id));
+        // 别的角色一根汗毛都不能少。
+        Assert.NotNull(await characters.FindAsync(other.Id));
+        Assert.Single(await submarines.ListAsync(other.Id));
+    }
+
     [Fact]
     public async Task BackupRoundTripKeepsTheSubmarineOrder()
     {

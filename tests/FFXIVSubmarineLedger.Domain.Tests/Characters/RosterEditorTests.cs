@@ -396,6 +396,8 @@ public sealed class RosterEditorTests
 
         public Task DeleteAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;
 
+        public Task<int> CountByCharacterAsync(Guid characterId, CancellationToken ct = default) => Task.FromResult(0);
+
         public Task<int> CountBySubmarineAsync(Guid submarineId, CancellationToken ct = default) =>
             Task.FromResult(Counts.GetValueOrDefault(submarineId));
     }

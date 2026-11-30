@@ -89,7 +89,9 @@
                                                 Command="{Binding StartEditCommand}" />
                                         <Button Content="{Binding ToggleLabel}"
                                                 Command="{Binding ToggleActiveCommand}" />
-                                        <Button Content="{loc:Tr characters.delete}" Command="{Binding DeleteCommand}" />
+                                        <Button Classes.danger="{Binding IsPendingDelete}"
+                                                Content="{Binding DeleteLabel}"
+                                                Command="{Binding DeleteCommand}" />
                                     </StackPanel>
                                 </Grid>
 

@@ -15,6 +15,7 @@ public sealed partial class CharacterManagerViewModel(
     CharacterService characters,
     RosterEditor roster,
     ISubmarineRepository submarines,
+    ILootRecordRepository records,
     Func<TopLevel?> topLevelProvider) : ObservableObject
 {
     [ObservableProperty]
@@ -213,10 +214,64 @@ public sealed partial class CharacterManagerViewModel(
         await LoadAsync().ConfigureAwait(true);
     }
 
+    /// <summary>上一次点删除的行。再点同一行才真删；点别处会清掉。</summary>
+    private CharacterRowViewModel? _pendingDeleteRow;
+
+    /// <summary>
+    /// 删除角色是两步确认：第一下只把按钮变成「确认删除」并在状态栏报出会带走多少数据，
+    /// 第二下才真删。误触一下不至于把角色连着一整本账送走。
+    /// </summary>
     public async Task DeleteAsync(CharacterRowViewModel row)
     {
-        await characters.DeleteAsync(row.Id).ConfigureAwait(true);
-        StatusMessage = Loc.Format("characters.deleted", row.DisplayName);
+        if (!ReferenceEquals(_pendingDeleteRow, row))
+        {
+            await SetPendingDeleteAsync(row).ConfigureAwait(true);
+            return;
+        }
+
+        try
+        {
+            await characters.DeleteAsync(row.Id).ConfigureAwait(true);
+            StatusMessage = Loc.Format("characters.deleted", row.DisplayName);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            StatusMessage = Loc.Format("characters.deleteFailed", exception.Message);
+        }
+
+        ClearPendingDelete();
         await LoadAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>标记待删除的行，状态栏报出会带走多少记录和艇。数不出来也要给确认机会。</summary>
+    private async Task SetPendingDeleteAsync(CharacterRowViewModel row)
+    {
+        ClearPendingDelete();
+
+        int recordCount = 0;
+        try
+        {
+            recordCount = await records.CountByCharacterAsync(row.Id).ConfigureAwait(true);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // 数不出来也要给确认机会，只是提示里不报数。
+        }
+
+        _pendingDeleteRow = row;
+        row.IsPendingDelete = true;
+        StatusMessage = Loc.Format(
+            "characters.deleteWarning",
+            row.DisplayName,
+            recordCount,
+            row.Submarines.Count);
+    }
+
+    private void ClearPendingDelete()
+    {
+        if (_pendingDeleteRow is { } previous)
+            previous.IsPendingDelete = false;
+
+        _pendingDeleteRow = null;
     }
 }

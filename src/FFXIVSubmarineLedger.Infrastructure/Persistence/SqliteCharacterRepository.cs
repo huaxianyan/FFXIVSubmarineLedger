@@ -61,13 +61,33 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// 删除角色连带删掉名下的收益记录、艇和部队，收在一个事务里。
+    /// 表之间没有外键，逐条删的话中途失败会留下孤儿数据。
+    /// </summary>
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
         using SqliteConnection connection = database.Open();
-        using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "DELETE FROM characters WHERE id = $id;";
-        command.Parameters.AddWithValue("$id", id.ToString());
-        command.ExecuteNonQuery();
+        using SqliteTransaction transaction = connection.BeginTransaction();
+
+        foreach (string table in new[] { "loot_records", "submarines", "free_companies" })
+        {
+            using SqliteCommand command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = $"DELETE FROM {table} WHERE character_id = $id;";
+            command.Parameters.AddWithValue("$id", id.ToString());
+            command.ExecuteNonQuery();
+        }
+
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.Transaction = transaction;
+            command.CommandText = "DELETE FROM characters WHERE id = $id;";
+            command.Parameters.AddWithValue("$id", id.ToString());
+            command.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
         return Task.CompletedTask;
     }
 
