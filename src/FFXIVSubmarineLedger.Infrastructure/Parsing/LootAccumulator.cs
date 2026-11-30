@@ -1,17 +1,18 @@
 namespace FFXIVSubmarineLedger.Infrastructure.Parsing;
 
 /// <summary>
-/// 记录哪些入手行已经落成过记录，避免同一批历史被重复加入。
+/// Remembers which loot lines already became records so replayed history is not added twice.
 ///
-/// 判定键是「艇名 + 原始行」，不是「出现次数」：日志是有序的，归属也按整段有序缓冲算，
-/// 所以同一条文本在不同艇下面就是两条不同记录（收艇时同名道具分属两艘艇很常见）。
-/// 只按文本计数会把它们并成一条，按次数比又会在一艘艇重复出现同文本时漏计。
+/// The key is "submarine name + raw line", not an occurrence count: the log is ordered and
+/// attribution runs over the ordered buffer, so the same text under a different submarine is a
+/// different record (the same item from two submarines in one voyage is common). Text-only
+/// counting would merge them; count-based comparison would drop repeats within one submarine.
 /// </summary>
 public sealed class LootAccumulator
 {
     private readonly Dictionary<string, int> _materialized = new(StringComparer.Ordinal);
 
-    /// <summary>从完整的有序解析结果里挑出还没落成记录的条目。</summary>
+    /// <summary>Pick the entries from a full ordered scan that have not become records yet.</summary>
     public IReadOnlyList<RecognizedLoot> TakeNew(IReadOnlyList<RecognizedLoot> entries)
     {
         ArgumentNullException.ThrowIfNull(entries);

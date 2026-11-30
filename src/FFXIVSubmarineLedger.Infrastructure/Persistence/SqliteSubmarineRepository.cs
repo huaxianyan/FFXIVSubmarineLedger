@@ -99,12 +99,12 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
         using SqliteConnection connection = database.Open();
         using SqliteTransaction transaction = connection.BeginTransaction();
 
-        // 第一步：全部先挪到事务内唯一的临时名，把所有目标名字腾出来。
-        // 互换（A→B、B→A）和轮换（A→B、B→C、C→A）直接写最终名都会撞上另一艘。
+        // Step 1: move everything to temp names unique inside the transaction, freeing all target
+        // names. Writing final names directly collides for swaps (A->B, B->A) and rotations.
         foreach (SubmarineRename rename in renames)
             SetName(connection, transaction, rename.Id, "__tmp-" + rename.Id.ToString("N"));
 
-        // 第二步：改成最终名字。临时名只在事务里存在，外面看不到。
+        // Step 2: set the final names. Temp names exist only inside the transaction.
         foreach (SubmarineRename rename in renames)
             SetName(connection, transaction, rename.Id, rename.Name);
 
@@ -127,9 +127,11 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
     }
 
     /// <summary>
-    /// 角色卡整张保存，单事务。写序与 RosterEditor 的校验思路一致：先删（腾位置）、
-    /// 再改名（先挪临时名再落最终名，互换不撞唯一索引）、再建。
-    /// 事务内语句全用显式 SQL，角色行的更新也在这里做——跨仓储拆开就没有「整卡原子性」了。
+    /// Save the whole roster card in one transaction. Write order mirrors RosterEditor's
+    /// validation logic: delete first (free the slots), rename (temp name then final, so
+    /// swaps never hit the unique index), then create.
+    /// All statements are explicit SQL and the character row update lives here too — splitting
+    /// across repositories would give up whole-card atomicity.
     /// </summary>
     public Task SaveRosterAsync(
         Character character,
@@ -169,7 +171,7 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
                 command.ExecuteNonQuery();
             }
 
-            // 先全部挪到事务内唯一的临时名，把所有目标名字腾出来。
+                    // Move everything to temp names first, freeing all target names inside the transaction.
             foreach (SubmarineRename rename in renames)
                 SetName(connection, transaction, rename.Id, "__tmp-" + rename.Id.ToString("N"));
 

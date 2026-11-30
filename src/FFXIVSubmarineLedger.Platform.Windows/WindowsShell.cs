@@ -2,10 +2,10 @@ using System.Diagnostics;
 
 namespace FFXIVSubmarineLedger.Platform.Windows;
 
-/// <summary>需要交给系统处理的动作（打开目录等），集中在这里。</summary>
+/// <summary>Actions handed to the OS shell (open folder, open URL).</summary>
 public static class WindowsShell
 {
-    /// <summary>用资源管理器打开目录；目录不存在就先建出来。</summary>
+    /// <summary>Open a folder in Explorer, creating it first when missing.</summary>
     public static void OpenFolder(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -16,7 +16,7 @@ public static class WindowsShell
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
     }
 
-    /// <summary>用默认浏览器打开网址（发布页之类）。</summary>
+    /// <summary>Open a URL in the default browser (release page and friends).</summary>
     public static void OpenUrl(string url)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(url);

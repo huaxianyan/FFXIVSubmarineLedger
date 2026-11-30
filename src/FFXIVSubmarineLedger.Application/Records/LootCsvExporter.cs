@@ -14,7 +14,7 @@ public static class LootCsvExporter
 {
     /// <param name="records">要导出的记录。</param>
     /// <param name="characterNames">角色名。</param>
-    /// <param name="resolveItemName">把（道具 ID、落库名）换成显示名。不给就原样输出落库名。</param>
+    /// <param name="resolveItemName">Maps (item id, stored name) to a display name; without it the stored name passes through.</param>
     public static string ToCsv(
         IReadOnlyList<LootRecord> records,
         IReadOnlyDictionary<Guid, string> characterNames,
@@ -57,7 +57,7 @@ public static class LootCsvExporter
         return builder.ToString();
     }
 
-    /// <summary>带 BOM 写文件，Excel 才认得出 UTF-8。</summary>
+    /// <summary>Write with BOM so Excel detects UTF-8.</summary>
     public static async Task WriteAsync(string path, string csv, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -70,7 +70,7 @@ public static class LootCsvExporter
             .ConfigureAwait(false);
     }
 
-    /// <summary>逗号、引号、换行都要按 CSV 规矩转义。</summary>
+    /// <summary>Escape commas, quotes and newlines per CSV rules.</summary>
     private static string[] Header() =>
     [
         Loc.Get("csv.date"),

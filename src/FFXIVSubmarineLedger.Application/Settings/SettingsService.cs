@@ -3,7 +3,7 @@ using FFXIVSubmarineLedger.Domain.Settings;
 
 namespace FFXIVSubmarineLedger.Application.Settings;
 
-/// <summary>设置的读写。整体以 JSON 存在数据库里，进程内做一次缓存。</summary>
+/// <summary>Settings read/write. Stored as one JSON row in the database, cached in-process.</summary>
 public sealed class SettingsService(ISettingsStore store)
 {
     private AppSettings? _cached;
@@ -17,7 +17,7 @@ public sealed class SettingsService(ISettingsStore store)
         _cached = settings;
     }
 
-    /// <summary>切换界面语言并落库。</summary>
+    /// <summary>Switch the UI language and persist it.</summary>
     public async Task SetUiLanguageAsync(string language, CancellationToken ct = default)
     {
         AppSettings settings = await GetAsync(ct).ConfigureAwait(false);
@@ -25,7 +25,7 @@ public sealed class SettingsService(ISettingsStore store)
         await SaveAsync(settings, ct).ConfigureAwait(false);
     }
 
-    /// <summary>更新检查与代理的设置一起存。</summary>
+    /// <summary>Store update-check and proxy settings together.</summary>
     public async Task SetUpdateOptionsAsync(
         bool checkForUpdates,
         ProxyMode proxyMode,
@@ -43,7 +43,7 @@ public sealed class SettingsService(ISettingsStore store)
         await SaveAsync(settings, ct).ConfigureAwait(false);
     }
 
-    /// <summary>调试模式：是否把读到的聊天原文记到 txt。</summary>
+    /// <summary>Debug mode: whether raw chat lines are dumped to a txt file.</summary>
     public async Task SetDumpChatLogAsync(bool dump, CancellationToken ct = default)
     {
         AppSettings settings = await GetAsync(ct).ConfigureAwait(false);

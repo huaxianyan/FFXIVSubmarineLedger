@@ -1,12 +1,13 @@
 namespace FFXIVSubmarineLedger.Domain.Texts;
 
 /// <summary>
-/// 两个字串差多远。物名和艇名都会遇到「OCR 读歪一两个字」的问题，共用同一个编辑距离，
-/// 免得两边各写一份、阈值各调各的。
+/// Edit distance for item and submarine names, both of which suffer from OCR
+/// misreads of one or two characters. Shared so the two features cannot drift
+/// apart in threshold tuning.
 /// </summary>
 public static class TextDistance
 {
-    /// <summary>编辑距离（插入、删除、替换各计 1）。</summary>
+    /// <summary>Levenshtein distance (insert/delete/substitute each cost 1).</summary>
     public static int Levenshtein(string left, string right)
     {
         ArgumentNullException.ThrowIfNull(left);
@@ -18,7 +19,7 @@ public static class TextDistance
         if (right.Length == 0)
             return left.Length;
 
-        // 名字只有几十条、每条一二十字，直接用数组，不玩缓冲区复用。
+        // Names number in the dozens at ~20 chars each; plain arrays beat buffer reuse.
         int[] previous = new int[right.Length + 1];
         int[] current = new int[right.Length + 1];
 

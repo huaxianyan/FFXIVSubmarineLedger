@@ -3,12 +3,13 @@ using System.Globalization;
 namespace FFXIVSubmarineLedger.Infrastructure.Parsing;
 
 /// <summary>
-/// 从一条日文入手日志行里取出的原始信息。物名还是 OCR 那个串，没跟词表比对过。
+/// Raw fields from one Japanese loot log line. The item name is still the OCR string,
+/// not yet compared against the catalog.
 /// </summary>
-/// <param name="ItemText">物名原文，已去掉角色名、链接标记与数量。</param>
-/// <param name="Quantity">入手数量。</param>
-/// <param name="LooksHighQuality">数量前面多出来的标记，可能是 HQ 的 <c>◉</c>。词表说该物不能 HQ 时以词表为准。</param>
-/// <param name="RawLine">原始行，留着给确认界面显示与排查用。</param>
+/// <param name="ItemText">Item name with the character name, link markup and quantity removed.</param>
+/// <param name="Quantity">Amount obtained.</param>
+/// <param name="LooksHighQuality">Extra mark before the quantity, possibly the HQ symbol. The catalog wins when it says the item cannot be HQ.</param>
+/// <param name="RawLine">Original line, kept for the confirm UI and debugging.</param>
 public sealed record LootLine(
     string ActorName,
     string ItemText,
@@ -17,52 +18,56 @@ public sealed record LootLine(
     string RawLine);
 
 /// <summary>
-/// 日文客户端日志行解析。
+/// Japanese client log line parsing.
 ///
-/// 真实行形如 <c>[11:40] 角色名は ▶ 沈没船の高級首飾り×5を入手した。</c>。
-/// OCR 会把这些符号读错，所以解析不认固定符号，只认结构：以「を入手」结尾、
-/// 末尾是数字、数字前面是噪声字符、再前面是「は」加链接标记。
+/// A real line looks like "[11:40] CharacterName ha > SunkenShipNecklace x5 wo nyushoku shita."
+/// OCR misreads the symbols, so the parser matches structure, not fixed glyphs: ends with the
+/// "wo nyushoku" phrase, digits at the tail, noise characters before them, "ha" plus link
+/// markup before that.
 /// </summary>
 public static class JapaneseLogLineParser
 {
     private const string LootAnchor = "を入手";
 
     /// <summary>
-    /// 乘号被 OCR 读成的各种样子。假名那几个（<c>メ</c>、<c>ぶ</c>）是 2026-11-22 的真实样本里
-    /// 看到的：乘号字形细、又有斜度，常被读成片假名 <c>メ</c>。只有样本里真出现过才往里加。
+    /// Shapes the multiplication sign is OCR'd into. The kana entries were seen in real samples
+    /// (2026-11-22): the sign is thin and slanted and frequently reads as katakana "me". Only
+    /// add shapes actually seen in samples.
     /// </summary>
     private const string TimesNoise = "×XxｘⅩ*＊・･※メぶ";
 
     /// <summary>
-    /// HQ 标记 <c>◉</c> 被读成的样子。只在「物名后、数量前」这一小段上剥，
-    /// 且只剥一层——如果物名自己以这些假名结尾，会被削掉一个字，交给词表纠错嗂回去
-    /// （当前词表里没有这种物名）。
+    /// Shapes the HQ mark is OCR'd into. Stripped only in the short span between item name and
+    /// quantity, one layer only — an item name genuinely ending in one of these kana would lose
+    /// a character, which catalog matching corrects (no such name exists in the catalog today).
     /// </summary>
     private const string HighQualityNoise = "◉⦿ぐでゅ";
 
     /// <summary>
-    /// 物名前面的物品链接标记 <c>▶</c> 会被 OCR 读成 <c>5</c>、<c>p</c>、<c>pg</c>、<c>5p</c> 等任意样子，
-    /// 逐一列举只会永远追不上，所以按「日文物名一律以假名或汉字起头」直接跳到第一个假名/汉字。
+    /// The item-link mark before the name is OCR'd into arbitrary junk ("5", "p", "pg", "5p"...).
+    /// Enumerating shapes never catches up, so jump straight to the first kana/kanji: Japanese
+    /// item names always start with one.
     /// </summary>
     private static bool IsItemNameStart(char c) =>
-        c is >= '\u3041' and <= '\u3096'     // 平假名
-            or >= '\u30A1' and <= '\u30FA'   // 片假名
-            or >= '\u4E00' and <= '\u9FFF'   // 汉字
+        c is >= '\u3041' and <= '\u3096'     // hiragana
+            or >= '\u30A1' and <= '\u30FA'   // katakana
+            or >= '\u4E00' and <= '\u9FFF'   // kanji
             or '\u3005' or '\u3006' or '\u30F6'; // 々 〆 ヶ
 
     /// <summary>
-    /// 聊天框直读时 HQ 写成物名后缀 <c>[HQ]</c>（截图里的渲染是 <c>◉</c>）。
-    /// 两种都要认，否则物名会带上 [HQ] 而匹配不上词表、价格整个丢掉。
+    /// Direct chat reads spell HQ as a name suffix "[HQ]" (screenshots render it as a round mark).
+    /// Both must be recognized, or the name carries [HQ], misses the catalog and the price is lost.
     /// </summary>
     private static readonly string[] HighQualitySuffixes = ["[HQ]", "［HQ］", "[hq]", "［hq］"];
 
-    /// <summary>角色名最多这么长，再往后出现的「は」属于物名。</summary>
+    /// <summary>Max character-name length; a "ha" past this belongs to the item name.</summary>
     private const int ActorNameLimit = 40;
 
     /// <summary>
-    /// 只认「水艦「」不认完整的「潜水艦「」：日志窗口底部那几行压在亮色场景上、
-    /// 带半透明，OCR 常把第一个字读错（实测读成「替」「深」），而「水艦「」+「」の探索完了」
-    /// 这个组合在日志里只属于这一行，少认一个字不影响唯一性。
+    /// Match the shortened prefix, not the full word: the bottom log lines sit on bright scenery
+    /// with translucency and OCR often misreads the first character (observed in real shots).
+    /// The shortened prefix + return-marker combination is unique to this line in the log, so
+    /// matching one character fewer does not hurt uniqueness.
     /// </summary>
     private const string SubmarinePrefix = "水艦「";
     private const string SubmarineReturnMarker = "」の探索完了";
@@ -81,7 +86,7 @@ public static class JapaneseLogLineParser
 
         string head = text[..anchor];
 
-        // 数量：末尾的连续数字。
+        // Quantity: the trailing run of digits.
         int digitStart = head.Length;
         while (digitStart > 0 && char.IsAsciiDigit(head[digitStart - 1]))
             digitStart--;
@@ -98,7 +103,7 @@ public static class JapaneseLogLineParser
         string rest = head[..digitStart];
         bool looksHighQuality = false;
 
-        // 数字与物名之间夹着的都是噪声：乘号类直接丢，HQ 标记类记成疑似 HQ。
+        // Between digits and name is noise: multiplication-sign shapes are dropped, HQ-mark shapes become the HQ hint.
         while (rest.Length > 0)
         {
             char last = rest[^1];
@@ -119,8 +124,8 @@ public static class JapaneseLogLineParser
             break;
         }
 
-        // 必须能找到「<角色名>は」这个分隔：真实聊天记录里还有「〜の景品として、…を入手しました。」
-        // 这类没有主语的行，它们不是收艇收益，不能当成入手记录。
+        // The "<name> ha" separator must be found: real chat also has subject-less lines like
+        // prize text ("...no kouhin to shite..."). Those are not voyage loot and must not become records.
         if (!TryTakeActorPrefix(rest, out string actorName, out rest))
             return false;
 
@@ -144,10 +149,10 @@ public static class JapaneseLogLineParser
     }
 
     /// <summary>
-    /// 认出「潜水艦「某艇」の探索完了を確認しました。」这一行，返回艇名。
+    /// Recognize the "voyage complete confirmed" line and return the submarine name.
     ///
-    /// 日志里艇名出现在它那批收益行**之后**，所以归属要倒着算：一行「探索完了」
-    /// 结算它前面攒着的那批入手行。
+    /// In the log the name comes AFTER its batch of loot lines, so attribution runs backwards:
+    /// one completion line settles the loot lines accumulated before it.
     /// </summary>
     public static bool TryParseSubmarineReturn(string line, out string submarineName)
     {
@@ -172,8 +177,8 @@ public static class JapaneseLogLineParser
     }
 
     /// <summary>
-    /// 削掉物名前面的链接标记噪声。整串都被削空时原样返回——这种行该以「未命中」露出来
-    /// 让人看见，而不是当成解析失败悄悄丢掉。
+    /// Strip link-markup noise before the item name. If everything gets stripped, return the
+    /// original: such a line must surface as "unmatched" for a human, not vanish as a parse failure.
     /// </summary>
     private static string TrimLeadingLinkNoise(string text)
     {
@@ -185,8 +190,8 @@ public static class JapaneseLogLineParser
     }
 
     /// <summary>
-    /// 拆出时间戳后面的「角色名は」：<paramref name="actorName"/> 是收益归谁，<paramref name="rest"/> 从物名开始。
-    /// 找不到「は」时返回 false。
+    /// Split "character name ha" after the timestamp: <paramref name="actorName"/> owns the loot,
+    /// <paramref name="rest"/> starts at the item name. false when no "ha" is found.
     /// </summary>
     private static bool TryTakeActorPrefix(string text, out string actorName, out string rest)
     {
@@ -210,7 +215,7 @@ public static class JapaneseLogLineParser
         if (actorEnd < 0)
             return false;
 
-        // 整行在进来时就削掉了空白（OCR 常在字间插空），所以这里只去掉敬称。
+        // Whitespace is already stripped on entry (OCR inserts spaces between glyphs), so only honorifics go here.
         actorName = text[start..actorEnd].Trim();
         if (actorName.EndsWith("さん", StringComparison.Ordinal))
             actorName = actorName[..^2];

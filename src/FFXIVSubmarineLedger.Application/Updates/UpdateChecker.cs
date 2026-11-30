@@ -14,7 +14,7 @@ public sealed class UpdateChecker(
     string repository,
     Func<ProxyMode, ProxyProtocol, string?, int, HttpClient> clientFactory)
 {
-    /// <summary>检查超时。慢到 10 秒还没回应，就当它是网络不通。</summary>
+    // 10 seconds with no answer counts as "network is down".
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
     public async Task<UpdateCheckResult> CheckAsync(
@@ -41,7 +41,7 @@ public sealed class UpdateChecker(
             using HttpResponseMessage response = await client.GetAsync(url, ct).ConfigureAwait(false);
             string body = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
 
-            // 仓库还没发过任何正式版时 GitHub 回 404。这不是错误，是「没有比当前更新的东西」。
+            // A repo with no stable release yet answers 404. Not an error — just "nothing newer".
             if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                 return UpdateCheckResult.UpToDate(current);
 
@@ -59,12 +59,12 @@ public sealed class UpdateChecker(
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
         {
-            // 断网、代理连不上、超时都落在这里：对用户来说是同一件事——这次没查到。
+            // Offline, dead proxy and timeout all land here; to the user it is one thing: this check found nothing.
             return UpdateCheckResult.NetworkFailed(current, exception.Message);
         }
     }
 
-    /// <summary>解析 GitHub Release 响应。字段缺失或版本号读不出来时返回 null。</summary>
+    /// <summary>Parse a GitHub Release response; null when fields are missing or the version is unreadable.</summary>
     public static ReleaseInfo? Parse(string json)
     {
         using JsonDocument document = JsonDocument.Parse(json);
@@ -95,8 +95,9 @@ public sealed class UpdateChecker(
     }
 
     /// <summary>
-    /// 从 assets 里挑更新包和它的校验文件。名字必须完全对得上，
-    /// 这样发布流程换了产物名时只会「不能自动更新」，不会下到别的东西。
+    /// Pick the package and its checksum file from assets. Names must match exactly: if the
+    /// release process renames artifacts, the outcome is "no auto-update" — never downloading
+    /// something else.
     /// </summary>
     private static (string? PackageUrl, string? ChecksumUrl) ParseAssets(JsonElement root, Version version)
     {
@@ -126,7 +127,7 @@ public sealed class UpdateChecker(
                 checksumUrl = url;
         }
 
-        // 只给一半的发布（比如只传了 zip）不算能自动更新，宁可退回手动下载。
+        // A half-published release (zip only) does not count as auto-updatable; manual download is safer.
         return packageUrl is not null && checksumUrl is not null ? (packageUrl, checksumUrl) : (null, null);
     }
 }

@@ -3,12 +3,13 @@ using System.Runtime.InteropServices;
 namespace FFXIVSubmarineLedger.Platform.Windows;
 
 /// <summary>
-/// 启动期的自检与记录。双击启动看不到界面时，用户唯一的线索是「进程在跑」，
-/// 所以启动路径上的每一步都要留下痕迹，出错也要能弹出来，而不是静默退出。
+/// Startup self-checks and logging. When double-click shows no window, "process is
+/// running" is the only clue the user has — every startup step must leave a trace,
+/// and failures must surface in a dialog instead of dying silently.
 /// </summary>
 public static class StartupDiagnostics
 {
-    /// <summary>启动日志放在数据目录下，和数据库挨着，方便一起打包回传。</summary>
+    /// <summary>Startup log lives next to the database so both can be bundled for a bug report.</summary>
     public static string LogPath => Path.Combine(WindowsPaths.DefaultDataDirectory(), "logs", "startup.log");
 
     public static void Record(string message)
@@ -17,8 +18,8 @@ public static class StartupDiagnostics
             System.Globalization.CultureInfo.InvariantCulture,
             $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss} {message}{Environment.NewLine}");
 
-        // 两个实例同时写是常态（第二个实例也要留痕），所以共享写、失败重试几次，
-        // 别因为文件被占着就把这一行丢掉——丢掉的往往正是出事那一次。
+        // Two instances log concurrently (the second instance leaves traces too), so share
+        // the file and retry: the line lost to a file lock is usually the one from the crash.
         for (int attempt = 0; attempt < 5; attempt++)
         {
             try
@@ -44,9 +45,9 @@ public static class StartupDiagnostics
     }
 
     public static void RecordException(string stage, Exception exception) =>
-        Record($"{stage} 失败：{exception}");
+        Record($"{stage} failed: {exception}");
 
-    /// <summary>弹一个系统消息框。只能用 Win32：这时候 Avalonia 可能还没起来。</summary>
+    /// <summary>Native message box; Win32 only, Avalonia may not be up yet at this point.</summary>
     public static void ShowError(string title, string message)
     {
         int result = MessageBoxW(nint.Zero, message, title, MbIconError | MbSetForeground);

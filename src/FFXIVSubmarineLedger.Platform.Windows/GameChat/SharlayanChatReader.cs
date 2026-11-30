@@ -8,19 +8,20 @@ using Sharlayan.Models.ReadResults;
 namespace FFXIVSubmarineLedger.Platform.Windows.GameChat;
 
 /// <summary>
-/// 直接读游戏客户端里的聊天框内容，跳过截图与 OCR。
+/// Reads the game client's chat log directly, skipping screenshots and OCR.
+/// Uses Sharlayan (MIT) out-of-process memory reading, no injection. Lines come out of
+/// the chat buffer in chronological order as the game itself rendered them, so OCR
+/// misreads are impossible.
 ///
-/// 走 Sharlayan（MIT）的进程外内存读取，不注入。它把聊天框缓冲区里的行按时间顺序取出来，
-/// 拿到的是游戏自己渲染的文本，所以不会出现 OCR 那种认错字的问题。
-///
-/// **权限与游戏同级即可**：FFXIV 的反篡改机制会拦住跨完整性级别的 PROCESS_VM_READ。
-/// 游戏普通权限运行时，本程序也普通权限就能读（实测如此）；只有游戏自己提权时才需要提权。
+/// Privilege level must match the game's: FFXIV's anti-tamper blocks cross-integrity-level
+/// PROCESS_VM_READ. A normal-privilege game is readable by a normal-privilege process
+/// (verified); only an elevated game requires elevation here too.
 /// </summary>
 public sealed class SharlayanChatReader : IDisposable
 {
     private const string ProcessName = "ffxiv_dx11";
 
-    /// <summary>首次连上时读指针就绪需要一点时间，多试几轮。</summary>
+    // First attach needs a while until read pointers are ready; retry a few rounds.
     private const int ReadAttempts = 8;
 
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(500);
@@ -37,9 +38,7 @@ public sealed class SharlayanChatReader : IDisposable
         }
     }
 
-    /// <summary>
-    /// 连到正在运行的游戏进程。连不上时返回 false，并给一句用户能看懂的原因。
-    /// </summary>
+    /// <summary>Attach to the running game process; false comes with a user-readable reason.</summary>
     public bool TryAttach(out string message)
     {
         lock (_gate)
@@ -63,14 +62,16 @@ public sealed class SharlayanChatReader : IDisposable
                 {
                     ProcessModel = new ProcessModel { Process = game },
 
-                    // 首次读取要把聊天框里已经存在的行一起带出来，否则用户收完艇再点按钮会读到空。
+                    // First read must include the backlog, otherwise reading after a completed
+                    // voyage returns nothing.
                     ChatLogFirstRunReadsBacklog = true,
                 };
 
                 _handler = SharlayanMemoryManager.Instance.AddHandler(configuration);
 
-                // 这里不要再预先 GetChatLog()：配置里开了「首次读回缓冲」，先读一次会把
-                // 聊天框里已有的行白白消耗掉。首轮结果直接交给第一次 ReadNewLines。
+                // Do NOT pre-call GetChatLog() here: with backlog-on-first-read enabled,
+                // an extra read would consume the existing lines. The first ReadNewLines
+                // call picks them up.
                 message = "已连接游戏聊天框。";
                 return true;
             }
@@ -85,16 +86,15 @@ public sealed class SharlayanChatReader : IDisposable
     }
 
     /// <summary>
-    /// 读出上次调用之后新出现的聊天行；首次调用会连缓冲里的历史一起给出。
-    ///
-    /// 刚连上时读指针可能还没就绪，一次取不到不代表没有内容，所以这里等几轮
-    /// （实测首次连上要等约半秒才拿到那 300 多行历史）。
+    /// Read chat lines newer than the last call; the first call includes the backlog.
+    /// Right after attach the read pointers may not be ready — an empty result does not
+    /// mean there is nothing there, hence the retries (first history takes ~500ms, verified).
     /// </summary>
     public IReadOnlyList<string> ReadNewLines() => ReadNewLines(CancellationToken.None);
 
     /// <summary>
-    /// 带取消的读取。监听循环用得上：用户点「停止监听」要在半秒内生效，
-    /// 不能等这一轮 8 次 × 500ms 全睡完。
+    /// Cancellable read. The watch loop needs it: "stop watching" must take effect within
+    /// half a second instead of sleeping out 8 x 500ms.
     /// </summary>
     public IReadOnlyList<string> ReadNewLines(CancellationToken ct)
     {
@@ -126,8 +126,8 @@ public sealed class SharlayanChatReader : IDisposable
 
             foreach (ChatLogItem item in result.ChatLogItems)
             {
-                // Line 是「(玩家名 )消息」的形态，与游戏日志里的写法一致，时间戳单独给，
-                // 拼成和截图里一样的前缀，下游解析器就不用区分来源。
+                // Line is "(player name )message", matching the in-game log format. Prepend the
+                // timestamp the same way screenshots show it so the parser needs one code path.
                 string text = item.TimeStamp == default
                     ? item.Line
                     : $"[{item.TimeStamp.ToString("HH:mm", CultureInfo.InvariantCulture)}] {item.Line}";
@@ -141,9 +141,8 @@ public sealed class SharlayanChatReader : IDisposable
     }
 
     /// <summary>
-    /// 退出时把 handler 从 Sharlayan 的全局单例里摘掉。
-    /// 不摘的话反复 attach/detach 会在那个单例里留下后台读取线程，
-    /// 一直对着已退出的游戏进程扫内存。
+    /// Remove the handler from Sharlayan's global singleton on exit. Skipping that leaks
+    /// a background reader thread per attach/detach cycle, scanning memory of a dead game.
     /// </summary>
     public void Dispose()
     {
@@ -158,7 +157,7 @@ public sealed class SharlayanChatReader : IDisposable
                 }
                 catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
-                    // 游戏先退出时移除可能失败，进程都要关了，没必要再抛。
+                    // Removal can fail when the game exits first; the process is closing anyway.
                 }
             }
 

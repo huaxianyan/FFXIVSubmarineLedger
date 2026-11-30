@@ -15,18 +15,18 @@ public sealed class UpdateService(
     IUpdateInstaller? installer = null,
     Func<ProxyMode, ProxyProtocol, string?, int, HttpClient>? clientFactory = null)
 {
-    /// <summary>没有平台实现时（测试、其他平台）只能检查，不能装。</summary>
+    /// <summary>Without a platform implementation (tests, other platforms) checking works but installing does not.</summary>
     private static readonly IUpdateInstaller NoInstaller = new NoUpdateInstaller();
 
-    /// <summary>上次检查的结果。没查过时为 null。</summary>
+    /// <summary>Last check result; null before the first check.</summary>
     public UpdateCheckResult? Last { get; private set; }
 
-    /// <summary>能不能在这个目录上自动更新。开发构建或只读目录都是 false。</summary>
+    /// <summary>Whether this install can self-update; false for dev builds and read-only directories.</summary>
     public bool CanInstall => Installer.CanInstall && Installer.CanWriteInstallDirectory;
 
     private IUpdateInstaller Installer => installer ?? NoInstaller;
 
-    /// <summary>下载、校验、解压，然后把更新器拉起来。返回后调用方应退出程序。</summary>
+    /// <summary>Download, verify, extract, then start the updater. The caller should exit afterwards.</summary>
     public async Task<PreparedUpdate> InstallAsync(
         IProgress<UpdateDownloadProgress>? progress = null,
         CancellationToken ct = default)
@@ -50,7 +50,7 @@ public sealed class UpdateService(
             options.ProxyHost,
             options.ProxyPort);
 
-        // 更新包有 60MB 上下，默认 100 秒的超时会在慢网络上刚好卡住。
+        // The package is ~60MB; the default 100s timeout cuts off slow networks mid-download.
         client.Timeout = TimeSpan.FromMinutes(30);
 
         string staging = Path.Combine(
@@ -62,7 +62,7 @@ public sealed class UpdateService(
         PreparedUpdate prepared;
         try
         {
-            // 解压 60MB 是同步的，别占着界面线程。
+            // Extracting 60MB is synchronous; keep it off the UI thread.
             prepared = await Task.Run(
                 () => UpdatePackage.PrepareAsync(client, release, staging, progress, ct),
                 ct).ConfigureAwait(false);
@@ -71,8 +71,9 @@ public sealed class UpdateService(
         }
         catch (Exception)
         {
-            // 失败的安装不能留下一层 60MB 的暂存目录在 LocalAppData 里无限堆积。
-            // 更新器进程若已拉起来就删不掉（exe 被占），删不掉留着下次再说，不掩盖原始异常。
+            // A failed install must not leave 60MB staging dirs piling up in LocalAppData forever.
+            // If the updater already started, its exe is locked and deletion fails — leave it for next
+            // time rather than swallowing the original exception.
             TryDeleteStaging(staging);
             throw;
         }
@@ -89,7 +90,7 @@ public sealed class UpdateService(
         }
         catch (IOException)
         {
-            // 文件被占用就留着；没有回收路径才是真正的问题。
+            // Locked files stay; a missing cleanup path would be the real problem.
         }
         catch (UnauthorizedAccessException)
         {
@@ -116,7 +117,7 @@ public sealed class UpdateService(
     }
 }
 
-/// <summary>占位实现：没接平台更新器时一切「安装」动作都不可用。</summary>
+/// <summary>Stub: with no platform updater wired in, every install action is unavailable.</summary>
 file sealed class NoUpdateInstaller : IUpdateInstaller
 {
     public string InstallDirectory => AppContext.BaseDirectory;

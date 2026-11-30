@@ -3,10 +3,10 @@ using FFXIVSubmarineLedger.Domain.Texts;
 
 namespace FFXIVSubmarineLedger.Infrastructure.Parsing;
 
-/// <summary>物名与词表比对的结果。</summary>
-/// <param name="Item">命中的条目，没命中时为 null。</param>
-/// <param name="Distance">编辑距离，0 表示完全一致。</param>
-/// <param name="Candidates">同样接近的其它条目，供确认界面让人选。</param>
+/// <summary>Result of matching an OCR'd item name against the catalog.</summary>
+/// <param name="Item">Matched entry, null when unmatched.</param>
+/// <param name="Distance">Edit distance, 0 meaning exact.</param>
+/// <param name="Candidates">Other equally close entries for the confirm UI.</param>
 public sealed record ItemMatch(LootCatalogEntry? Item, int Distance, IReadOnlyList<LootCatalogEntry> Candidates)
 {
     public bool IsExact => Item is not null && Distance == 0;
@@ -15,14 +15,14 @@ public sealed record ItemMatch(LootCatalogEntry? Item, int Distance, IReadOnlyLi
 }
 
 /// <summary>
-/// 把 OCR 读出的物名对到词表上。
+/// Match an OCR'd item name against the catalog.
 ///
-/// 词表只有几十条，逐条算编辑距离就够快。判据是「够不够近」，不是「哪条最近」——
-/// 最近但离得很远的匹配宁可判为未命中，让人来选。
+/// The catalog has only dozens of entries, so per-entry edit distance is fast enough. The test
+/// is "close enough", not "closest" — a far-away nearest neighbor counts as a miss and a human picks.
 /// </summary>
 public static class ItemMatcher
 {
-    /// <summary>允许的最大编辑距离。物名普遍 8–12 字，超过 2 处差异基本不是同一个道具。</summary>
+    // Item names run 8-12 chars; more than 2 differences is almost never the same item.
     public const int MaxDistance = 2;
 
     public static ItemMatch Match(string itemText, IReadOnlyList<LootCatalogEntry> entries)

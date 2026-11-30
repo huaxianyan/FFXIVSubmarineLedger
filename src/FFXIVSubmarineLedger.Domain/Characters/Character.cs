@@ -1,6 +1,6 @@
 namespace FFXIVSubmarineLedger.Domain.Characters;
 
-/// <summary>一个游戏角色。收益最终归属到角色。</summary>
+/// <summary>A game character. Loot ultimately belongs to a character.</summary>
 public sealed class Character
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -9,7 +9,7 @@ public sealed class Character
 
     public string World { get; set; } = string.Empty;
 
-    /// <summary>停用后不再出现在收艇归属的选择框里。</summary>
+    /// <summary>Inactive characters disappear from loot ownership pickers.</summary>
     public bool IsActive { get; set; } = true;
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.Now;

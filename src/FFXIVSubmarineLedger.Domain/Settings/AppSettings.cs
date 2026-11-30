@@ -1,35 +1,35 @@
 namespace FFXIVSubmarineLedger.Domain.Settings;
 
-/// <summary>应用级设置。以 JSON 形式整体存在数据库的 settings 表里。</summary>
+/// <summary>App-level settings, stored as one JSON row in the settings table.</summary>
 public sealed class AppSettings
 {
     /// <summary>
-    /// 界面与道具名的显示语言，用语言标签（如 <c>zh-Hans</c>、<c>ja</c>）。
-    /// 不影响收集：日志用什么语言由解析器决定。
+    /// UI and item-name display language, as a tag (<c>zh-Hans</c>, <c>ja</c>).
+    /// Does not affect collection: the log language is whatever the parser sees.
     /// </summary>
     public string UiLanguage { get; set; } = ItemDisplayLanguage.Fallback;
 
-    /// <summary>启动时检查有没有新版本。关掉之后只能手动点检查。</summary>
+    /// <summary>Check for updates on startup. Off means manual checks only.</summary>
     public bool CheckForUpdates { get; set; } = true;
 
-    /// <summary>更新检查的出网方式。</summary>
+    /// <summary>How update checks reach the network.</summary>
     public ProxyMode ProxyMode { get; set; } = ProxyMode.System;
 
-    /// <summary><see cref="ProxyMode.Custom" /> 时用的协议、主机与端口，分开存，界面上也是分开填。</summary>
+    /// <summary>Protocol/host/port for <see cref="ProxyMode.Custom" />, stored separately so the UI fields stay separate.</summary>
     public ProxyProtocol ProxyProtocol { get; set; } = ProxyProtocol.Http;
 
-    /// <summary>代理主机，如 <c>127.0.0.1</c>。不带协议、不带端口。</summary>
+    /// <summary>Proxy host, e.g. <c>127.0.0.1</c>. No scheme, no port.</summary>
     public string ProxyHost { get; set; } = string.Empty;
 
-    /// <summary>代理端口，如 <c>7890</c>。</summary>
+    /// <summary>Proxy port, e.g. <c>7890</c>.</summary>
     public int ProxyPort { get; set; }
 
-    /// <summary>格子边长小于该像素值时，数量交给用户手输，不做自动识别。</summary>
+    /// <summary>Cells smaller than this many pixels skip quantity OCR; the user types it in.</summary>
     public int MinCellSizeForQuantityOcr { get; set; } = 40;
 
     /// <summary>
-    /// 调试模式：把从游戏聊天框读到的原文记到 txt。
-    /// 用于其它语言的客户端用户把样本发回来，照着补对应语言的解析规则。
+    /// Debug mode: dump raw chat log lines to a txt file so users of other-language
+    /// clients can send samples back to add parsing rules for their language.
     /// </summary>
     public bool DumpChatLog { get; set; }
 }

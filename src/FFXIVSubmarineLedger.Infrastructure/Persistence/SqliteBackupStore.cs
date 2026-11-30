@@ -6,8 +6,9 @@ using Microsoft.Data.Sqlite;
 namespace FFXIVSubmarineLedger.Infrastructure.Persistence;
 
 /// <summary>
-/// 备份读写直接在表上做，不走仓储：导入要求「要么全换，要么一个字节都不动」，
-/// 这必须是单个事务，而仓储按记录一条条写，凑不出这个保证。
+/// Backup reads/writes go straight at the tables, not through repositories: import demands
+/// "all or nothing", which only a single transaction can give — repositories write record by
+/// record and cannot provide that guarantee.
 /// </summary>
 public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
 {
@@ -38,7 +39,7 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
 
         try
         {
-            // 子表先删，避免外键与残留行挡住。
+            // Delete child rows first so leftovers cannot block the parent.
             Execute(connection, transaction, "DELETE FROM loot_items;");
             Execute(connection, transaction, "DELETE FROM loot_records;");
             Execute(connection, transaction, "DELETE FROM submarines;");
@@ -193,7 +194,7 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
                 reader.GetString(1),
                 reader.GetInt32(2),
                 reader.GetInt64(3) != 0,
-                // unit_price 与 LootItem.UnitPrice 同为 long，读成 int 会在大数值上炸。
+                // unit_price is long like LootItem.UnitPrice; reading it as int breaks on large values.
                 reader.GetInt64(4),
                 reader.GetInt64(5) != 0));
         }
@@ -247,7 +248,7 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         command.Parameters.AddWithValue("$character", submarine.CharacterId.ToString());
         command.Parameters.AddWithValue("$name", submarine.Name);
         command.Parameters.AddWithValue("$created", submarine.CreatedAt.ToString("o", CultureInfo.InvariantCulture));
-        // 旧备份没有顺序字段：给 -1 让导入后按老规矩排（读取时 ORDER BY sort_order, name 会兜住）。
+        // Old backups lack the order field: -1 keeps the legacy ordering (the read query sorts by sort_order, name).
         command.Parameters.AddWithValue("$sort", submarine.SortOrder ?? -1);
         command.ExecuteNonQuery();
     }

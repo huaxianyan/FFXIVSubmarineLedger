@@ -1,9 +1,9 @@
 namespace FFXIVSubmarineLedger.Domain.Settings;
 
 /// <summary>
-/// 代理的协议。只列 HttpClient 真能吃下的几种——<c>SocketsHttpHandler</c> 只认
-/// http / socks4 / socks4a / socks5，写 <c>https://</c> 会在运行时抛
-/// <see cref="NotSupportedException" />，所以界面上干脆不提供它。
+/// Proxy protocols. Only the schemes SocketsHttpHandler actually accepts:
+/// http / socks4 / socks4a / socks5. A <c>https://</c> proxy throws
+/// <see cref="NotSupportedException" /> at runtime, so the UI does not offer it.
 /// </summary>
 public enum ProxyProtocol
 {

@@ -3,21 +3,21 @@ using FFXIVSubmarineLedger.Application.Names;
 
 namespace FFXIVSubmarineLedger.Application.Records;
 
-/// <summary>一个可以归属的角色。</summary>
-/// <param name="Id">角色 ID。</param>
-/// <param name="Name">角色名，日志行里出现的就是这一段。</param>
-/// <param name="World">服务器名，可能为空。</param>
+/// <summary>A character loot can be attributed to.</summary>
+/// <param name="Id">Character id.</param>
+/// <param name="Name">Character name exactly as it appears in the log line.</param>
+/// <param name="World">World name, may be empty.</param>
 public sealed record CharacterRef(Guid Id, string Name, string World)
 {
-    /// <summary>「角色名 @ 服务器」，与角色管理页一致。</summary>
+    /// <summary>"Name @ World", matching the character manager.</summary>
     public string Label => World.Length == 0 ? Name : $"{Name} @ {World}";
 }
 
-/// <summary>一行收益该记到谁名下、哪艘艇。空着的必须由人补上，不默认、不猜。</summary>
-/// <param name="Character">对上的角色。认不出时为 <c>null</c>。</param>
-/// <param name="CharacterNote">角色名需要人看一眼时的提示（读歪了、认不出、同名不同服）。</param>
-/// <param name="SubmarineName">对上的艇名。没读到或没对上时为 <c>null</c>。</param>
-/// <param name="SubmarineNote">艇名需要人看一眼时的提示。</param>
+/// <summary>Who owns a loot line and which submarine. Empty fields demand a human decision — no defaults, no guessing.</summary>
+/// <param name="Character">Matched character; null when unrecognized.</param>
+/// <param name="CharacterNote">Hint when the character name needs a human (misread, unknown, same name different world).</param>
+/// <param name="SubmarineName">Matched submarine; null when unread or unmatched.</param>
+/// <param name="SubmarineNote">Hint when the submarine name needs a human.</param>
 public sealed record Ownership(
     CharacterRef? Character,
     string CharacterNote,
@@ -39,8 +39,8 @@ public sealed class OwnershipResolver
     private readonly IReadOnlyList<CharacterRef> _characters;
     private readonly IReadOnlyDictionary<Guid, IReadOnlyList<string>> _submarines;
 
-    /// <param name="characters">启用中的角色。</param>
-    /// <param name="submarines">各角色名下的艇。</param>
+    /// <param name="characters">Active characters.</param>
+    /// <param name="submarines">Submarines per character.</param>
     public OwnershipResolver(
         IReadOnlyList<CharacterRef> characters,
         IEnumerable<(Guid CharacterId, string Name)> submarines)
@@ -58,10 +58,10 @@ public sealed class OwnershipResolver
                 group => (IReadOnlyList<string>)[.. group.Select(x => x.Name).Order(StringComparer.Ordinal)]);
     }
 
-    /// <summary>可归属的角色。</summary>
+    /// <summary>Characters available for attribution.</summary>
     public IReadOnlyList<CharacterRef> Characters => _characters;
 
-    /// <summary>某个角色名下的艇名（按名字排序）。</summary>
+    /// <summary>Submarine names of one character, sorted by name.</summary>
     public IReadOnlyList<string> SubmarinesOf(Guid characterId) =>
         _submarines.GetValueOrDefault(characterId, []);
 
@@ -86,7 +86,7 @@ public sealed class OwnershipResolver
             {
                 List<CharacterRef> hits = [.. _characters.Where(x => x.Name == guess.Name)];
 
-                // 同名不同服：日志里只有名字，分不清是哪一位。
+                // Same name on different worlds: the log carries the name only, so they are indistinguishable.
                 if (hits.Count != 1)
                     return (null, Loc.Format("records.characterAmbiguous", read!, Labels(hits)));
 

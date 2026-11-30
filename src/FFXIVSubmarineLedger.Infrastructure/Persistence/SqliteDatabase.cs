@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 
 namespace FFXIVSubmarineLedger.Infrastructure.Persistence;
 
-/// <summary>SQLite 连接与建表。数据库是单个文件，随程序便携。</summary>
+/// <summary>SQLite connection and schema. The database is a single file, portable with the app.</summary>
 public sealed class SqliteDatabase
 {
     private readonly string _connectionString;

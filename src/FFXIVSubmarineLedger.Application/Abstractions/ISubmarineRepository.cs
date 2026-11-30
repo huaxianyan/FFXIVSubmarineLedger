@@ -10,17 +10,17 @@ public interface ISubmarineRepository
 
     Task AddAsync(Submarine submarine, CancellationToken ct = default);
 
-    /// <summary>改已有那艘的名字（游戏里改过名之后同步过来）。</summary>
+    /// <summary>Rename an existing submarine (synced after the player renames it in game).</summary>
     Task UpdateAsync(Submarine submarine, CancellationToken ct = default);
 
-    /// <summary>按给定的顺序重排（下标就是新的显示顺序）。</summary>
+    /// <summary>Reorder by the given sequence; index order becomes display order.</summary>
     Task SaveOrderAsync(IReadOnlyList<Guid> orderedIds, CancellationToken ct = default);
 
     /// <summary>
-    /// 角色卡整张保存：角色行 + 删艇 + 改名 + 建艇，全部收进一个事务。
-    /// 拆成多次写的话，中途失败（另一个进程占库超时最常见）会存半张卡。
+    /// Save the whole roster card: character row + deletes + renames + creates, one transaction.
+    /// Split writes leave half a card behind when a step fails (another process holding the DB is the usual cause).
     /// </summary>
-    /// <param name="character">要写的角色行。<paramref name="updateCharacter" /> 为 false 时角色行不动。</param>
+    /// <param name="character">The character row to write; untouched when <paramref name="updateCharacter" /> is false.</param>
     Task SaveRosterAsync(
         Character character,
         bool updateCharacter,
@@ -30,12 +30,12 @@ public interface ISubmarineRepository
         CancellationToken ct = default);
 
     /// <summary>
-    /// 一次改多艘艇的名字，要么全成要么全不改。
-    /// 两艘互换名字必须走这里：逐条改的话，第一条就把名字改成了另一艘还占着的，
-    /// 唯一索引（角色 + 艇名）立刻报 UNIQUE constraint failed。
+    /// Rename several submarines at once, all-or-nothing. Swapping two names MUST go through
+    /// here: renaming one at a time collides on the unique index (character + name) the moment
+    /// the first rename takes a name the other still holds.
     /// </summary>
     Task RenameAsync(IReadOnlyList<SubmarineRename> renames, CancellationToken ct = default);
 
-    /// <summary>删掉一艘艇。调用方负责确认它下面没有记录。</summary>
+    /// <summary>Delete a submarine. The caller is responsible for confirming it has no records.</summary>
     Task DeleteAsync(Guid id, CancellationToken ct = default);
 }

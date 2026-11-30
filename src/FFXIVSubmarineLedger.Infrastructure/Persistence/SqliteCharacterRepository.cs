@@ -62,8 +62,9 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
     }
 
     /// <summary>
-    /// 删除角色连带删掉名下的收益记录、艇和部队，收在一个事务里。
-    /// 表之间没有外键，逐条删的话中途失败会留下孤儿数据。
+    /// Delete a character together with its loot records, submarines and free company, in one
+    /// transaction. There are no foreign keys; a mid-way failure of step-by-step deletes
+    /// leaves orphans behind.
     /// </summary>
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
     {

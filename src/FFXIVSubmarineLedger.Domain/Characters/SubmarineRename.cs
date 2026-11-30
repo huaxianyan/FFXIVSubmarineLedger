@@ -1,4 +1,7 @@
 namespace FFXIVSubmarineLedger.Domain.Characters;
 
-/// <summary>把某艘艇改成这个名字。批量改名时一起提交，中间不会留下撞名字的半步状态。</summary>
+/// <summary>
+/// Rename a submarine to this name. Batch renames are committed together so no
+/// half-renamed state hits the unique index (swapping names of two submarines).
+/// </summary>
 public sealed record SubmarineRename(Guid Id, string Name);

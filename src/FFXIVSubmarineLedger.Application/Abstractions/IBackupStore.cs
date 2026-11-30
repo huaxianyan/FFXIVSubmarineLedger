@@ -3,7 +3,8 @@ using FFXIVSubmarineLedger.Application.Backup;
 namespace FFXIVSubmarineLedger.Application.Abstractions;
 
 /// <summary>
-/// 备份的读写口。导出要能把库里全部内容一次性读出来，导入要整体替换且中途失败不留半份数据。
+/// Backup read/write port. Export reads everything at once; import replaces the whole dataset
+/// and must leave no half-written state on failure.
 /// </summary>
 public interface IBackupStore
 {

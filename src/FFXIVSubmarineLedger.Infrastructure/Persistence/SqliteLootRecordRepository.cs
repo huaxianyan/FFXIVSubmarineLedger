@@ -8,8 +8,8 @@ namespace FFXIVSubmarineLedger.Infrastructure.Persistence;
 public sealed class SqliteLootRecordRepository(SqliteDatabase database) : ILootRecordRepository
 {
     /// <summary>
-    /// 一次 JOIN 把记录和条目全部读出来。以前先查 id 再逐条展开（每条又查两回），
-    /// 记录上到几百条后每次翻页都在 UI 线程上卡。
+    /// One JOIN reads records and items together. The old path queried ids then expanded each
+    /// record (two more queries per record); at a few hundred records every page froze the UI thread.
     /// 查询本身扔到线程池：这个方法是同步 ADO.NET，await 它的调用方不该被挡在 UI 线程上。
     /// </summary>
     public Task<IReadOnlyList<LootRecord>> ListAsync(

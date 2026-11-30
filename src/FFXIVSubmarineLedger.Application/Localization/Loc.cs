@@ -5,17 +5,17 @@ using FFXIVSubmarineLedger.Domain.Settings;
 
 namespace FFXIVSubmarineLedger.Application.Localization;
 
-/// <summary>一种可用语言。<paramref name="Name" /> 取自该语言文件自己的 <c>language.name</c>。</summary>
+/// <summary>An available language; <paramref name="Name" /> comes from the file's own <c>language.name</c>.</summary>
 public sealed record LanguageInfo(string Tag, string Name);
 
 /// <summary>
-/// 界面文案。按语言存一份 JSON，随程序分发（嵌入式资源 <c>language-*.json</c>），用键取文字。
+/// UI strings, one JSON per language shipped as embedded resources (language-*.json), keyed lookup.
 ///
-/// **加一门语言不用改代码**：放一个 <c>language-&lt;任意名&gt;.json</c>，里面自带
-/// <c>language.tag</c>（如 <c>en</c>）与 <c>language.name</c>（如 <c>English</c>），
-/// 键与现有语言对齐即可（有测试比对键集合）。
+/// Adding a language requires no code changes: drop in a language-&lt;anything&gt;.json carrying its own
+/// language.tag (e.g. "en") and language.name (e.g. "English"), with keys aligned to the existing
+/// languages (a test compares the key sets).
 ///
-/// 只影响显示：日志解析用哪种语言由解析器决定，跟这里无关。
+/// Display only: log parsing language is decided by the parser, not here.
 /// </summary>
 public sealed class Loc : System.ComponentModel.INotifyPropertyChanged
 {
@@ -29,7 +29,7 @@ public sealed class Loc : System.ComponentModel.INotifyPropertyChanged
 
     public static Loc Instance { get; } = new();
 
-    /// <summary>所有随程序分发的语言，按文件名排序。</summary>
+    /// <summary>All shipped languages, sorted by file name.</summary>
     public static IReadOnlyList<LanguageInfo> Available { get; } =
     [
         .. Tables.Select(x => new LanguageInfo(x.Key, x.Value.GetValueOrDefault("language.name", x.Key))),
@@ -39,14 +39,14 @@ public sealed class Loc : System.ComponentModel.INotifyPropertyChanged
 
     public event EventHandler? LanguageChanged;
 
-    /// <summary>所有语言的键集合，供测试比对是否对齐。</summary>
+    /// <summary>Key sets of all languages, for the alignment tests.</summary>
     public static IReadOnlyDictionary<string, IReadOnlyCollection<string>> KeySets =>
         Tables.ToDictionary(x => x.Key, x => (IReadOnlyCollection<string>)[.. x.Value.Keys]);
 
-    /// <summary>当前语言标签。</summary>
+    /// <summary>Current language tag.</summary>
     public string Language => _language;
 
-    /// <summary>按当前语言取文案。缺键时依次退到英语、默认语言，最后返回键本身。</summary>
+    /// <summary>String for the current language; missing keys fall back to English, then the default language, then the key itself.</summary>
     public string this[string key]
     {
         get
@@ -64,7 +64,7 @@ public sealed class Loc : System.ComponentModel.INotifyPropertyChanged
         }
     }
 
-    /// <summary>换语言。传入未随程序分发的标签时保持原样，不把界面切到空文案上。</summary>
+    /// <summary>Switch language. Unknown tags are ignored rather than blanking the UI.</summary>
     public bool SetLanguage(string language)
     {
         if (!Tables.ContainsKey(language) || _language == language)
@@ -72,8 +72,8 @@ public sealed class Loc : System.ComponentModel.INotifyPropertyChanged
 
         _language = language;
         ItemDisplayLanguage.Current = language;
-        // 只通知语言本身变了：Avalonia 12 的绑定引擎不会因为 "Item[]" 重新求值索引器路径，
-        // 所以 XAML 文案不绑索引器，而是每处一个 LocalizedText（普通属性通知）。
+        // Notify the language change only: Avalonia 12's binding engine does not re-evaluate indexer
+        // paths on "Item[]", so XAML binds one LocalizedText per spot (plain property notification).
         PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Language)));
         LanguageChanged?.Invoke(this, EventArgs.Empty);
         return true;
@@ -84,7 +84,7 @@ public sealed class Loc : System.ComponentModel.INotifyPropertyChanged
     public static string Format(string key, params object[] args) =>
         string.Format(CultureInfo.InvariantCulture, Instance[key], args);
 
-    /// <summary>当前语言 → 英语 → 默认语言。任一语言文件缺键时用它兜底。</summary>
+    /// <summary>Current language, then English, then the default; the fallback chain for missing keys.</summary>
     private IEnumerable<string> FallbackChain()
     {
         yield return _language;

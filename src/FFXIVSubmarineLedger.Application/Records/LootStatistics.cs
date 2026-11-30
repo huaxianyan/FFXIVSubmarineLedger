@@ -2,41 +2,41 @@ using FFXIVSubmarineLedger.Domain.Records;
 
 namespace FFXIVSubmarineLedger.Application.Records;
 
-/// <summary>按道具汇总后的占比行。</summary>
-/// <param name="ItemId">道具 ID。词表外的物名为 0。</param>
-/// <param name="ItemName">落库时记下的道具名（日志语言），显示时按界面语言换算。</param>
-/// <param name="Quantity">总数量，HQ 与 NQ 合并计。</param>
-/// <param name="TotalValue">总收益。</param>
-/// <param name="SharePercent">占总收益的百分比，0–100。</param>
+/// <summary>Per-item share row.</summary>
+/// <param name="ItemId">Catalog id; 0 for unknown items.</param>
+/// <param name="ItemName">Name as stored (log language), re-mapped to the UI language on display.</param>
+/// <param name="Quantity">Total quantity, HQ and NQ combined.</param>
+/// <param name="TotalValue">Total value.</param>
+/// <param name="SharePercent">Percent of total value, 0-100.</param>
 public sealed record LootStatisticsItem(uint ItemId, string ItemName, int Quantity, long TotalValue, double SharePercent);
 
-/// <summary>按角色拆分后的收益占比。</summary>
-/// <param name="CharacterId">角色 ID。</param>
-/// <param name="RecordCount">该角色的收艇次数。</param>
-/// <param name="TotalValue">该角色的总收益。</param>
-/// <param name="SharePercent">占总收益的百分比，0–100。</param>
+/// <summary>Per-character share.</summary>
+/// <param name="CharacterId">Character id.</param>
+/// <param name="RecordCount">Voyage count for the character.</param>
+/// <param name="TotalValue">Total value for the character.</param>
+/// <param name="SharePercent">Percent of total value, 0-100.</param>
 public sealed record LootStatisticsCharacter(Guid CharacterId, int RecordCount, long TotalValue, double SharePercent);
 
-/// <summary>按艇拆分后的收益占比。</summary>
-/// <param name="SubmarineId">艇 ID。日志里没等到归属的收益为 null。</param>
-/// <param name="RecordCount">该艇的收艇次数。</param>
-/// <param name="TotalValue">该艇的总收益。</param>
-/// <param name="SharePercent">占总收益的百分比，0–100。</param>
+/// <summary>Per-submarine share.</summary>
+/// <param name="SubmarineId">Submarine id; null for loot whose attribution never arrived.</param>
+/// <param name="RecordCount">Voyage count for the submarine.</param>
+/// <param name="TotalValue">Total value for the submarine.</param>
+/// <param name="SharePercent">Percent of total value, 0-100.</param>
 public sealed record LootStatisticsSubmarine(Guid? SubmarineId, int RecordCount, long TotalValue, double SharePercent);
 
-/// <summary>统计页要用的所有数。</summary>
-/// <param name="TotalValue">历史总收益。</param>
-/// <param name="RecordCount">收艇次数，即记录条数。</param>
-/// <param name="ItemCount">不同道具种类数。</param>
-/// <param name="OperatingDays">运营天数，按最早到最晚记录的自然日跨度算，含首尾。</param>
-/// <param name="FirstDate">最早记录日期。</param>
-/// <param name="LastDate">最晚记录日期。</param>
-/// <param name="AveragePerDay">日均 = 总收益 ÷ 运营天数。</param>
-/// <param name="AveragePerMonth">月均 = 总收益 ÷ 跨越的日历月数。</param>
-/// <param name="AveragePerYear">年均 = 总收益 ÷ 跨越的日历年数。</param>
-/// <param name="ItemsByValue">按收益降序的道具占比。</param>
-/// <param name="ByCharacter">按收益降序的角色占比。</param>
-/// <param name="BySubmarine">按收益降序的艇占比。</param>
+/// <summary>Everything the statistics page shows.</summary>
+/// <param name="TotalValue">All-time total value.</param>
+/// <param name="RecordCount">Voyage count, i.e. record rows.</param>
+/// <param name="ItemCount">Distinct item kinds.</param>
+/// <param name="OperatingDays">Days spanned by first..last record, inclusive.</param>
+/// <param name="FirstDate">Earliest record date.</param>
+/// <param name="LastDate">Latest record date.</param>
+/// <param name="AveragePerDay">Per day = total / operating days.</param>
+/// <param name="AveragePerMonth">Per month = total / calendar months spanned.</param>
+/// <param name="AveragePerYear">Per year = total / calendar years spanned.</param>
+/// <param name="ItemsByValue">Item shares, value descending.</param>
+/// <param name="ByCharacter">Character shares, value descending.</param>
+/// <param name="BySubmarine">Submarine shares, value descending.</param>
 public sealed record LootStatisticsSnapshot(
     long TotalValue,
     int RecordCount,
@@ -74,7 +74,7 @@ public static class LootStatistics
         int months = ((last.Year * 12) + last.Month) - ((first.Year * 12) + first.Month) + 1;
         int years = last.Year - first.Year + 1;
 
-        // 按 ItemId 汇总：同一个道具在不同语言下写法不同，名字不能当键。
+        // Aggregate by ItemId: the same item is spelled differently per language, so the name is not a key.
         var items = records
             .SelectMany(x => x.Items)
             .GroupBy(x => x.ItemId != 0 ? $"i:{x.ItemId}" : $"u:{x.ItemName}", StringComparer.Ordinal)

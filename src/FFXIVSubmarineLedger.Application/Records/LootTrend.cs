@@ -2,19 +2,19 @@ using FFXIVSubmarineLedger.Domain.Records;
 
 namespace FFXIVSubmarineLedger.Application.Records;
 
-/// <summary>趋势图的时间粒度。</summary>
+/// <summary>Trend chart granularity.</summary>
 public enum TrendGranularity
 {
-    /// <summary>按自然日。</summary>
+    /// <summary>By calendar day.</summary>
     Day,
 
-    /// <summary>按日历月。</summary>
+    /// <summary>By calendar month.</summary>
     Month,
 }
 
-/// <summary>趋势图上的一个点。</summary>
-/// <param name="Period">该点代表的日子或月份（月粒度取当月 1 日）。</param>
-/// <param name="TotalValue">该区间的收益合计。</param>
+/// <summary>One point on the trend chart.</summary>
+/// <param name="Period">The day or month this point covers (month granularity uses the 1st).</param>
+/// <param name="TotalValue">Value total for that span.</param>
 public sealed record TrendPoint(DateOnly Period, long TotalValue);
 
 /// <summary>
@@ -36,8 +36,8 @@ public static class LootTrend
     /// <param name="records">已经筛过的记录。</param>
     /// <param name="granularity">按日还是按月。</param>
     /// <param name="maxPoints">
-    /// 只保留最后这么多个点，0 表示全部。只影响趋势图展示——
-    /// 总计、按角色/艇的统计走的是原始记录，不受这个参数影响。
+    /// Keep only the last N points, 0 for all. Affects the chart display only — totals and
+    /// per-character/per-submarine statistics run on the raw records and ignore this.
     /// </param>
     public static TrendSeries Compute(
         IReadOnlyList<LootRecord> records,
@@ -62,7 +62,7 @@ public static class LootTrend
             points.Add(new TrendPoint(period, totals.GetValueOrDefault(period)));
         }
 
-        // 窗口只截显示用的点序列：起点跟着后移，终点始终是最晚一笔。
+        // The window trims the display-only point sequence: the start moves forward, the end stays at the latest entry.
         if (maxPoints > 0 && points.Count > maxPoints)
             points = [.. points.TakeLast(maxPoints)];
 

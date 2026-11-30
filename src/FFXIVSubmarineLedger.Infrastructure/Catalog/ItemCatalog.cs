@@ -4,9 +4,10 @@ using FFXIVSubmarineLedger.Domain.Catalog;
 namespace FFXIVSubmarineLedger.Infrastructure.Catalog;
 
 /// <summary>
-/// 掉落候选表。价格与「能否 HQ」来自 XIVAPI（<c>PriceLow</c> / <c>CanBeHq</c>），
-/// 各语言物名用 ItemId 绑定：日文名来自 XIVAPI，简体中文名来自 ffxiv-datamining-cn 的 <c>Item.csv</c>。
-/// 以可读 JSON 随程序分发，用户能自己看、自己补；加一门语言只是往 <c>names</c> 里加一个键。
+/// Drop catalog. Prices and the HQ flag come from XIVAPI (<c>PriceLow</c> / <c>CanBeHq</c>);
+/// per-language names are keyed by ItemId — Japanese names from XIVAPI, Simplified Chinese
+/// names from ffxiv-datamining-cn's Item.csv. Shipped as readable JSON so users can inspect
+/// and extend it; adding a language is just another key in <c>names</c>.
 /// </summary>
 public sealed class ItemCatalog
 {
@@ -28,7 +29,7 @@ public sealed class ItemCatalog
 
     public IReadOnlyList<LootCatalogEntry> Entries { get; }
 
-    /// <summary>默认位置：程序目录下的 <c>Data/items.json</c>。</summary>
+    /// <summary>Default location: <c>Data/items.json</c> next to the executable.</summary>
     public static string DefaultPath => Path.Combine(AppContext.BaseDirectory, "Data", "items.json");
 
     public static ItemCatalog Load(string? path = null)

@@ -6,7 +6,7 @@ using Microsoft.Data.Sqlite;
 
 namespace FFXIVSubmarineLedger.Infrastructure.Persistence;
 
-/// <summary>设置整体序列化成一行 JSON 存储，避免每加一个设置项就要改表结构。</summary>
+/// <summary>Settings are one JSON row, so adding a setting never changes the schema.</summary>
 public sealed class SqliteSettingsStore(SqliteDatabase database) : ISettingsStore
 {
     private const string SettingsKey = "app";
@@ -45,8 +45,9 @@ public sealed class SqliteSettingsStore(SqliteDatabase database) : ISettingsStor
     }
 
     /// <summary>
-    /// 旧版把代理存成一整串 URL（<c>ProxyUrl</c>），现在拆成协议、主机、端口三个字段。
-    /// 不把旧值搬过来的话，用户升级后代理会静默失效——他只会看到「检查更新失败」。
+    /// Older versions stored the proxy as one URL string (<c>ProxyUrl</c>); now it is
+    /// protocol/host/port. Without carrying the old value over, the proxy silently dies
+    /// after an upgrade and the user only sees "update check failed".
     /// </summary>
     private static AppSettings MigrateLegacyProxyUrl(AppSettings settings, string json)
     {

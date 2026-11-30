@@ -11,7 +11,7 @@ namespace FFXIVSubmarineLedger.Application.Updates;
 /// </summary>
 public static class AppVersion
 {
-    /// <summary>从 tag 里取出可比较的版本号。<c>v0.2.0</c> → <c>0.2.0</c>。</summary>
+    /// <summary>Extract a comparable version from a tag: "v0.2.0" -> "0.2.0".</summary>
     public static bool TryParse(string? tag, out Version version)
     {
         version = new Version(0, 0);
@@ -30,12 +30,12 @@ public static class AppVersion
         if (!Version.TryParse(text, out Version? parsed))
             return false;
 
-        // 只给 "0.2" 这种两位写法时补齐成 0.2.0，避免比较时把 Build 当成 -1。
+        // Pad two-part versions like "0.2" to 0.2.0 so Build does not compare as -1.
         version = parsed.Build >= 0 ? parsed : new Version(parsed.Major, parsed.Minor, 0);
         return true;
     }
 
-    /// <summary>tag 是否比当前版本新。</summary>
+    /// <summary>Whether the tag is newer than the current version.</summary>
     public static bool IsNewer(string? tag, Version current)
     {
         if (!TryParse(tag, out Version candidate))
@@ -44,7 +44,7 @@ public static class AppVersion
         return Normalize(candidate) > Normalize(current);
     }
 
-    /// <summary>显示用：<c>0.1.0</c>。</summary>
+    /// <summary>Display form: "0.1.0".</summary>
     public static string Describe(Version version) =>
         version.Revision > 0
             ? string.Create(CultureInfo.InvariantCulture, $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}")

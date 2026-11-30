@@ -1,6 +1,10 @@
 namespace FFXIVSubmarineLedger.Domain.Characters;
 
-/// <summary>部队（自由会社）。潜艇归属于部队，收益再归到角色。</summary>
+/// <summary>
+/// Free company. Submarines belong to a free company; loot resolves through
+/// company to character. Exists so records can keep the company even when the
+/// owning character row is being edited.
+/// </summary>
 public sealed class FreeCompany
 {
     public Guid Id { get; set; } = Guid.NewGuid();

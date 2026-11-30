@@ -15,17 +15,17 @@ public interface ILootRecordRepository
     Task AddAsync(LootRecord record, CancellationToken ct = default);
 
     /// <summary>
-    /// 一次写入多笔，**要么全进去要么一笔都不进**。
-    /// 一次收艇按「角色 + 艇」会拆成好几笔，逐笔提交时中途失败会留下半批，
-    /// 用户看着「写账失败」却已经有几笔进了账，之后对不上的时候最难查。
+    /// Write several records in one shot, all-or-nothing. One voyage's loot splits into several
+    /// records by "character + submarine"; committing them one by one leaves half a batch on
+    /// failure, and "save failed but some rows landed" is the hardest mismatch to untangle.
     /// </summary>
     Task AddRangeAsync(IReadOnlyList<LootRecord> records, CancellationToken ct = default);
 
     Task DeleteAsync(Guid id, CancellationToken ct = default);
 
-    /// <summary>这艘艇下面有多少笔记录。删艇之前要先看这个，否则会留下指向不存在艇的记录。</summary>
+    /// <summary>Record count under a submarine. Check before deleting, or records point at a ghost.</summary>
     Task<int> CountBySubmarineAsync(Guid submarineId, CancellationToken ct = default);
 
-    /// <summary>这个角色名下的收益记录数。删除确认时要让用户知道会带走多少东西。</summary>
+    /// <summary>Record count for a character; the delete confirmation shows what goes with it.</summary>
     Task<int> CountByCharacterAsync(Guid characterId, CancellationToken ct = default);
 }

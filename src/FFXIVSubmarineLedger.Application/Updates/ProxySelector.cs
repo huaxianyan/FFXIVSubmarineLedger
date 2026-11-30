@@ -14,7 +14,7 @@ namespace FFXIVSubmarineLedger.Application.Updates;
 public static class ProxySelector
 {
     /// <summary>
-    /// 各协议的默认端口。用户没填端口时按这个补，省得他再去查。
+    /// Default ports per protocol, filled in when the user leaves the port empty.
     /// </summary>
     public static int DefaultPort(ProxyProtocol protocol) => protocol switch
     {
@@ -25,7 +25,7 @@ public static class ProxySelector
         _ => 8080,
     };
 
-    /// <summary>协议在 URI 里的写法。<c>SocketsHttpHandler</c> 只认这四个。</summary>
+    /// <summary>Protocol in URI form; SocketsHttpHandler accepts exactly these four.</summary>
     public static string SchemeOf(ProxyProtocol protocol) => protocol switch
     {
         ProxyProtocol.Http => "http",
@@ -35,7 +35,7 @@ public static class ProxySelector
         _ => "http",
     };
 
-    /// <summary>拼成 <c>WebProxy</c> 能吃的 URI。只在内部用，不给用户看。</summary>
+    /// <summary>Build the URI WebProxy accepts; internal only, never shown to the user.</summary>
     public static Uri BuildUri(ProxyProtocol protocol, string host, int port) =>
         new(string.Create(
             CultureInfo.InvariantCulture,
@@ -72,12 +72,12 @@ public static class ProxySelector
         return null;
     }
 
-    /// <summary>按设置建 <see cref="HttpClientHandler" />。</summary>
+    /// <summary>Build an <see cref="HttpClientHandler" /> per settings.</summary>
     public static HttpClientHandler CreateHandler(ProxyMode mode, ProxyProtocol protocol, string? host, int port)
     {
         if (mode != ProxyMode.Custom)
         {
-            // System 用系统代理，Direct 明确关掉。
+            // System follows the OS proxy; Direct turns it off explicitly.
             return new HttpClientHandler { UseProxy = mode == ProxyMode.System };
         }
 

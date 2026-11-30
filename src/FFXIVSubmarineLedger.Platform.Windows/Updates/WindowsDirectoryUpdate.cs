@@ -7,11 +7,12 @@ using FFXIVSubmarineLedger.Application.Updates;
 namespace FFXIVSubmarineLedger.Platform.Windows.Updates;
 
 /// <summary>
-/// 目录级自替换。Windows 不允许覆盖正在运行的 EXE，所以主程序把「新版本目录」
-/// 解压好、写一份计划，再让新版本自己以更新器身份跑起来；主程序退出后它才动文件。
+/// Directory-level self replacement. Windows refuses to overwrite a running EXE, so the
+/// main program extracts the new version, writes a plan, and relaunches itself as the
+/// updater; file operations happen only after the main program has exited.
 ///
-/// 和单文件版（FFXIVConfigManager）的差别只有一处：这里换的是整个程序目录，
-/// 所以要先把旧目录整份备份，失败时才能原地还原。
+/// Unlike the single-file variant, the whole install directory is replaced, so the old
+/// directory is backed up first to allow in-place rollback on failure.
 /// </summary>
 public static class WindowsDirectoryUpdate
 {
@@ -19,13 +20,13 @@ public static class WindowsDirectoryUpdate
     private const string CleanupSwitch = "--cleanup-update";
     private const string BackupSuffix = ".update-backup";
 
-    /// <summary>等主程序退出最多 2 分钟；再久就不像是「正在关闭」了。</summary>
+    // Longer than 2 minutes does not look like "still closing".
     private static readonly TimeSpan ParentExitTimeout = TimeSpan.FromSeconds(120);
 
-    /// <summary>新版本启动后要活过这段时间才算更新成功，否则回滚。</summary>
+    // The new version must stay alive this long before the update counts as successful.
     private static readonly TimeSpan StartupProbe = TimeSpan.FromSeconds(5);
 
-    /// <summary>等新版本写出启动确认的上限。慢机器冷启动也要在这个时间内进到 Main。</summary>
+    // Even a cold start on a slow machine must reach Main within this window.
     private static readonly TimeSpan StartupTimeout = TimeSpan.FromSeconds(30);
 
     private const uint MessageBoxIconError = 0x00000010;
@@ -48,8 +49,8 @@ public static class WindowsDirectoryUpdate
 
         if (args.Length >= 3 && args[0].Equals(CleanupSwitch, StringComparison.Ordinal))
         {
-            // 返回 false 而不是 true：这个进程就是更新后的新版本，清理完要接着把界面打开。
-            // 之前这里 return true，等于「更新完程序自己关掉」，用户会以为出事了。
+            // return false, not true: this process IS the updated version and must open the UI
+            // after cleanup. Returning true here once meant "update finished, app closed itself".
             CleanupInBackground(args[1], args[2]);
             return false;
         }
@@ -134,8 +135,9 @@ public static class WindowsDirectoryUpdate
     }
 
     /// <summary>
-    /// 旧版本的备份 bug 会在安装目录**内部**留下一层层 `.update-backup`。
-    /// 更新能过（备份时跳过它），但这堆垃圾该顺手清掉：删不掉也不影响使用。
+    /// The old backup bug left .update-backup trees nested INSIDE the install directory.
+    /// Updates work (backup skips it), but clean up the junk best-effort: failing to delete
+    /// it does not affect operation.
     /// </summary>
     private static void DropStaleBackupLeftover(string install, string logPath)
     {
@@ -154,7 +156,7 @@ public static class WindowsDirectoryUpdate
         }
     }
 
-    /// <summary>超长路径能占满整屏，提示里只留首尾，够定位就行。</summary>
+    // Full paths can fill the screen; head+tail is enough to locate the problem.
     private static string Shorten(string text, int keep = 200)
     {
         if (text.Length <= keep * 2)
@@ -164,8 +166,9 @@ public static class WindowsDirectoryUpdate
     }
 
     /// <summary>
-    /// 更新器是主程序退出后才跑的，失败时用户面前什么都没有——不吭声就等于「点了安装，程序没了」。
-    /// 所以这里先把它拉起来，再弹一个原生提示：哪怕自动更新不成，人也要知道发生了什么、日志在哪。
+    /// The updater runs after the main program exits; on failure the user sees nothing, and
+    /// silence reads as "clicked install and the app vanished". Relaunch the old version and
+    /// show a native dialog so the user always learns what happened and where the log is.
     /// </summary>
     private static void ReportFailure(string? install, string reason, string logPath)
     {
@@ -190,7 +193,7 @@ public static class WindowsDirectoryUpdate
             }
         }
 
-        // 自动化测试要跑失败分支，弹模态框会把进程挂住。
+        // Automated tests run this failure path; a modal dialog would hang the process.
         if (Environment.GetEnvironmentVariable("FFXIVSUBLEDGER_UPDATE_NO_DIALOG") == "1")
             return;
 
@@ -212,21 +215,23 @@ public static class WindowsDirectoryUpdate
     }
 
     /// <summary>
-    /// 暂存目录 = 解压目录的父目录，也就是放 update-plan.json 和 started.txt 的那一层。
-    /// 只上溯一层：再往上就是整个 updates 目录，清理时会连别的暂存一起删掉。
+    /// Staging directory = parent of the extracted package, the level holding update-plan.json
+    /// and started.txt. One level up only: any further is the whole updates directory and
+    /// cleanup would take out other versions' staging too.
     /// </summary>
     public static string StagingDirectoryFor(string packageDirectory) =>
         Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(packageDirectory)))
         ?? throw new InvalidOperationException($"解压目录没有父目录：{packageDirectory}");
 
     /// <summary>
-    /// 备份目录放在安装目录**旁边**。安装目录来自 <c>AppContext.BaseDirectory</c>，末尾带分隔符，
-    /// 直接把后缀拼上去会得到「安装目录\.update-backup」——复制时自己套自己，卡死在备份这一步。
+    /// Backup sits NEXT TO the install directory. The install path comes from
+    /// <c>AppContext.BaseDirectory</c> with a trailing separator; concatenating the suffix
+    /// directly yields a nested "install.update-backup" inside itself, deadlocking the backup.
     /// </summary>
     public static string BackupPathFor(string installDirectory) =>
         Path.TrimEndingDirectorySeparator(Path.GetFullPath(installDirectory)) + BackupSuffix;
 
-    /// <summary>把备份整份盖回去。回滚本身失败只能留日志了。</summary>
+    /// <summary>Copy the backup back over the install. If rollback itself fails, logging is all that is left.</summary>
     private static void Rollback(string install, string backup, string logPath)
     {
         try
@@ -247,10 +252,11 @@ public static class WindowsDirectoryUpdate
     }
 
     /// <summary>
-    /// 新版本启动后清理暂存目录。只有写启动确认这一步是同步的——更新器全靠它判断更新成没成，
-    /// 所以必须放在 UI 初始化之前，.NET host 起不来时这里根本不会执行。
-    /// 等更新器退出、删目录都丢到后台：更新器要等我们「活着」几秒才算成功，
-    /// 主线程在这儿干等的话，用户看到的是「程序关了，半天不出窗口」。
+    /// Post-update staging cleanup. Only writing the startup marker is synchronous — the updater
+    /// judges success solely by it, so it must happen before any UI init (and never runs if the
+    /// .NET host fails to start). Waiting for the updater and deleting the staging directory go
+    /// to a background thread: the updater needs us alive for a few seconds, and blocking the
+    /// main thread here would show the user "app closed, no window for ages".
     /// </summary>
     private static void CleanupInBackground(string stagingDirectory, string updaterPid)
     {
@@ -263,7 +269,7 @@ public static class WindowsDirectoryUpdate
                 if (int.TryParse(updaterPid, NumberStyles.Integer, CultureInfo.InvariantCulture, out int pid))
                     WaitForExit(pid, TimeSpan.FromSeconds(60));
 
-                // 刚启动的进程可能还占着文件，删不掉就算了，下次更新会重新建目录。
+                // The freshly started process may still hold files; give up and let the next update recreate the directory.
                 for (int attempt = 0; attempt < 10; attempt++)
                 {
                     try
@@ -279,8 +285,8 @@ public static class WindowsDirectoryUpdate
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-                // 后台清理失败不能把正常启动的程序带下去；残留的暂存目录下次更新时会重建。
-                Debug.WriteLine($"清理暂存目录失败：{exception}");
+                // Background cleanup failure must not take down the started app; staging is recreated next update.
+                Debug.WriteLine($"Staging cleanup failed: {exception}");
             }
         });
     }
@@ -301,12 +307,12 @@ public static class WindowsDirectoryUpdate
         }
         catch (TimeoutException) when (IsReusedPid(pid, expectedName))
         {
-            // 超时时那个 PID 名字对不上：父进程早已退出，PID 被别的程序复用了。
-            // 当作已退出继续更新，而不是回滚报错。
+            // Name mismatch at timeout: the parent exited long ago and the OS reused the PID.
+            // Treat as exited and continue rather than rolling back.
         }
     }
 
-    /// <summary>这个 PID 现在的进程名是否已经不是父进程的名字（被系统复用）。</summary>
+    /// <summary>Whether the PID now belongs to a different process name (reused by the OS).</summary>
     private static bool IsReusedPid(int pid, string? expectedName)
     {
         if (string.IsNullOrEmpty(expectedName))
@@ -319,12 +325,12 @@ public static class WindowsDirectoryUpdate
         }
         catch (ArgumentException)
         {
-            // 等待期间那个进程又退出了：同样算「父进程已退出」。
+            // It exited during the wait; same as "parent has exited".
             return true;
         }
     }
 
-    /// <summary>等新版本写出启动确认，再确认它没有马上退出。</summary>
+    /// <summary>Wait for the startup marker, then confirm the new version did not die immediately.</summary>
     private static bool WaitForStartup(string staging, Process process, TimeSpan timeout)
     {
         string marker = Path.Combine(staging, "started.txt");
@@ -353,7 +359,7 @@ public static class WindowsDirectoryUpdate
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            // 写不出来就是「没启动成功」，更新器会回滚，这正是想要的结果。
+            // No marker reads as "did not start"; the updater rolls back. Exactly the desired outcome.
         }
     }
 
@@ -381,7 +387,7 @@ public static class WindowsDirectoryUpdate
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            // 删不掉不影响更新结果。
+            // Failure to delete does not affect the update outcome.
         }
     }
 
@@ -402,12 +408,12 @@ public static class WindowsDirectoryUpdate
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            // 日志写不进去也不能影响更新本身。
+            // Logging must never break the update itself.
         }
     }
 }
 
-/// <summary>把「下载好的新版本」交给更新器。目录不可写时明确说不能装，不硬来。</summary>
+/// <summary>Hand the downloaded update to the updater. Refuses plainly when the directory is not writable.</summary>
 public sealed class WindowsUpdateInstaller : IUpdateInstaller
 {
     private readonly string _installDirectory;
@@ -446,8 +452,9 @@ public sealed class WindowsUpdateInstaller : IUpdateInstaller
     }
 
     /// <summary>
-    /// 写计划、拉起更新器，并确认它真的活着再返回——调用方紧接着就会退出，
-    /// 这一步失败就没人替换文件了，程序会凭空消失。
+    /// Write the plan, start the updater, and confirm it is actually alive before returning —
+    /// the caller exits immediately after, so a failure here means nobody replaces the files
+    /// and the app has vanished.
     /// </summary>
     public void Launch(PreparedUpdate update)
     {
@@ -469,7 +476,7 @@ public sealed class WindowsUpdateInstaller : IUpdateInstaller
             Arguments = $"--apply-update \"{planPath}\"",
         }) ?? throw new InvalidOperationException("更新器没能启动。");
 
-        // 等它过完「读计划」这一步：连计划都读不出来的话，主程序不能退出。
+        // Give it time to get past reading the plan: if it cannot even read the plan, the main program must not exit.
         Thread.Sleep(1500);
 
         if (updater.HasExited)

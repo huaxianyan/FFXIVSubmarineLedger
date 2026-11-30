@@ -1,12 +1,12 @@
 namespace FFXIVSubmarineLedger.Application.Updates;
 
-/// <summary>GitHub Release 里用得上的字段。</summary>
-/// <param name="Version">去掉前缀 <c>v</c> 的版本号，如 <c>0.2.0</c>。</param>
-/// <param name="TagName">原始 tag，如 <c>v0.2.0</c>。</param>
-/// <param name="HtmlUrl">发布页地址，用户点「打开发布页」就到这里。</param>
-/// <param name="PublishedAt">发布时间，没有就为 null。</param>
-/// <param name="PackageUrl">更新包（zip）的下载地址；这一版没传包时为 null。</param>
-/// <param name="ChecksumUrl">校验文件的下载地址；这一版没传校验文件时为 null。</param>
+/// <summary>The useful fields of a GitHub Release.</summary>
+/// <param name="Version">Version without the "v" prefix, e.g. 0.2.0.</param>
+/// <param name="TagName">Raw tag, e.g. v0.2.0.</param>
+/// <param name="HtmlUrl">Release page; the "open release page" button goes here.</param>
+/// <param name="PublishedAt">Publish time, null when absent.</param>
+/// <param name="PackageUrl">Update package (zip) URL; null when this release ships none.</param>
+/// <param name="ChecksumUrl">Checksum file URL; null when this release ships none.</param>
 public sealed record ReleaseInfo(
     string Version,
     string TagName,
@@ -15,39 +15,39 @@ public sealed record ReleaseInfo(
     string? PackageUrl = null,
     string? ChecksumUrl = null)
 {
-    /// <summary>能自动更新：包和校验文件都在。</summary>
+    /// <summary>Auto-update possible: package and checksum both present.</summary>
     public bool CanUpdate => PackageUrl is not null && ChecksumUrl is not null;
 }
 
 public enum UpdateStatus
 {
-    /// <summary>已经是最新的（包括「还没发布过任何版本」）。</summary>
+    /// <summary>Already up to date (including "no release ever published").</summary>
     UpToDate,
 
-    /// <summary>有更新的版本。</summary>
+    /// <summary>A newer version exists.</summary>
     Available,
 
-    /// <summary>检查没成功，具体原因看 <see cref="UpdateCheckResult.Failure" />。</summary>
+    /// <summary>Check failed; see <see cref="UpdateCheckResult.Failure" /> for the reason.</summary>
     Failed,
 }
 
-/// <summary>检查失败的原因。界面按它挑文案，不直接展示原始异常。</summary>
+/// <summary>Why the check failed. The UI picks wording from it; raw exceptions are never shown.</summary>
 public enum UpdateFailure
 {
-    /// <summary>没失败。</summary>
+    /// <summary>No failure.</summary>
     None,
 
-    /// <summary>连不上：断网、代理不通、超时。</summary>
+    /// <summary>Could not connect: offline, proxy dead, timeout.</summary>
     Network,
 
-    /// <summary>GitHub 回了非 2xx。</summary>
+    /// <summary>GitHub answered with a non-2xx status.</summary>
     HttpStatus,
 
-    /// <summary>回来了但读不懂（没有版本号之类）。</summary>
+    /// <summary>Got a response but it is unreadable (no version number and so on).</summary>
     BadResponse,
 }
 
-/// <summary>一次更新检查的结果。</summary>
+/// <summary>The outcome of one update check.</summary>
 public sealed record UpdateCheckResult(
     UpdateStatus Status,
     Version Current,

@@ -3,16 +3,18 @@ using System.IO;
 namespace FFXIVSubmarineLedger.Platform.Windows.Updates;
 
 /// <summary>
-/// 目录复制与删除，供更新器使用。单独拆出来是因为它是「更新会不会把程序弄坏」的关键一步：
-/// 覆盖时保留目标目录里多出来的文件（用户自己放的东西、旧版本残留），只动两边都有的路径。
+/// Directory copy/delete for the updater. Extracted because it is the step that decides
+/// whether an update can corrupt the install: overwriting keeps files that only exist in
+/// the destination (user files, old-version leftovers) and touches only shared paths.
 /// </summary>
 public static class DirectoryMirror
 {
     /// <summary>
-    /// 把 <paramref name="source" /> 的内容复制进 <paramref name="destination" />。
-    /// <paramref name="overwrite" /> 为 false 时遇到已存在的文件会抛异常。
-    /// <paramref name="skipDirectoryNames" /> 里的目录整棵跳过、进都不进——旧版本留下的
-    /// `.update-backup` 残留可能嵌套几百层，一进就撞路径长度上限，备份直接失败。
+    /// Copy <paramref name="source" /> into <paramref name="destination" />.
+    /// overwrite=false throws on existing files. Directories named in
+    /// <paramref name="skipDirectoryNames" /> are not entered at all: stale
+    /// `.update-backup` trees left by an old bug nest hundreds of levels deep and
+    /// blow the MAX_PATH limit the moment you walk into them.
     /// </summary>
     public static void Copy(
         string source,
@@ -23,14 +25,15 @@ public static class DirectoryMirror
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
         ArgumentException.ThrowIfNullOrWhiteSpace(destination);
 
-        // 目标落在源里面会边复制边枚举自己，永远复制不完（备份到安装目录内部就踩过这个）。
+        // A destination inside the source re-enumerates itself while copying and never
+        // finishes (hit once by backing up into the install directory).
         string sourceFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(source));
         string destinationFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(destination));
 
         if (destinationFull.StartsWith(sourceFull + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
-                $"目标目录不能放在源目录里面：{sourceFull} -> {destinationFull}");
+                $"Destination cannot be inside source: {sourceFull} -> {destinationFull}");
         }
 
         Directory.CreateDirectory(destination);
@@ -67,7 +70,7 @@ public static class DirectoryMirror
         skipDirectoryNames is { Count: > 0 }
         && skipDirectoryNames.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>删掉整个目录，顺手清掉只读属性——带只读属性的 dll 直接删会失败。</summary>
+    /// <summary>Delete a tree, clearing read-only bits first — read-only dlls fail to delete outright.</summary>
     public static void Delete(string path)
     {
         if (!Directory.Exists(path))
@@ -83,7 +86,7 @@ public static class DirectoryMirror
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                // 清不掉就让删除去报错，至少错误来自真正的那一步。
+                // Let Delete report it; the error should come from the step that actually fails.
             }
         }
 
@@ -91,8 +94,8 @@ public static class DirectoryMirror
     }
 
     /// <summary>
-    /// 加长路径前缀。旧版本 bug 留下的 `.update-backup` 嵌套几百层，
-    /// 普通 260 字符上限根本删不掉，而这些机器上未必开了长路径支持。
+    /// Long-path prefix. `.update-backup` trees from the old bug nest hundreds of levels
+    /// deep and exceed the 260-char limit; long-path support is not guaranteed on target machines.
     /// </summary>
     private static string AsLongPath(string path)
     {
@@ -106,8 +109,8 @@ public static class DirectoryMirror
     }
 
     /// <summary>
-    /// 单个文件复制带重试：杀毒软件刚扫完的文件会短暂占着句柄，
-    /// 一次失败就整批回滚太冤了。
+    /// Per-file copy with retries: antivirus briefly holds handles on freshly scanned
+    /// files, and a single transient failure must not roll back the whole batch.
     /// </summary>
     private static void CopyFile(string source, string destination, bool overwrite)
     {
