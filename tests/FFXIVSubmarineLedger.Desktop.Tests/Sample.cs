@@ -99,6 +99,15 @@ internal static class Sample
 
         public Task SaveOrderAsync(IReadOnlyList<Guid> orderedIds, CancellationToken ct = default) =>
             Task.CompletedTask;
+
+        public Task SaveRosterAsync(
+            Character character,
+            bool updateCharacter,
+            IReadOnlyList<Guid> deletions,
+            IReadOnlyList<SubmarineRename> renames,
+            IReadOnlyList<Submarine> additions,
+            CancellationToken ct = default) =>
+            Task.CompletedTask;
     }
 
     private sealed class FakeCharacters : ICharacterRepository

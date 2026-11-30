@@ -17,6 +17,19 @@ public interface ISubmarineRepository
     Task SaveOrderAsync(IReadOnlyList<Guid> orderedIds, CancellationToken ct = default);
 
     /// <summary>
+    /// 角色卡整张保存：角色行 + 删艇 + 改名 + 建艇，全部收进一个事务。
+    /// 拆成多次写的话，中途失败（另一个进程占库超时最常见）会存半张卡。
+    /// </summary>
+    /// <param name="character">要写的角色行。<paramref name="updateCharacter" /> 为 false 时角色行不动。</param>
+    Task SaveRosterAsync(
+        Character character,
+        bool updateCharacter,
+        IReadOnlyList<Guid> deletions,
+        IReadOnlyList<SubmarineRename> renames,
+        IReadOnlyList<Submarine> additions,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// 一次改多艘艇的名字，要么全成要么全不改。
     /// 两艘互换名字必须走这里：逐条改的话，第一条就把名字改成了另一艘还占着的，
     /// 唯一索引（角色 + 艇名）立刻报 UNIQUE constraint failed。

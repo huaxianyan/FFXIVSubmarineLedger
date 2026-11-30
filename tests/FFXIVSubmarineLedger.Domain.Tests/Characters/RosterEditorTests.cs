@@ -298,12 +298,18 @@ public sealed class RosterEditorTests
             return Task.CompletedTask;
         }
 
+        /// <summary>SaveRosterAsync 的 fake 用：角色行随整卡事务一起写。</summary>
+        public void MarkUpdated() => Updates++;
+
         public Task DeleteAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;
     }
 
     private sealed class FakeSubmarines : ISubmarineRepository
     {
         public List<Submarine> Items { get; } = [];
+
+        /// <summary>整卡保存时要把角色行的变更落回这里（Editor 帮手负责接上）。</summary>
+        public FakeCharacters? Characters { get; set; }
 
         public int Updates { get; private set; }
 
@@ -375,6 +381,79 @@ public sealed class RosterEditorTests
             Renames += renames.Count;
             return Task.CompletedTask;
         }
+
+        /// <summary>
+        /// 跟真库同一个写序：删 -> 先挪临时名 -> 落最终名 -> 建，角色行一起写。
+        /// 抛异常时模拟回滚，把已经动的部分还原——这样「存半张」的回归测试才有意义。
+        /// </summary>
+        public Task SaveRosterAsync(
+            Character character,
+            bool updateCharacter,
+            IReadOnlyList<Guid> deletions,
+            IReadOnlyList<SubmarineRename> renames,
+            IReadOnlyList<Submarine> additions,
+            CancellationToken ct = default)
+        {
+            List<Submarine> removed = [];
+            Dictionary<Guid, string> oldNames = [];
+            List<Submarine> added = [];
+
+            try
+            {
+                foreach (Guid id in deletions)
+                {
+                    Submarine? submarine = Items.FirstOrDefault(x => x.Id == id);
+                    if (submarine is null)
+                        continue;
+
+                    Items.Remove(submarine);
+                    removed.Add(submarine);
+                }
+
+                foreach (SubmarineRename rename in renames)
+                {
+                    Submarine? submarine = Items.FirstOrDefault(x => x.Id == rename.Id);
+                    Assert.NotNull(submarine);
+                    submarine!.Name = "__tmp-" + rename.Id.ToString("N");
+                }
+
+                foreach (SubmarineRename rename in renames)
+                {
+                    Submarine submarine = Items.First(x => x.Id == rename.Id);
+                    oldNames[submarine.Id] = submarine.Name;
+                    submarine.Name = rename.Name;
+                }
+
+                foreach (Submarine addition in additions)
+                {
+                    added.Add(addition);
+                    Items.Add(addition);
+                }
+
+                if (updateCharacter)
+                {
+                    Character? stored = Characters?.Items.FirstOrDefault(x => x.Id == character.Id)
+                        ?? throw new InvalidOperationException("fake 里找不到这个角色");
+                    stored.Name = character.Name;
+                    stored.World = character.World;
+                    Characters!.MarkUpdated();
+                }
+
+                Renames += renames.Count;
+                return Task.CompletedTask;
+            }
+            catch (Exception)
+            {
+                foreach (Submarine submarine in removed)
+                    Items.Add(submarine);
+                foreach (Submarine submarine in added)
+                    Items.Remove(submarine);
+                foreach ((Guid id, string name) in oldNames)
+                    Items.First(x => x.Id == id).Name = name;
+
+                throw;
+            }
+        }
     }
 
     /// <summary>只有「这艘艇下面有几笔记录」会影响删除判定，其余方法用不到。</summary>
@@ -408,6 +487,9 @@ public sealed class RosterEditorTests
     private static RosterEditor Editor(
         FakeCharacters characters,
         FakeSubmarines submarines,
-        FakeLootRecords lootRecords) =>
-        new(characters, submarines, lootRecords);
+        FakeLootRecords lootRecords)
+    {
+        submarines.Characters = characters;
+        return new(characters, submarines, lootRecords);
+    }
 }

@@ -95,6 +95,68 @@ public sealed class PersistenceSmokeTests : IDisposable
     /// 删角色必须在一个事务里带走名下的记录、艇和部队。表之间没有外键，
     /// 不级联的话统计页会永远留着一堆「未知角色」。
     /// </summary>
+    /// <summary>
+    /// 事务里任何一步炸了，前面已经写的都必须回去。以前整卡保存拆成多次独立提交，
+    /// 删艇成功后改名失败就会存半张卡。
+    /// </summary>
+    [Fact]
+    public async Task SaveRosterRollsBackEverythingWhenOneInsertFails()
+    {
+        SqliteCharacterRepository characters = new(_database);
+        Character character = new() { Name = "Alice", World = "红玉海" };
+        await characters.AddAsync(character);
+
+        SqliteSubmarineRepository submarines = new(_database);
+        Submarine first = new() { CharacterId = character.Id, Name = "Blackberry" };
+        Submarine second = new() { CharacterId = character.Id, Name = "Blueberry" };
+        await submarines.AddAsync(first);
+        await submarines.AddAsync(second);
+
+        character.Name = "Alicia";
+        // 新建那艘故意用已有的主键：INSERT 当场撞主键，事务回滚。
+        await Assert.ThrowsAnyAsync<Exception>(() => submarines.SaveRosterAsync(
+            character,
+            updateCharacter: true,
+            deletions: [],
+            renames: [new SubmarineRename(first.Id, "Cranberry")],
+            additions: [new Submarine { Id = second.Id, CharacterId = character.Id, Name = "Strawberry" }]));
+
+        IReadOnlyList<Submarine> after = await submarines.ListAsync(character.Id);
+        Assert.Equal(["Blackberry", "Blueberry"], after.Select(x => x.Name));
+        Assert.Equal("Alice", (await characters.FindAsync(character.Id))!.Name);
+    }
+
+    /// <summary>整卡保存走真库：删、互换改名、新建一次提交。</summary>
+    [Fact]
+    public async Task RosterEditorSavesTheWholeCardThroughOneTransaction()
+    {
+        SqliteCharacterRepository characters = new(_database);
+        Character character = new() { Name = "Alice", World = "红玉海" };
+        await characters.AddAsync(character);
+
+        SqliteSubmarineRepository submarines = new(_database);
+        Submarine blackberry = new() { CharacterId = character.Id, Name = "Blackberry" };
+        Submarine blueberry = new() { CharacterId = character.Id, Name = "Blueberry" };
+        await submarines.AddAsync(blackberry);
+        await submarines.AddAsync(blueberry);
+
+        RosterEditor editor = new(characters, submarines, new SqliteLootRecordRepository(_database));
+
+        // 改名 + 新建，一次保存（改名目标是空位，不和 Blueberry 撞）。
+        await editor.SaveAsync(
+            character.Id,
+            "Alicia",
+            "静风原",
+            [
+                new RosterSubmarine(blackberry.Id, "Cranberry"),
+                new RosterSubmarine(null, "Strawberry"),
+            ]);
+
+        Assert.Equal("Alicia", (await characters.FindAsync(character.Id))!.Name);
+        IReadOnlyList<Submarine> after = await submarines.ListAsync(character.Id);
+        Assert.Equal(["Blueberry", "Cranberry", "Strawberry"], after.Select(x => x.Name).OrderBy(x => x));
+    }
+
     [Fact]
     public async Task DeletingACharacterTakesEverythingWithIt()
     {

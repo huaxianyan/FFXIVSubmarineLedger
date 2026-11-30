@@ -126,6 +126,89 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
         command.ExecuteNonQuery();
     }
 
+    /// <summary>
+    /// 角色卡整张保存，单事务。写序与 RosterEditor 的校验思路一致：先删（腾位置）、
+    /// 再改名（先挪临时名再落最终名，互换不撞唯一索引）、再建。
+    /// 事务内语句全用显式 SQL，角色行的更新也在这里做——跨仓储拆开就没有「整卡原子性」了。
+    /// </summary>
+    public Task SaveRosterAsync(
+        Character character,
+        bool updateCharacter,
+        IReadOnlyList<Guid> deletions,
+        IReadOnlyList<SubmarineRename> renames,
+        IReadOnlyList<Submarine> additions,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(character);
+        ArgumentNullException.ThrowIfNull(deletions);
+        ArgumentNullException.ThrowIfNull(renames);
+        ArgumentNullException.ThrowIfNull(additions);
+
+        using SqliteConnection connection = database.Open();
+        using SqliteTransaction transaction = connection.BeginTransaction();
+
+        try
+        {
+            if (updateCharacter)
+            {
+                using SqliteCommand command = connection.CreateCommand();
+                command.Transaction = transaction;
+                command.CommandText = "UPDATE characters SET name = $name, world = $world WHERE id = $id;";
+                command.Parameters.AddWithValue("$id", character.Id.ToString());
+                command.Parameters.AddWithValue("$name", character.Name);
+                command.Parameters.AddWithValue("$world", character.World);
+                command.ExecuteNonQuery();
+            }
+
+            foreach (Guid id in deletions)
+            {
+                using SqliteCommand command = connection.CreateCommand();
+                command.Transaction = transaction;
+                command.CommandText = "DELETE FROM submarines WHERE id = $id;";
+                command.Parameters.AddWithValue("$id", id.ToString());
+                command.ExecuteNonQuery();
+            }
+
+            // 先全部挪到事务内唯一的临时名，把所有目标名字腾出来。
+            foreach (SubmarineRename rename in renames)
+                SetName(connection, transaction, rename.Id, "__tmp-" + rename.Id.ToString("N"));
+
+            foreach (SubmarineRename rename in renames)
+                SetName(connection, transaction, rename.Id, rename.Name);
+
+            foreach (Submarine addition in additions)
+            {
+                using SqliteCommand command = connection.CreateCommand();
+                command.Transaction = transaction;
+                command.CommandText =
+                    """
+                    INSERT INTO submarines (id, character_id, name, created_at, sort_order)
+                    VALUES (
+                        $id,
+                        $character,
+                        $name,
+                        $created,
+                        (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM submarines WHERE character_id = $character)
+                    );
+                    """;
+                command.Parameters.AddWithValue("$id", addition.Id.ToString());
+                command.Parameters.AddWithValue("$character", addition.CharacterId.ToString());
+                command.Parameters.AddWithValue("$name", addition.Name);
+                command.Parameters.AddWithValue(
+                    "$created", addition.CreatedAt.ToString("o", CultureInfo.InvariantCulture));
+                command.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
+            return Task.CompletedTask;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
         using SqliteConnection connection = database.Open();
