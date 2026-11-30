@@ -168,8 +168,27 @@ public sealed partial class CharacterManagerViewModel(
     /// 保存整张角色卡：角色名、服务器、每艘艇的名字一起提交。
     /// 任一名字不合法就退回去让人改，一个字节都不写。
     /// </summary>
+    /// <summary>
+    /// 保存整张角色卡。本次保存会删艇（清空了已有艇的名字）时是两步确认：
+    /// 第一遍只把按钮换成「确认保存」并报出会删几艘，第二遍才真写库。
+    /// </summary>
     public async Task SaveAsync(CharacterRowViewModel row)
     {
+        bool willDelete = row.IsEditing && row.WillDeleteSubmarines();
+
+        if (willDelete && !row.IsPendingSaveConfirm)
+        {
+            int count = row.Submarines.Count(submarine =>
+                row.Slots.FirstOrDefault(x => x.Id == submarine.Id) is not { } slot
+                || string.IsNullOrWhiteSpace(slot.EditName));
+
+            row.IsPendingSaveConfirm = true;
+            StatusMessage = Loc.Format("characters.saveDeletesSubmarines", count);
+            return;
+        }
+
+        row.IsPendingSaveConfirm = false;
+
         try
         {
             await roster.SaveAsync(

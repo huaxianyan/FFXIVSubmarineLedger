@@ -7,6 +7,14 @@ namespace FFXIVSubmarineLedger.Desktop.Views;
 
 public partial class MainWindow : Window
 {
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+
+        // 看门狗只认这个标记，不用窗口标题找窗口（双实例时会认错）。
+        Program.MainWindowVisible = true;
+    }
+
     public MainWindow()
     {
         InitializeComponent();

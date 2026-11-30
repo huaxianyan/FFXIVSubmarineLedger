@@ -36,6 +36,15 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [ObservableProperty]
     private bool _isPendingDelete;
 
+    /// <summary>本次保存会删艇（清空了已有艇的名字）时，第一次点保存先确认。</summary>
+    [ObservableProperty]
+    private bool _isPendingSaveConfirm;
+
+    /// <summary>保存按钮的文字。确认期换成「确认保存」。</summary>
+    public string SaveLabel => IsPendingSaveConfirm
+        ? Loc.Get("characters.confirmSave")
+        : Loc.Get("characters.saveEdit");
+
     /// <summary>删除按钮的文字。确认期换成更凶的措辞。</summary>
     public string DeleteLabel => IsPendingDelete ? Loc.Get("characters.confirmDelete") : Loc.Get("characters.delete");
 
@@ -78,6 +87,7 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     /// <summary>进编辑态：角色字段与艇名位置都回到当前值，别留着上次没提交的输入。</summary>
     public void BeginEdit()
     {
+        IsPendingSaveConfirm = false;
         EditName = model.Name;
         EditWorld = model.World;
 
@@ -111,9 +121,23 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [RelayCommand]
     private void StartEdit() => BeginEdit();
 
+    /// <summary>编辑态里是否删了艇：某个已有艇的槽位名字被清空，保存时它会被删掉。</summary>
+    public bool WillDeleteSubmarines()
+    {
+        foreach (SubmarineRowViewModel submarine in Submarines)
+        {
+            SubmarineSlotViewModel? slot = Slots.FirstOrDefault(x => x.Id == submarine.Id);
+            if (slot is null || string.IsNullOrWhiteSpace(slot.EditName))
+                return true;
+        }
+
+        return false;
+    }
+
     [RelayCommand]
     private void CancelEdit()
     {
+        IsPendingSaveConfirm = false;
         EditName = model.Name;
         EditWorld = model.World;
         Slots.Clear();
