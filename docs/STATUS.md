@@ -14,6 +14,14 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 - 用户随后要求把「全部日期」文字按钮换成日历图标、筛选生效时高亮：`Button.icon` 样式 + `Classes.active="{Binding HasRange}"`，`RangeLabel` 挪到 `ToolTip.Tip`。整窗渲染确认普通态/高亮态，高亮时数据也跟着筛（1229.6 万 / 29 天）。
 - Domain 212 + Desktop 52。
 
+## STATUS-023a：数据安全两连修（分支 fix/data-safety，2026-11-29）
+
+- 依全库代码审查（docs/review-2026-11-29.md）修最重的两条，分支已验收合并进 main。
+- **备份往返丢艇序**：`SqliteBackupStore` 导出读 `sort_order`、导入写回；`BackupSubmarine` 加可空 `SortOrder`（v2 备份没有该字段按 -1 兜底）。测试 `BackupRoundTripKeepsTheSubmarineOrder`（双库模拟换设备恢复），并临时改坏导入验证过测试能抓回归。
+- **删角色无确认无级联**：`SqliteCharacterRepository.DeleteAsync` 收进单事务按序删 loot_records → submarines → free_companies → characters；界面改两步确认（第一下按钮变「确认删除」并高亮，状态栏报出会带走的记录数与艇数，第二下才真删），删除失败显示在状态栏。测试：`PersistenceSmokeTests.DeletingACharacterTakesEverythingWithIt`、`CharacterDeleteTests` 两条。
+- 教训：**`git checkout <file>` 回滚临时改动时会把同文件的真修复一起带走**——中间出过一次，靠重新打 patch 恢复；临时改动用别的手段（如加环境变量开关）更安全。
+- Domain 214 + Desktop 54，0 警告。审查报告里的第 3 条（RosterEditor 事务）与第 4 条（N+1/假异步）留待下一轮。
+
 ## STATUS-022：日期范围筛选（2026-11-29）
 
 - 用户确认两件事：不选日期 = 全部；选了日期后趋势仍在范围内遵守 90 天 / 24 个月窗口。
