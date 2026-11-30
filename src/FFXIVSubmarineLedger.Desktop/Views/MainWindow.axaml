@@ -45,6 +45,20 @@
             <Setter Property="Background" Value="#285B8DEF" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
+        <Style Selector="Button.icon">
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="#40808080" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Button.icon:pointerover">
+            <Setter Property="Background" Value="#16808080" />
+        </Style>
+        <Style Selector="Button.icon.active">
+            <Setter Property="Background" Value="#285B8DEF" />
+            <Setter Property="BorderBrush" Value="#5B8DEF" />
+        </Style>
     </Window.Styles>
 
     <Grid ColumnDefinitions="220,*" RowDefinitions="*,Auto">
@@ -120,11 +134,13 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
 
-                        <!-- 日期范围：平时就一个按钮显示当前区间，点开才出日历，标题栏塞得下 -->
-                        <Button FontSize="12" Padding="10,4" MinWidth="120"
+                        <!-- 日期范围：一个日历图标按钮，点开选起止。在用日期筛选时高亮，悬停能看到当前区间。 -->
+                        <Button Classes="icon" Classes.active="{Binding HasRange}"
+                                VerticalAlignment="Center"
                                 DataContext="{Binding ActiveFilter}"
-                                Content="{Binding RangeLabel}"
-                                ToolTip.Tip="{loc:Tr stats.rangeHint}">
+                                ToolTip.Tip="{Binding RangeLabel}">
+                            <PathIcon Width="15" Height="15"
+                                      Data="M19,3h-1V1h-2v2H8V1H6v2H5C3.89,3 3,3.9 3,5v14c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM19,19H5V8h14v11z" />
                             <Button.Flyout>
                                 <Flyout Placement="Bottom">
                                     <StackPanel Width="260" Spacing="10">

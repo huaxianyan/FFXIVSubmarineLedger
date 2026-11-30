@@ -28,18 +28,26 @@ public sealed partial class RecordFilter : ObservableObject
     [ObservableProperty]
     private FilterOption? _selectedSubmarine;
 
+    // CalendarDatePicker.SelectedDate 是 DateTime?（不是 DatePicker 的 DateTimeOffset?），
+    // 绑错类型会在界面上直接报 InvalidCastException，所以这里跟着控件走。
+
     /// <summary>日期范围起点。空表示不限。</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RangeLabel))]
-    private DateTimeOffset? _rangeStart;
+    [NotifyPropertyChangedFor(nameof(HasRange))]
+    private DateTime? _rangeStart;
 
     /// <summary>日期范围终点。空表示不限。</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RangeLabel))]
-    private DateTimeOffset? _rangeEnd;
+    [NotifyPropertyChangedFor(nameof(HasRange))]
+    private DateTime? _rangeEnd;
 
     /// <summary>艇名在角色范围内才唯一，所以没选角色时不给筛艇。</summary>
     public bool CanFilterBySubmarine => SelectedCharacter?.Id is not null;
+
+    /// <summary>有没有在按日期筛。日历图标按钮据此高亮。</summary>
+    public bool HasRange => RangeStart is not null || RangeEnd is not null;
 
     /// <summary>筛选按钮上显示的那句话：没选就是「全部日期」，选了就报出这段。</summary>
     public string RangeLabel
@@ -63,10 +71,10 @@ public sealed partial class RecordFilter : ObservableObject
     partial void OnSelectedSubmarineChanged(FilterOption? value) =>
         Changed?.Invoke(this, EventArgs.Empty);
 
-    partial void OnRangeStartChanged(DateTimeOffset? value) =>
+    partial void OnRangeStartChanged(DateTime? value) =>
         Changed?.Invoke(this, EventArgs.Empty);
 
-    partial void OnRangeEndChanged(DateTimeOffset? value) =>
+    partial void OnRangeEndChanged(DateTime? value) =>
         Changed?.Invoke(this, EventArgs.Empty);
 
     /// <summary>换语言后重算按钮上的文字（没选日期时那串是本地化文案）。</summary>
@@ -120,8 +128,8 @@ public sealed partial class RecordFilter : ObservableObject
         if (RangeStart is not null || RangeEnd is not null)
         {
             // 只给了一头就当作那一头不限；两头都给了但反了，按用户想要的区间理解。
-            DateOnly from = RangeStart is { } start ? DateOnly.FromDateTime(start.Date) : DateOnly.MinValue;
-            DateOnly to = RangeEnd is { } end ? DateOnly.FromDateTime(end.Date) : DateOnly.MaxValue;
+            DateOnly from = RangeStart is { } start ? DateOnly.FromDateTime(start) : DateOnly.MinValue;
+            DateOnly to = RangeEnd is { } end ? DateOnly.FromDateTime(end) : DateOnly.MaxValue;
 
             if (from > to)
                 (from, to) = (to, from);

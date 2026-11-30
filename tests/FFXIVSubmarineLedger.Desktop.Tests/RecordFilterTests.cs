@@ -1,3 +1,6 @@
+using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Headless.XUnit;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
 using FFXIVSubmarineLedger.Domain.Records;
 using Xunit;
@@ -23,8 +26,8 @@ public sealed class RecordFilterTests
     {
         RecordFilter filter = new()
         {
-            RangeStart = new DateTimeOffset(new DateTime(2026, 11, 10)),
-            RangeEnd = new DateTimeOffset(new DateTime(2026, 11, 20)),
+            RangeStart = new DateTime(2026, 11, 10),
+            RangeEnd = new DateTime(2026, 11, 20),
         };
 
         IReadOnlyList<LootRecord> kept = filter.Apply(Records());
@@ -36,11 +39,11 @@ public sealed class RecordFilterTests
     [Fact]
     public void OnlyOneEndMeansThatSideIsOpen()
     {
-        RecordFilter fromOnly = new() { RangeStart = new DateTimeOffset(new DateTime(2026, 11, 15)) };
+        RecordFilter fromOnly = new() { RangeStart = new DateTime(2026, 11, 15) };
         Assert.Equal([new DateOnly(2026, 11, 15), new DateOnly(2026, 11, 25)],
             fromOnly.Apply(Records()).Select(x => x.Date));
 
-        RecordFilter toOnly = new() { RangeEnd = new DateTimeOffset(new DateTime(2026, 11, 15)) };
+        RecordFilter toOnly = new() { RangeEnd = new DateTime(2026, 11, 15) };
         Assert.Equal([new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 15)],
             toOnly.Apply(Records()).Select(x => x.Date));
     }
@@ -50,8 +53,8 @@ public sealed class RecordFilterTests
     {
         RecordFilter filter = new()
         {
-            RangeStart = new DateTimeOffset(new DateTime(2026, 11, 20)),
-            RangeEnd = new DateTimeOffset(new DateTime(2026, 11, 10)),
+            RangeStart = new DateTime(2026, 11, 20),
+            RangeEnd = new DateTime(2026, 11, 10),
         };
 
         Assert.Equal([new DateOnly(2026, 11, 15)], filter.Apply(Records()).Select(x => x.Date));
@@ -62,8 +65,8 @@ public sealed class RecordFilterTests
     {
         RecordFilter filter = new()
         {
-            RangeStart = new DateTimeOffset(new DateTime(2026, 11, 15)),
-            RangeEnd = new DateTimeOffset(new DateTime(2026, 11, 15)),
+            RangeStart = new DateTime(2026, 11, 15),
+            RangeEnd = new DateTime(2026, 11, 15),
         };
 
         Assert.Single(filter.Apply(Records()));
@@ -73,6 +76,23 @@ public sealed class RecordFilterTests
         Assert.Equal(3, filter.Apply(Records()).Count);
         Assert.Null(filter.RangeStart);
         Assert.Null(filter.RangeEnd);
+    }
+
+    /// <summary>
+    /// 日历控件给的是 DateTime，属性如果写成 DateTimeOffset? 绑定会当场报
+    /// InvalidCastException，界面上就是两行红字。这条测试盯住类型别跑偏。
+    /// </summary>
+    [AvaloniaFact]
+    public void CalendarPickerWritesStraightIntoTheFilter()
+    {
+        RecordFilter filter = new();
+        CalendarDatePicker picker = new() { DataContext = filter };
+        picker.Bind(CalendarDatePicker.SelectedDateProperty, new Binding(nameof(RecordFilter.RangeStart)));
+
+        picker.SelectedDate = new DateTime(2026, 11, 1);
+
+        Assert.Equal(new DateTime(2026, 11, 1), filter.RangeStart);
+        Assert.Equal("2026-11-01 ~ …", filter.RangeLabel);
     }
 
     private static List<LootRecord> Records() =>

@@ -6,6 +6,14 @@ v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色
 
 近期工作重心：等真实收艇样本反馈，按「未命中」与「未标明艇」两类问题补词表和归属判定。
 
+## STATUS-023：日期筛选的绑定类型与图标按钮（2026-11-29）
+
+- 用户打开日期范围时界面报 `System.InvalidCastException: Could not convert '2026.11.01 00:00:00' (System.DateTime) to System.Nullable`1[System.DateTimeOffset]`。
+- 根因：Avalonia 的 `CalendarDatePicker.SelectedDate` 是 `DateTime?`（`DatePicker` 才是 `DateTimeOffset?`），`RecordFilter` 按后者接的，绑定转换当场失败。
+- 修：`RangeStart` / `RangeEnd` 改 `DateTime?`，`Apply` 用 `DateOnly.FromDateTime(value)`；新增 `RecordFilterTests.CalendarPickerWritesStraightIntoTheFilter`（代码创建 `CalendarDatePicker`、绑定、赋值、断言筛选收到值）。
+- 用户随后要求把「全部日期」文字按钮换成日历图标、筛选生效时高亮：`Button.icon` 样式 + `Classes.active="{Binding HasRange}"`，`RangeLabel` 挪到 `ToolTip.Tip`。整窗渲染确认普通态/高亮态，高亮时数据也跟着筛（1229.6 万 / 29 天）。
+- Domain 212 + Desktop 52。
+
 ## STATUS-022：日期范围筛选（2026-11-29）
 
 - 用户确认两件事：不选日期 = 全部；选了日期后趋势仍在范围内遵守 90 天 / 24 个月窗口。

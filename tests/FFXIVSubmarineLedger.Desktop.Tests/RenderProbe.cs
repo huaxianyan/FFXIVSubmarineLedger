@@ -57,6 +57,15 @@ public sealed class RenderProbe
         Assert.NotNull(shellFrame);
         using (var stream = File.Create(Path.Combine(directory, $"{stem}-shell-1040.png")))
             shellFrame.Save(stream, new PngBitmapEncoderOptions());
+        // 高亮态：选了日期，日历图标应该变成选中样式。
+        shell.Statistics.Filter.RangeStart = new DateTime(2026, 11, 1);
+        shell.Statistics.Filter.RangeEnd = new DateTime(2026, 11, 29);
+        Dispatcher.UIThread.RunJobs();
+        var activeFrame = main.CaptureRenderedFrame();
+        Assert.NotNull(activeFrame);
+        using (var stream = File.Create(Path.Combine(directory, $"{stem}-shell-range.png")))
+            activeFrame.Save(stream, new PngBitmapEncoderOptions());
+
         main.Close();
 
         // 趋势图悬停：指针指到某个点时，要能报出那一天的具体金额。
