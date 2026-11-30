@@ -47,6 +47,18 @@ public sealed class RenderProbe
         Render(new Views.StatisticsPageView { DataContext = statistics }, 1200, 1400,
             Path.Combine(directory, $"{stem}-statistics.png"));
 
+        // 整窗标题栏：最小宽度 960 时，角色/艇/日期按钮挤不挤。
+        var shell = new MainWindowViewModel(ApplicationComposition.Create(), () => null);
+        shell.ShowStatisticsCommand.Execute(null);
+        var main = new Views.MainWindow { DataContext = shell, Width = 1040, Height = 640 };
+        main.Show();
+        Dispatcher.UIThread.RunJobs();
+        var shellFrame = main.CaptureRenderedFrame();
+        Assert.NotNull(shellFrame);
+        using (var stream = File.Create(Path.Combine(directory, $"{stem}-shell-1040.png")))
+            shellFrame.Save(stream, new PngBitmapEncoderOptions());
+        main.Close();
+
         // 趋势图悬停：指针指到某个点时，要能报出那一天的具体金额。
         TrendChart chart = new()
         {

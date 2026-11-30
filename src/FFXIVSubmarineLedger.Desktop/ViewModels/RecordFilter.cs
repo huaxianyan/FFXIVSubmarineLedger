@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using FFXIVSubmarineLedger.Application.Localization;
 using FFXIVSubmarineLedger.Domain.Characters;
 using FFXIVSubmarineLedger.Domain.Records;
@@ -27,8 +28,32 @@ public sealed partial class RecordFilter : ObservableObject
     [ObservableProperty]
     private FilterOption? _selectedSubmarine;
 
+    /// <summary>日期范围起点。空表示不限。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RangeLabel))]
+    private DateTimeOffset? _rangeStart;
+
+    /// <summary>日期范围终点。空表示不限。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RangeLabel))]
+    private DateTimeOffset? _rangeEnd;
+
     /// <summary>艇名在角色范围内才唯一，所以没选角色时不给筛艇。</summary>
     public bool CanFilterBySubmarine => SelectedCharacter?.Id is not null;
+
+    /// <summary>筛选按钮上显示的那句话：没选就是「全部日期」，选了就报出这段。</summary>
+    public string RangeLabel
+    {
+        get
+        {
+            if (RangeStart is null && RangeEnd is null)
+                return Loc.Get("stats.rangeAll");
+
+            string from = RangeStart?.ToString("yyyy-MM-dd") ?? "…";
+            string to = RangeEnd?.ToString("yyyy-MM-dd") ?? "…";
+            return $"{from} ~ {to}";
+        }
+    }
 
     /// <summary>筛选变了。持有者据此重算自己的数据。</summary>
     public event EventHandler? Changed;
@@ -37,6 +62,23 @@ public sealed partial class RecordFilter : ObservableObject
 
     partial void OnSelectedSubmarineChanged(FilterOption? value) =>
         Changed?.Invoke(this, EventArgs.Empty);
+
+    partial void OnRangeStartChanged(DateTimeOffset? value) =>
+        Changed?.Invoke(this, EventArgs.Empty);
+
+    partial void OnRangeEndChanged(DateTimeOffset? value) =>
+        Changed?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>换语言后重算按钮上的文字（没选日期时那串是本地化文案）。</summary>
+    public void Relocalize() => OnPropertyChanged(nameof(RangeLabel));
+
+    /// <summary>把日期范围清掉，回到「全部日期」。</summary>
+    [RelayCommand]
+    private void ClearRange()
+    {
+        RangeStart = null;
+        RangeEnd = null;
+    }
 
     /// <summary>
     /// 按当前的角色与记录重建两个下拉，然后通知一次。
@@ -74,6 +116,18 @@ public sealed partial class RecordFilter : ObservableObject
 
         if (SelectedSubmarine?.Id is { } submarineId)
             filtered = filtered.Where(x => x.SubmarineId == submarineId);
+
+        if (RangeStart is not null || RangeEnd is not null)
+        {
+            // 只给了一头就当作那一头不限；两头都给了但反了，按用户想要的区间理解。
+            DateOnly from = RangeStart is { } start ? DateOnly.FromDateTime(start.Date) : DateOnly.MinValue;
+            DateOnly to = RangeEnd is { } end ? DateOnly.FromDateTime(end.Date) : DateOnly.MaxValue;
+
+            if (from > to)
+                (from, to) = (to, from);
+
+            filtered = filtered.Where(x => x.Date >= from && x.Date <= to);
+        }
 
         return [.. filtered];
     }

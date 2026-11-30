@@ -66,6 +66,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             Settings.Relocalize();
             Ledger.Relocalize();
             Statistics.Relocalize();
+            Ledger.Filter.Relocalize();
+            Statistics.Filter.Relocalize();
 
             StatusMessage = Characters.Rows.Count == 0
                 ? Loc.Get("status.noCharacterHint")
