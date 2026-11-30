@@ -90,10 +90,19 @@ public sealed class SharlayanChatReader : IDisposable
     /// 刚连上时读指针可能还没就绪，一次取不到不代表没有内容，所以这里等几轮
     /// （实测首次连上要等约半秒才拿到那 300 多行历史）。
     /// </summary>
-    public IReadOnlyList<string> ReadNewLines()
+    public IReadOnlyList<string> ReadNewLines() => ReadNewLines(CancellationToken.None);
+
+    /// <summary>
+    /// 带取消的读取。监听循环用得上：用户点「停止监听」要在半秒内生效，
+    /// 不能等这一轮 8 次 × 500ms 全睡完。
+    /// </summary>
+    public IReadOnlyList<string> ReadNewLines(CancellationToken ct)
     {
         for (int attempt = 0; attempt < ReadAttempts; attempt++)
         {
+            if (ct.IsCancellationRequested)
+                return [];
+
             IReadOnlyList<string> lines = ReadOnce();
             if (lines.Count > 0)
                 return lines;
@@ -131,10 +140,28 @@ public sealed class SharlayanChatReader : IDisposable
         }
     }
 
+    /// <summary>
+    /// 退出时把 handler 从 Sharlayan 的全局单例里摘掉。
+    /// 不摘的话反复 attach/detach 会在那个单例里留下后台读取线程，
+    /// 一直对着已退出的游戏进程扫内存。
+    /// </summary>
     public void Dispose()
     {
         lock (_gate)
         {
+            if (_handler is not null)
+            {
+                try
+                {
+                    _ = SharlayanMemoryManager.Instance.RemoveHandler(
+                        _handler.Configuration.ProcessModel.ProcessID);
+                }
+                catch (Exception exception) when (exception is not OutOfMemoryException)
+                {
+                    // 游戏先退出时移除可能失败，进程都要关了，没必要再抛。
+                }
+            }
+
             _handler = null;
         }
     }

@@ -177,8 +177,7 @@ public sealed class RosterEditor(
     }
 
     /// <summary>名字是否同一个：与归属解析同一个口径（去空格、不分大小写）。</summary>
-    private static bool SameName(string left, string right) =>
-        string.Equals(NameMatcher.NormalizeKey(left), NameMatcher.NormalizeKey(right), StringComparison.Ordinal);
+    private static bool SameName(string left, string right) => NameMatcher.Matches(left, right);
 
     /// <summary>
     /// 检查一批艇名：空着的跳过（还没起名），有名字的必须互不重复。

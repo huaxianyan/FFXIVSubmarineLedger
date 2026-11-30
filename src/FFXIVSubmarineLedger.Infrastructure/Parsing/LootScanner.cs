@@ -53,6 +53,22 @@ public static class LootScanner
         ItemCatalog catalog,
         bool includeUnattributed = true)
     {
+        return ScanDetailed(lines, catalog, includeUnattributed).Results;
+    }
+
+    /// <summary>扫描结果。<see cref="UnattributedCount" /> 是被压下没结算的行数（监听模式下等下一轮归属）。</summary>
+    public sealed record ScanResult(IReadOnlyList<RecognizedLoot> Results, int UnattributedCount);
+
+    /// <summary>
+    /// 带「压下了几行」的扫描。监听模式的正确性依赖「Sharlayan 每轮回放整段历史」——
+    /// 哪天它改成增量返回，被压下的行就再也不会出现，收益会静默漏记。
+    /// 把这个数摆到界面上，数字一直大于零就说明上游行为变了，能第一时间发现。
+    /// </summary>
+    public static ScanResult ScanDetailed(
+        IReadOnlyList<string> lines,
+        ItemCatalog catalog,
+        bool includeUnattributed = true)
+    {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(catalog);
 
@@ -77,9 +93,12 @@ public static class LootScanner
         // 整段读完还有没等到归属的：一次性读取照样给出来（归属留空），
         // 监听轮询则压着不给，等下一轮「探索完了」行到了再算。
         if (includeUnattributed)
+        {
             Flush(pending, submarineName: null, catalog, results);
+            return new ScanResult(results, 0);
+        }
 
-        return results;
+        return new ScanResult(results, pending.Count);
     }
 
     private static void Flush(
@@ -94,6 +113,7 @@ public static class LootScanner
 
             if (match.Item is not { } item)
             {
+                // 词表外也是hq要标出来：单价是 0 不影响算钱，但用户补价时得知道这是 HQ。
                 results.Add(new RecognizedLoot(
                     lineNumber,
                     parsed.ItemText,
@@ -102,7 +122,7 @@ public static class LootScanner
                     parsed.ItemText,
                     0,
                     parsed.Quantity,
-                    false,
+                    parsed.LooksHighQuality,
                     0,
                     parsed.ActorName,
                     submarineName,

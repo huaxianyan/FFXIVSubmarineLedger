@@ -89,6 +89,13 @@ public static class NameMatcher
     /// 按大小写敏感去比，前者只是「读歪一个字」要反复提示，后者会被当成从没见过的名字，
     /// 整批收益都认不出角色、艇还会被当成新的再建一艘。
     /// </summary>
+    /// <summary>
+    /// 两个名字是否同一（先归一化再按序比较）。角色页的查重与归属解析必须同一个口径，
+    /// 否则同一个名字从不同入口进来会得到不同结论。
+    /// </summary>
+    public static bool Matches(string left, string right) =>
+        string.Equals(NormalizeKey(left), NormalizeKey(right), StringComparison.Ordinal);
+
     public static string NormalizeKey(string name) =>
         name.Replace(" ", string.Empty, StringComparison.Ordinal)
             .Replace("　", string.Empty, StringComparison.Ordinal)

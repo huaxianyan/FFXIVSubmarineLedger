@@ -193,7 +193,8 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
                 reader.GetString(1),
                 reader.GetInt32(2),
                 reader.GetInt64(3) != 0,
-                reader.GetInt32(4),
+                // unit_price 与 LootItem.UnitPrice 同为 long，读成 int 会在大数值上炸。
+                reader.GetInt64(4),
                 reader.GetInt64(5) != 0));
         }
 

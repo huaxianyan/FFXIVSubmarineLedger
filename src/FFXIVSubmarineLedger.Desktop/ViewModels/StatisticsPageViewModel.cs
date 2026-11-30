@@ -148,15 +148,24 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     /// <summary>刷新数据源后重算。</summary>
     public async Task LoadAsync()
     {
-        _all = await _records.ListAsync().ConfigureAwait(true);
-        IReadOnlyList<Character> owners = await _characters.ListAsync(includeInactive: true).ConfigureAwait(true);
-        IReadOnlyList<Submarine> allSubmarines = await _submarines.ListAsync().ConfigureAwait(true);
+        try
+        {
+            _all = await _records.ListAsync().ConfigureAwait(true);
+            IReadOnlyList<Character> owners = await _characters.ListAsync(includeInactive: true).ConfigureAwait(true);
+            IReadOnlyList<Submarine> allSubmarines = await _submarines.ListAsync().ConfigureAwait(true);
 
-        _names = owners.ToDictionary(x => x.Id, x => x.DisplayName);
-        _submarineNames = allSubmarines.ToDictionary(x => x.Id, x => x.Name);
+            _names = owners.ToDictionary(x => x.Id, x => x.DisplayName);
+            _submarineNames = allSubmarines.ToDictionary(x => x.Id, x => x.Name);
 
-        Filter.Reset(owners, _all, id => SubmarineNameOf(id));
-        Load();
+            Filter.Reset(owners, _all, id => SubmarineNameOf(id));
+            Load();
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // fire-and-forget 调用（换语言、切页）不会有人观察异常，
+            // 不接住的话界面就停在旧数据上，一句解释都没有。
+            StatusMessage = Loc.Format("stats.loadFailed", exception.Message);
+        }
     }
 
     private void ApplyFilter()

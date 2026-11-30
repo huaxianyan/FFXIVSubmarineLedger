@@ -30,7 +30,8 @@ public sealed record BackupLootItem(
     string ItemName,
     int Quantity,
     bool IsHighQuality,
-    int UnitPrice,
+    /// <summary>与 <c>LootItem.UnitPrice</c> 同为 long：备份读成 int 会在大数值上炸。</summary>
+    long UnitPrice,
     bool IsUnknown);
 
 /// <summary>备份里的一笔收艇记录。</summary>

@@ -23,5 +23,12 @@
       <ViewFiles Include="$(MSBuildThisFileDirectory)..\..\src\FFXIVSubmarineLedger.Desktop\Views\*.axaml" />
     </ItemGroup>
     <Copy SourceFiles="@(ViewFiles)" DestinationFolder="$(OutDir)Views" SkipUnchangedFiles="true" />
+    <!-- Application 的源码也拷一份：C# 里 Loc.Get / Loc.Format 的键同样要查漏。 -->
+    <ItemGroup>
+      <AppSourceFiles Include="$(MSBuildThisFileDirectory)..\..\src\FFXIVSubmarineLedger.Application\**\*.cs" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AppSourceFiles)"
+          DestinationFiles="@(AppSourceFiles->'$(OutDir)src\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
   </Target>
 </Project>
