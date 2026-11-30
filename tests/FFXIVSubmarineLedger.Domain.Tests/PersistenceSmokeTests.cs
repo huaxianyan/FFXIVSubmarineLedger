@@ -99,6 +99,26 @@ public sealed class PersistenceSmokeTests : IDisposable
     /// 事务里任何一步炸了，前面已经写的都必须回去。以前整卡保存拆成多次独立提交，
     /// 删艇成功后改名失败就会存半张卡。
     /// </summary>
+    /// <summary>
+    /// 设置那行 JSON 坏了（断电写半截最典型）要退回默认值，不能连坐账本——
+    /// 启动路径同步调这里，抛出去用户就只看到「程序启动失败」。
+    /// </summary>
+    [Fact]
+    public async Task CorruptedSettingsFallBackToDefaults()
+    {
+        using (SqliteConnection connection = _database.Open())
+        {
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "INSERT INTO settings (key, value) VALUES ('app', 'not-json');";
+            command.ExecuteNonQuery();
+        }
+
+        SqliteSettingsStore store = new(_database);
+        AppSettings settings = await store.LoadAsync();
+
+        Assert.Equal(string.Empty, settings.ProxyHost);
+    }
+
     [Fact]
     public async Task SaveRosterRollsBackEverythingWhenOneInsertFails()
     {

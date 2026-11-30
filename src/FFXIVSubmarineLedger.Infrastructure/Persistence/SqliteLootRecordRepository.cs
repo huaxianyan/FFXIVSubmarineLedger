@@ -7,50 +7,99 @@ namespace FFXIVSubmarineLedger.Infrastructure.Persistence;
 
 public sealed class SqliteLootRecordRepository(SqliteDatabase database) : ILootRecordRepository
 {
+    /// <summary>
+    /// 一次 JOIN 把记录和条目全部读出来。以前先查 id 再逐条展开（每条又查两回），
+    /// 记录上到几百条后每次翻页都在 UI 线程上卡。
+    /// 查询本身扔到线程池：这个方法是同步 ADO.NET，await 它的调用方不该被挡在 UI 线程上。
+    /// </summary>
     public Task<IReadOnlyList<LootRecord>> ListAsync(
         DateOnly? from = null,
         DateOnly? to = null,
         Guid? characterId = null,
         CancellationToken ct = default)
     {
-        using SqliteConnection connection = database.Open();
-
-        List<Guid> ids = [];
-        using (SqliteCommand select = connection.CreateCommand())
+        return Task.Run(() =>
         {
-            List<string> conditions = [];
-            if (from is not null)
-            {
-                conditions.Add("date >= $from");
-                select.Parameters.AddWithValue("$from", from.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-            }
-            if (to is not null)
-            {
-                conditions.Add("date <= $to");
-                select.Parameters.AddWithValue("$to", to.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-            }
-            if (characterId is not null)
-            {
-                conditions.Add("character_id = $character");
-                select.Parameters.AddWithValue("$character", characterId.Value.ToString());
-            }
+            using SqliteConnection connection = database.Open();
+            return (IReadOnlyList<LootRecord>)ListCore(connection, from, to, characterId);
+        }, ct);
+    }
 
-            string where = conditions.Count == 0 ? string.Empty : " WHERE " + string.Join(" AND ", conditions);
-            select.CommandText =
-                "SELECT id FROM loot_records" + where + " ORDER BY date DESC, created_at DESC;";
-            using SqliteDataReader reader = select.ExecuteReader();
-            while (reader.Read())
-                ids.Add(Guid.Parse(reader.GetString(0)));
+    private List<LootRecord> ListCore(
+        SqliteConnection connection,
+        DateOnly? from,
+        DateOnly? to,
+        Guid? characterId)
+    {
+        List<string> conditions = [];
+        if (from is not null)
+        {
+            conditions.Add("r.date >= $from");
+        }
+        if (to is not null)
+        {
+            conditions.Add("r.date <= $to");
+        }
+        if (characterId is not null)
+        {
+            conditions.Add("r.character_id = $character");
         }
 
+        string where = conditions.Count == 0 ? string.Empty : " WHERE " + string.Join(" AND ", conditions);
+        using SqliteCommand select = connection.CreateCommand();
+        select.CommandText =
+            """
+            SELECT r.id, r.character_id, r.free_company_id, r.submarine_id, r.date, r.created_at, r.note,
+                   i.item_id, i.item_name, i.quantity, i.is_high_quality, i.unit_price, i.is_unknown
+              FROM loot_records r
+              LEFT JOIN loot_items i ON i.record_id = r.id
+            """ + where + """
+             ORDER BY r.date DESC, r.created_at DESC, i.id;
+            """;
+        if (from is not null)
+            select.Parameters.AddWithValue("$from", from.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        if (to is not null)
+            select.Parameters.AddWithValue("$to", to.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        if (characterId is not null)
+            select.Parameters.AddWithValue("$character", characterId.Value.ToString());
+
+        Dictionary<Guid, LootRecord> byId = [];
         List<LootRecord> result = [];
-        foreach (Guid id in ids)
+        using SqliteDataReader reader = select.ExecuteReader();
+        while (reader.Read())
         {
-            LootRecord? record = LoadRecord(connection, id);
-            if (record is not null)
+            Guid id = Guid.Parse(reader.GetString(0));
+            if (!byId.TryGetValue(id, out LootRecord? record))
+            {
+                record = new LootRecord
+                {
+                    Id = id,
+                    CharacterId = Guid.Parse(reader.GetString(1)),
+                    FreeCompanyId = reader.IsDBNull(2) ? null : Guid.Parse(reader.GetString(2)),
+                    SubmarineId = reader.IsDBNull(3) ? null : Guid.Parse(reader.GetString(3)),
+                    Date = DateOnly.ParseExact(reader.GetString(4), "yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    CreatedAt = DateTimeOffset.Parse(reader.GetString(5), CultureInfo.InvariantCulture),
+                    Note = reader.GetString(6),
+                };
+                byId[id] = record;
                 result.Add(record);
+            }
+
+            if (reader.IsDBNull(7))
+                continue;
+
+            record.Items.Add(new LootItem
+            {
+                ItemId = (uint)reader.GetInt64(7),
+                ItemName = reader.GetString(8),
+                Quantity = reader.GetInt32(9),
+                IsHighQuality = reader.GetInt64(10) != 0,
+                UnitPrice = reader.GetInt64(11),
+                IsUnknown = reader.GetInt64(12) != 0,
+            });
         }
-        return Task.FromResult<IReadOnlyList<LootRecord>>(result);
+
+        return result;
     }
 
     public Task<LootRecord?> FindAsync(Guid id, CancellationToken ct = default)
