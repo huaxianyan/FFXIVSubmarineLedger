@@ -4,7 +4,8 @@ namespace FFXIVSubmarineLedger.Domain.Tests.Records;
 
 public sealed class NameMatcherTests
 {
-    // 用户的真实编制：2026-11-22 的一次截图把前三艘读歪了，结果凭空多出三艘各一条记录的艇。
+    // The user's real roster: one screenshot on 2026-11-22 misread the first three submarines and
+// three phantom submarines each with one record appeared.
     private static readonly string[] Fleet = ["Blackberry", "Blueberry", "Cranberry", "Strawberry"];
 
     [Theory]
@@ -54,7 +55,7 @@ public sealed class NameMatcherTests
     [Fact]
     public void Guess_DoesNotPickWhenTwoSubmarinesAreEquallyClose()
     {
-        // 两艘一样近的时候挑哪个都会错，交回人工，不静默取第一个。
+        // When two are equally close, either pick can be wrong; hand it back to a human, never silently take the first.
         NameGuess guess = NameMatcher.Guess("Sub9", ["Sub8", "Sub0"]);
 
         Assert.Equal(NameMatchKind.Ambiguous, guess.Kind);
@@ -65,7 +66,8 @@ public sealed class NameMatcherTests
     [Fact]
     public void Guess_NeverBendsNumberedNamesOntoEachOther()
     {
-        // 「Sub1」「Sub2」这种编号命名很常见，差一个字就是另一艘艇：只给候选，不自动改写。
+        // Numbered names like "Sub1"/"Sub2" are common; one character off may be another submarine —
+// candidates only, no auto-rewrite.
         NameGuess guess = NameMatcher.Guess("Sub2", ["Sub1"]);
 
         Assert.Equal(NameMatchKind.Ambiguous, guess.Kind);
@@ -83,7 +85,7 @@ public sealed class NameMatcherTests
     [Fact]
     public void Guess_ToleratesLessOnShortNames()
     {
-        // 4 个字的艇名差一个字可能就是另一艘（编号命名），差两个连候选都不给。
+        // For 4-char names one character off may be another submarine (numbered naming); two off yields no candidates.
         Assert.Equal(NameMatchKind.Ambiguous, NameMatcher.Guess("Alfa", ["Alfx"]).Kind);
         Assert.Equal(NameMatchKind.New, NameMatcher.Guess("Alfa", ["Alzy"]).Kind);
     }

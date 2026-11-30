@@ -4,8 +4,9 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 删除角色是两步确认：第一下只把按钮变成「确认删除」，第二下才真删。
-/// 删除是少数不可恢复的操作，误触一下不该把角色连着一整本账送走。
+/// Character deletion is a two-step confirmation: the first click only swaps the button to
+/// "confirm delete", the second actually deletes. Deletion is one of the few irreversible actions;
+/// a single accidental click must not take a character and its whole ledger.
 /// </summary>
 public sealed class CharacterDeleteTests
 {

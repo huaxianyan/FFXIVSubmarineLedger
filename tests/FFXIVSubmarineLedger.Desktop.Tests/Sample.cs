@@ -5,7 +5,7 @@ using FFXIVSubmarineLedger.Domain.Records;
 
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
-/// <summary>测试用的固定样本：一个角色、一艘艇、三笔记录（同一天起往前三天）。</summary>
+/// <summary>Fixed sample for tests: one character, one submarine, three records (three days back from today).</summary>
 internal static class Sample
 {
     public static Character Character { get; } = new()

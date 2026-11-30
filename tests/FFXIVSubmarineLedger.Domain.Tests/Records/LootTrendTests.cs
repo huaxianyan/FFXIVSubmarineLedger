@@ -22,7 +22,8 @@ public sealed class LootTrendTests
     }
 
     /// <summary>
-    /// 窗口只截显示用的点序列：起点后移，终点始终是最晚一笔，中间的 0 也照样补。
+    /// The window trims the display-only point sequence: the start moves forward, the end stays at
+/// the latest entry, and interior zeros are still filled.
     /// </summary>
     [Fact]
     public void Compute_KeepsOnlyTheMostRecentPointsWhenAsked()

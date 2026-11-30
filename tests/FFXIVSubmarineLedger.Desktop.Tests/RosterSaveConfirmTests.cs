@@ -4,8 +4,9 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 清空已有艇的名字等于删艇：本次保存会删东西时，第一遍点「保存」只确认，
-/// 第二遍才真写库。和删除角色是同一个思路——不可恢复的操作不能一步完成。
+/// Clearing an existing submarine's name means deleting it: when a save would remove something,
+/// the first "save" click only confirms and the second writes. Same idea as character deletion —
+/// irreversible actions never complete in one click.
 /// </summary>
 public sealed class RosterSaveConfirmTests
 {

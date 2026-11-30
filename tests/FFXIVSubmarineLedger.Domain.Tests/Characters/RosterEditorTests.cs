@@ -7,8 +7,8 @@ using FFXIVSubmarineLedger.Domain.Records;
 namespace FFXIVSubmarineLedger.Domain.Tests.Characters;
 
 /// <summary>
-/// 角色卡整张保存：角色名、服务器、名下每艘艇的名字一起校验一起写。
-/// 分两次存最容易存半张——所以要先证「有一处不合法时一个字节都没写」。
+/// Whole-roster save: name, world and every submarine name validated and written together.
+/// Split saves leave half a card — so first prove "one invalid name means zero bytes written".
 /// </summary>
 public sealed class RosterEditorTests
 {
@@ -45,7 +45,7 @@ public sealed class RosterEditorTests
         Submarine second = submarines.Add(character.Id, "Blueberry");
         RosterEditor editor = Editor(characters, submarines);
 
-        // 两艘写成一个名字：整张卡退回去，角色名和第一艘艇名都不能已经写进去。
+        // Two submarines with the same name: the whole card bounces back, neither the character nor the first rename may land.
         await Assert.ThrowsAsync<ValidationException>(() => editor.SaveAsync(
             character.Id,
             "Tilina Branford",
@@ -86,7 +86,7 @@ public sealed class RosterEditorTests
         Character character = characters.Add("Tiina Branford", "Titan");
         Submarine submarine = submarines.Add(character.Id, "Blackberry");
 
-        // 空白字符串跟清空等价：都是「这艘不要了」。
+        // Whitespace equals clearing: both mean "drop this submarine".
         await Editor(characters, submarines).SaveAsync(
             character.Id,
             "Tiina Branford",
@@ -149,7 +149,7 @@ public sealed class RosterEditorTests
         Submarine blackberry = submarines.Add(character.Id, "Blackberry");
         RosterEditor editor = Editor(characters, submarines);
 
-        // 玩家手填不会照抄游戏里的写法：大小写、空格不同都还是同一个名字。
+        // Hand-typed names never copy the in-game spelling exactly; case and spacing differences are still the same name.
         foreach (string same in new[] { "blackberry", "Black berry", "BLACKBERRY" })
         {
             await Assert.ThrowsAsync<ValidationException>(() => editor.SaveAsync(
@@ -203,7 +203,7 @@ public sealed class RosterEditorTests
             "Titan",
             [new RosterSubmarine(submarine.Id, "Strawberry")]);
 
-        // 名字换了，ID 没换：历史记录还挂在同一艘艇上。
+        // Name changed, id unchanged: history still attaches to the same submarine.
         Assert.Contains(submarines.Items, x => x.Id == submarine.Id && x.Name == "Strawberry");
     }
 
@@ -257,7 +257,7 @@ public sealed class RosterEditorTests
         Submarine busy = submarines.Add(character.Id, "Submarine-2");
         records.Counts[busy.Id] = 3;
 
-        // 删了会留下指向不存在艇的记录，统计里就成了孤儿。
+        // Deleting would leave records pointing at a ghost submarine, orphaned in statistics.
         await Assert.ThrowsAsync<ValidationException>(() => Editor(characters, submarines, records).SaveAsync(
             character.Id,
             "Tiina Branford",
@@ -298,7 +298,7 @@ public sealed class RosterEditorTests
             return Task.CompletedTask;
         }
 
-        /// <summary>SaveRosterAsync 的 fake 用：角色行随整卡事务一起写。</summary>
+        /// <summary>Fake for SaveRosterAsync: the character row writes with the whole-card transaction.</summary>
         public void MarkUpdated() => Updates++;
 
         public Task DeleteAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;
@@ -308,7 +308,7 @@ public sealed class RosterEditorTests
     {
         public List<Submarine> Items { get; } = [];
 
-        /// <summary>整卡保存时要把角色行的变更落回这里（Editor 帮手负责接上）。</summary>
+        /// <summary>Whole-card saves land the character row changes here (the Editor helper wires it up).</summary>
         public FakeCharacters? Characters { get; set; }
 
         public int Updates { get; private set; }
@@ -350,8 +350,8 @@ public sealed class RosterEditorTests
         }
 
         /// <summary>
-        /// 内存里没有唯一索引，但为了跟真库行为一致，先全部挪到临时名再写最终名：
-        /// 「互换名字」的测试才真的在验批量语义，而不是碰巧能过。
+        /// No unique index in memory, but to match the real database the fakes move everything to temp
+        /// names before final ones: swap-tests then verify batch semantics instead of passing by luck.
         /// </summary>
         public Task SaveOrderAsync(IReadOnlyList<Guid> orderedIds, CancellationToken ct = default)
         {
@@ -383,8 +383,9 @@ public sealed class RosterEditorTests
         }
 
         /// <summary>
-        /// 跟真库同一个写序：删 -> 先挪临时名 -> 落最终名 -> 建，角色行一起写。
-        /// 抛异常时模拟回滚，把已经动的部分还原——这样「存半张」的回归测试才有意义。
+        /// Same write order as the real database: delete -> temp names -> final names -> create, with the
+        /// character row written along. Exceptions simulate rollback, restoring what moved — otherwise
+        /// "half a card" regressions are untestable.
         /// </summary>
         public Task SaveRosterAsync(
             Character character,
@@ -456,7 +457,7 @@ public sealed class RosterEditorTests
         }
     }
 
-    /// <summary>只有「这艘艇下面有几笔记录」会影响删除判定，其余方法用不到。</summary>
+    /// <summary>Only "records under this submarine" affects the delete decision; other methods are unused.</summary>
     private sealed class FakeLootRecords : ILootRecordRepository
     {
         public Dictionary<Guid, int> Counts { get; } = [];

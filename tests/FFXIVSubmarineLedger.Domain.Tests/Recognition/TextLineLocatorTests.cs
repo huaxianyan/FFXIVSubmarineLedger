@@ -34,7 +34,7 @@ public sealed class TextLineLocatorTests
     [Fact]
     public void Locate_IgnoresBandsFarShorterThanALine()
     {
-        // 真实样本上日志区上下边缘会混进 2–4 px 的亮边，不能当成一行。
+        // Real samples mix 2-4 px of bright edge into the log area's top/bottom; not a line.
         GrayImage image = Canvas(width: 400, height: 220, ["0,4", "9,25", "39,25", "69,25", "210,3"]);
 
         IReadOnlyList<TextLine> lines = TextLineLocator.Locate(image);
@@ -54,8 +54,9 @@ public sealed class TextLineLocatorTests
     [Fact]
     public void Locate_SplitsBandsGluedTogetherByABrightBackground()
     {
-        // 2026-11-22 的真实截图：日志区下半压在亮色地板上，一片亮背景把三行粘成一条 89 px 的带子，
-        // 整块被行高上限丢掉，最后一行收益直接不见了。切开之后三行都得回来。
+        // Real screenshot from 2026-11-22: the log's lower half sits on a bright floor, and a solid bright
+        // background glued three lines into one 89 px band; the height cap dropped the whole block and the
+        // last loot line vanished. After splitting, all three must return.
         GrayImage image = BrightBackgroundCanvas();
 
         IReadOnlyList<TextLine> lines = TextLineLocator.Locate(image);
@@ -64,7 +65,8 @@ public sealed class TextLineLocatorTests
         Assert.Equal(5, lines[0].Top);
         Assert.Equal(165, lines[^1].Top);
 
-        // 亮背景里那三行：切出来的边界可能上下多带一两行（笔画描边的余量），不该差得更远。
+        // The three lines inside the bright background: split boundaries may overshoot by a line or two
+// (stroke-outline margins), but must not drift further.
         foreach ((int expected, int index) in new[] { (50, 1), (90, 2), (130, 3) })
             Assert.InRange(lines[index].Top, expected - 2, expected + 2);
 
@@ -72,10 +74,12 @@ public sealed class TextLineLocatorTests
     }
 
     /// <summary>
-    /// 上下各有正常暗底行，中间一块成片的亮背景（没有描边，亮度却过阈值），里面三行「字」。
-    /// 「字」画成斜条纹：每一行都有足够多亮像素（亮度投影能连成带），每个亮像素上下两像素内
-    /// 又一定有深色（描边投影认得出来）。日志字是白字带黑描边，正是这个形状；
-    /// 而成片的亮背景两个条件都过不了。
+    /// Normal dark rows above and below; the middle is a solid bright background (no outlines, yet
+    /// above the brightness threshold) holding three rows of "text".
+    /// The "text" is drawn as diagonal stripes: each row has enough bright pixels (the brightness
+    /// projection connects into a band) and every bright pixel has dark pixels within two rows above
+    /// or below (the outline projection recognizes this). Log text is white with a black outline —
+    /// exactly this shape; a solid bright background fails both tests.
     /// </summary>
     private static GrayImage BrightBackgroundCanvas()
     {
@@ -103,8 +107,9 @@ public sealed class TextLineLocatorTests
     }
 
     /// <summary>
-    /// 造一张暗底白字的图。<paramref name="bands"/> 的每项是「上边缘,高度」，文字块横向从
-    /// <paramref name="left"/> 起、宽 <paramref name="inkWidth"/>，够宽就能压过逐行的像素阈值。
+    /// Build a dark-background white-text image. Each <paramref name="bands"/> entry is "top,height";
+    /// text blocks start at <paramref name="left"/>, width <paramref name="inkWidth"/> — wide enough to
+    /// beat the per-row pixel threshold.
     /// </summary>
     private static GrayImage Canvas(
         int width,

@@ -8,8 +8,9 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 落库用的道具名必须与界面语言无关。曾经这里取的是显示名，结果中文界面下记账会把
-/// 「上等沉船戒指」写进库，日文界面下写「沈没船の高級指輪」——同一种道具在库里有两个名字。
+/// The stored item name must be independent of the UI language. This once took the display name:
+/// booking under a Chinese UI stored one spelling, a Japanese UI another — the same item carried
+/// two names in the database.
 /// </summary>
 [Collection(LocalizationCollection.Name)]
 public sealed class LootEntryNamingTests

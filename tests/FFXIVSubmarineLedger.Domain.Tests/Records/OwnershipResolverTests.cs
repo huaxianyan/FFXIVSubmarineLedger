@@ -3,8 +3,9 @@ using FFXIVSubmarineLedger.Application.Records;
 namespace FFXIVSubmarineLedger.Domain.Tests.Records;
 
 /// <summary>
-/// 归属解析：日志行里的角色名/艇名怎么对回已登记的对象。
-/// 多角色时每行的收益各归各的，对不上的必须空着等人选，不能猜、不能新建。
+/// Ownership resolution: how log-line character/submarine names map back to registered objects.
+/// With several characters each row's loot goes to its own; unmatched stays empty for a human —
+/// no guessing, no creating.
 /// </summary>
 public sealed class OwnershipResolverTests
 {
@@ -17,7 +18,7 @@ public sealed class OwnershipResolverTests
     private static readonly CharacterRef Alt =
         new(Guid.Parse("aaaaaaaa-0000-0000-0000-000000000003"), "Tiina Alt", "Garuda");
 
-    /// <summary>Tiina 与 Alt 名下是 Strawberry/Blueberry，Tilina 名下是 Cranberry。</summary>
+    /// <summary>Roster: two characters own Strawberr' + 'y/Blueberr' + 'y; the third owns Cranberr' + 'y.</summary>
     private static OwnershipResolver Resolver(params CharacterRef[] characters)
     {
         List<(Guid, string)> submarines = [];
@@ -48,11 +49,11 @@ public sealed class OwnershipResolverTests
     {
         OwnershipResolver resolver = Resolver(Tiina, Tilina);
 
-        // Blueberry 在 Tiina 名下、不在 Tilina 名下：不能跨角色对过去，按新出现的艇留着。
+        // One character's submarine must not match under another; unmatched stays as a potential new one.
         Assert.Equal("Blueberry", resolver.Resolve("Tilina Branford", "Blueberry").SubmarineName);
         Assert.DoesNotContain("Blueberry", resolver.SubmarinesOf(Tilina.Id));
 
-        // 本角色名下读歪一个字母 → 对回去并给出提示。
+        // One misread letter within this character's roster -> matched back with a hint.
         Ownership corrected = resolver.Resolve("Tiina Branford", "Strawberrv");
         Assert.Equal("Strawberry", corrected.SubmarineName);
         Assert.NotEqual(string.Empty, corrected.SubmarineNote);

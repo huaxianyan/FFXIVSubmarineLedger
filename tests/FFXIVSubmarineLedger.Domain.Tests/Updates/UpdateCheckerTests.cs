@@ -67,7 +67,7 @@ public sealed class UpdateCheckerTests
     [Fact]
     public async Task CheckAsync_TreatsMissingReleasesAsUpToDate()
     {
-        // 仓库还没发过正式版时 GitHub 回 404：对用户来说就是「没有新版本」。
+        // A repo with no stable release answers 404: to the user that is "no new version".
         UpdateChecker checker = Checker(HttpStatusCode.NotFound, """{"message":"Not Found"}""");
 
         UpdateCheckResult result = await checker.CheckAsync(new Version(0, 1, 0), ProxyMode.System, ProxyProtocol.Http, null, 0);

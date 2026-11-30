@@ -16,9 +16,10 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 收艇记录页的排版：金额不能压到「删除」按钮上，角色名（含服务器）不能被省略号截掉。
+/// Ledger page layout: the amount must not cover the delete button, and the character name (with
+/// world) must not be ellipsized away.
 ///
-/// 这两件事靠肉眼看截图才发现太晚，这里直接量真实排版后的边界。
+/// Both were caught too late by eyeballing screenshots; here the real laid-out bounds are measured.
 /// </summary>
 public sealed class LedgerLayoutTests
 {
@@ -48,7 +49,7 @@ public sealed class LedgerLayoutTests
     {
         (Window window, _) = Show();
 
-        // 两行块：第一行艇名，第二行「角色 @ 服务器」。第二行不能被截断。
+        // Two-line block: submarine name, then "character @ world". The second line must not truncate.
         TextBlock character = Label(window, x => x.Text?.Contains(" @ ", StringComparison.Ordinal) == true);
 
         string full = character.Text!;
@@ -100,7 +101,7 @@ public sealed class LedgerLayoutTests
     private static TextBlock Label(Window window, Func<TextBlock, bool> predicate) =>
         window.GetVisualDescendants().OfType<TextBlock>().First(predicate);
 
-    /// <summary>控件在自己那个窗口坐标系里的位置，跨层比较用。</summary>
+    /// <summary>Control position in its own window's coordinates, for cross-layer comparison.</summary>
     private static Rect Bounds(Window window, Control control)
     {
         Point origin = control.TranslatePoint(default, window) ?? default;

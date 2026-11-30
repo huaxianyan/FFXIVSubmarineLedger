@@ -9,10 +9,10 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 主窗口的骨架：导航顺序、筛选栏的位置。
+/// Main window skeleton: navigation order, filter bar placement.
 ///
-/// 筛选栏是标题栏里的一行，收艇记录页和收益统计页都有、正文里没有。
-/// 这种事靠读代码猜容易走眼，直接看渲染后的控件树。
+/// The filter bar is a row inside the title bar: present on the ledger and statistics pages,
+/// absent on the rest. Reading code to guess this is error-prone; inspect the rendered control tree instead.
 /// </summary>
 public sealed class ShellLayoutTests
 {
@@ -45,7 +45,7 @@ public sealed class ShellLayoutTests
         shell.CurrentPage = page;
         Dispatcher.UIThread.RunJobs();
 
-        // 标题栏 = 包着页面标题的那个 Border。筛选的两个下拉都该在它里面。
+        // Title bar = the Border wrapping the page title; both filter dropdowns belong inside it.
         TextBlock title = window.GetVisualDescendants().OfType<TextBlock>()
             .First(x => x.Classes.Contains("page-title"));
         Border header = title.GetVisualAncestors().OfType<Border>().First();
@@ -80,8 +80,8 @@ public sealed class ShellLayoutTests
     }
 
     /// <summary>
-    /// 窗口图标必须真的能加载：资源路径写错时 Avalonia 会在建窗口时抛异常，
-    /// 表现成「双击没反应」，比图标难看严重得多。
+    /// The window icon must actually load: a wrong resource path makes Avalonia throw while building
+    /// the window, reading as "double-click does nothing" — far worse than an ugly icon.
     /// </summary>
     [AvaloniaFact]
     public void WindowIconLoads()

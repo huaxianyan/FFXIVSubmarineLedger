@@ -28,7 +28,7 @@ public sealed class LootRecordFactoryTests
     [Fact]
     public void Build_KeepsHighQualityAndNormalQualityApart()
     {
-        // HQ 与 NQ 单价不同，合成一条就反推不出钱数。
+        // HQ and NQ prices differ; once merged the money cannot be reconstructed.
         LootRecord record = LootRecordFactory.Build(
             CharacterId,
             Date,
@@ -45,7 +45,7 @@ public sealed class LootRecordFactoryTests
     [Fact]
     public void Build_KeepsUnknownItemsSeparateByName()
     {
-        // 词表外的物名没有 ItemId，全按 0 合并会把不同道具并成一条。
+        // Unknown names have no ItemId; merging all zeros would fuse different items into one.
         LootRecord record = LootRecordFactory.Build(
             CharacterId,
             Date,

@@ -15,7 +15,7 @@ public sealed class LinePreprocessorTests
 
         TextLineImage processed = LinePreprocessor.Process(image, line, scale: 3);
 
-        // 行带左右各留 2 px 余量：(29 - 10 + 1 + 4) × 3。
+        // 2 px margins on each side of the band: (29 - 10 + 1 + 4) x 3.
         Assert.Equal(72, processed.Width);
         Assert.Equal((10 + 4) * 3, processed.Height);
     }
@@ -28,10 +28,10 @@ public sealed class LinePreprocessorTests
 
         TextLineImage processed = LinePreprocessor.Process(image, line, scale: 1);
 
-        // 第一行是行带外的余量，应该是背景色（反相后为白）。
+        // The first row is the band margin: background color (white after inversion).
         Assert.Equal(255, processed.Pixels[0]);
 
-        // 行带中的文字像素应反相成黑。
+        // Text pixels inside the band invert to black.
         int inkOffset = (6 * processed.Width) + 12;
         Assert.Equal(0, processed.Pixels[inkOffset]);
     }

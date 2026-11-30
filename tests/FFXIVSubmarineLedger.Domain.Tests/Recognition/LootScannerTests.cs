@@ -52,7 +52,7 @@ public sealed class LootScannerTests
     [Fact]
     public void Scan_FlagsAnItemNameThatFitsMoreThanOneEntry()
     {
-        // 「高級括飾り」到「高級首飾り」与「高級耳飾り」都是编辑距离 1，不能默认猜一个。
+        // Both candidates sit at edit distance 1; silently picking one is not allowed.
         IReadOnlyList<RecognizedLoot> loot = LootScanner.Scan(
             ["[11:40] テストさんは p沈没船の高級括飾りX5を入手した。"],
             new ItemCatalog(
@@ -65,7 +65,7 @@ public sealed class LootScannerTests
         Assert.True(entry.IsAmbiguous);
         Assert.Equal(2, entry.Candidates.Count);
 
-        // 默认候选取卖店价高的那个。
+        // The default candidate is the higher-priced one.
         Assert.Equal("沈没船の高級首飾り", entry.ItemName);
         Assert.Equal(34500, entry.UnitPrice);
     }
@@ -75,9 +75,9 @@ public sealed class LootScannerTests
     {
         IReadOnlyList<RecognizedLoot> loot = LootScanner.Scan(
             [
-                // ゴールドインゴット 能 HQ：NQ 4 → HQ 5。
+                // This item can be HQ: NQ 4 -> HQ 5.
                 "[11:41] テストさんは pbゴールドインゴットで 25を入手した。",
-                // 沈没船の指輪 不能 HQ：多出来的标记只能是符号读歪，价格按 NQ 算。
+                // This item cannot be HQ: the extra mark is an OCR misread, priced as NQ.
                 "[11:41] テストさんは p沈没船の指輪で 4を入手した。",
             ],
             Catalog);
@@ -92,7 +92,7 @@ public sealed class LootScannerTests
     [Fact]
     public void Scan_AssignsLootToTheSubmarineNamedAfterIt()
     {
-        // 日志里艇名出现在它那批收益行之后，所以归属是「上一批」。
+        // In the log the submarine name follows its loot batch, so attribution goes to the previous batch.
         string[] lines =
         [
             "[11:40] テストさんは p沈没船の高級首飾りX5を入手した。",
@@ -113,7 +113,7 @@ public sealed class LootScannerTests
     [Fact]
     public void Scan_LeavesLootWithoutAMatchingReturnUnattributed()
     {
-        // 收完艇但「探索完了」那行还没刷出来（或者被刷掉了）。
+        // Voyage done but the "complete" line has not scrolled in (or was pushed out).
         string[] lines =
         [
             "[11:40] テストさんは p沈没船の指輪X4を入手した。",
@@ -131,7 +131,7 @@ public sealed class LootScannerTests
     [Fact]
     public void Scan_ReadsTheChatLogFormEndToEnd()
     {
-        // 真实聊天框的一批：HQ 用 [HQ] 后缀，艇名在收益行之后。
+        // A real chat-box batch: HQ as a [HQ] suffix, submarine name after the loot lines.
         string[] lines =
         [
             "[10:45] テストさんはルビー×28を入手した。",

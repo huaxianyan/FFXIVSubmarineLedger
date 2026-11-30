@@ -5,8 +5,8 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 界面里用到的每个文案键都必须在每门语言里存在。
-/// 漏键时界面会直接显示键名（比如 <c>stats.total</c>），比错译更容易被忽略。
+/// Every string key used in the UI must exist in every language.
+/// A missing key renders the key name itself (e.g. stats.total) on screen — easier to miss than a bad translation.
 /// </summary>
 public sealed partial class LocalizationKeyTests
 {
@@ -38,8 +38,8 @@ public sealed partial class LocalizationKeyTests
     }
 
     /// <summary>
-    /// C# 里 <c>Loc.Get("key")</c> / <c>Loc.Format("key")</c> 的键一样会漏——
-    /// 拼错键只在界面上显示键名，XAML 的检查完全看不到它。
+    /// Keys used via Loc.Get/Loc.Format in C# leak the same way — a mistyped key renders the key name
+    /// on screen, invisible to the XAML check.
     /// </summary>
     [Fact]
     public void EveryKeyUsedInCSharpExistsInEveryLanguage()

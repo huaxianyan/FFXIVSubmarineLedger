@@ -16,10 +16,10 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 把真实视图渲染成 PNG 存盘，供人工核对排版。
-/// 无头渲染不开窗口、不抢焦点，不会打断用户正在做的事。
+/// Renders real views to PNG files for manual layout review.
+/// Headless rendering opens no window and steals no focus, never interrupting whatever the user is doing.
 ///
-/// 只在设了 <c>PROBE_OUT</c> 时才干活：平时的测试跑不写文件。
+/// Active only when <c>PROBE_OUT</c> is set: ordinary test runs write no files.
 /// </summary>
 public sealed class RenderProbe
 {
@@ -47,7 +47,7 @@ public sealed class RenderProbe
         Render(new Views.StatisticsPageView { DataContext = statistics }, 1200, 1400,
             Path.Combine(directory, $"{stem}-statistics.png"));
 
-        // 整窗标题栏：最小宽度 960 时，角色/艇/日期按钮挤不挤。
+        // Full window title bar: at 960 minimum width, do the character/submarine/date buttons fit?
         var shell = new MainWindowViewModel(ApplicationComposition.Create(), () => null);
         shell.ShowStatisticsCommand.Execute(null);
         var main = new Views.MainWindow { DataContext = shell, Width = 1040, Height = 640 };
@@ -57,7 +57,7 @@ public sealed class RenderProbe
         Assert.NotNull(shellFrame);
         using (var stream = File.Create(Path.Combine(directory, $"{stem}-shell-1040.png")))
             shellFrame.Save(stream, new PngBitmapEncoderOptions());
-        // 高亮态：选了日期，日历图标应该变成选中样式。
+        // Highlight state: with a date selected, the calendar icon takes the active style.
         shell.Statistics.Filter.RangeStart = new DateTime(2026, 11, 1);
         shell.Statistics.Filter.RangeEnd = new DateTime(2026, 11, 29);
         Dispatcher.UIThread.RunJobs();
@@ -68,7 +68,7 @@ public sealed class RenderProbe
 
         main.Close();
 
-        // 趋势图悬停：指针指到某个点时，要能报出那一天的具体金额。
+        // Trend hover: pointing at a point must read out that day's exact value.
         TrendChart chart = new()
         {
             Series = new TrendSeries(TrendGranularity.Day, [
@@ -86,13 +86,13 @@ public sealed class RenderProbe
         chart.HoverAt(430);
         Render(chart, 700, 170, Path.Combine(directory, $"{stem}-trend-hover.png"));
 
-        // 设置页的代理表单：看协议、地址、端口是不是分开摆的。
+        // Settings proxy form: protocol, host and port must be separate fields.
         SettingsPageViewModel settings = SettingsForm.Build();
         settings.SelectedProxy = settings.ProxyOptions.First(x => x.Mode == Domain.Settings.ProxyMode.Custom);
         Render(new Views.SettingsPageView { DataContext = settings }, 1100, 950,
             Path.Combine(directory, $"{stem}-settings.png"));
 
-        // 角色页：艇名横排显示；编辑时角色与艇一起改、一起存。
+        // Character page: submarine names in a row; editing changes and saves character and submarines together.
         CharacterManagerViewModel roster = new(
             Sample.Characters, Sample.Roster, Sample.SubmarineRepository, Sample.RecordRepository, () => null);
         await roster.LoadAsync();
@@ -104,7 +104,7 @@ public sealed class RenderProbe
         Render(new Views.CharacterManagerView { DataContext = roster }, 1100, 700,
             Path.Combine(directory, $"{stem}-characters-edit.png"));
 
-        // 收艇记账页的确认行：每一行带的艇归属确认与艇名提示，看是不是塞得下、有没有被挤掉。
+        // Bookkeeping confirm rows: attribution dropdowns and name hints must fit without being squeezed out.
         ItemCatalog catalog = ItemCatalog.Load();
         CharacterManagerViewModel characters = new(
             Sample.Characters, Sample.Roster, Sample.SubmarineRepository, Sample.RecordRepository, () => null);

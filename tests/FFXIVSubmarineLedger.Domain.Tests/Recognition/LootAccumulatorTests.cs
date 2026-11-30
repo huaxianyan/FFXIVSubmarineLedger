@@ -20,8 +20,8 @@ public sealed class LootAccumulatorTests
     [Fact]
     public void TakeNew_KeepsIdenticalLinesThatBelongToDifferentSubmarines()
     {
-        // 这条是真实踩过的坑：同一句「高級耳飾り×5を入手した。」会分属两艘艇，
-        // 按文本去重会把后一艘艇的那条吞掉，钱就串到前一艘艇名下。
+        // A real bug: the identical loot line text appears under two submarines, and text-only dedup
+        // swallowed the second submarine's entry, moving its money to the first.
         var accumulator = new LootAccumulator();
         IReadOnlyList<RecognizedLoot> entries =
         [
@@ -54,7 +54,7 @@ public sealed class LootAccumulatorTests
         var accumulator = new LootAccumulator();
         accumulator.TakeNew([Entry("Strawberry", NecklaceLine), Entry("Blackberry", NecklaceLine)]);
 
-        // 环形表写满后最早的行被顶掉了，整段内容往前移。
+        // Once the ring is full the earliest lines are pushed out and the whole content shifts forward.
         IReadOnlyList<RecognizedLoot> shifted =
         [
             Entry("Blackberry", NecklaceLine),

@@ -8,7 +8,8 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 日期范围筛选。记录页和统计页共用这一份条件，选完区间两边的数字都要跟着变。
+/// Date range filtering. The ledger and statistics pages share this state; picking a range moves
+/// both pages' numbers.
 /// </summary>
 public sealed class RecordFilterTests
 {
@@ -79,8 +80,8 @@ public sealed class RecordFilterTests
     }
 
     /// <summary>
-    /// 日历控件给的是 DateTime，属性如果写成 DateTimeOffset? 绑定会当场报
-    /// InvalidCastException，界面上就是两行红字。这条测试盯住类型别跑偏。
+    /// The calendar control hands out DateTime; typing the property as DateTimeOffset? throws
+    /// InvalidCastException straight into the UI as red text. This test pins the type.
     /// </summary>
     [AvaloniaFact]
     public void CalendarPickerWritesStraightIntoTheFilter()

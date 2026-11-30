@@ -4,8 +4,9 @@ using FFXIVSubmarineLedger.Domain.Settings;
 namespace FFXIVSubmarineLedger.Domain.Tests.Updates;
 
 /// <summary>
-/// 自定义代理是分开填协议、地址、端口的，用户不用写 <c>http://</c> 也不用写冒号。
-/// 这些测试钉住两件事：拼出来的地址正确，误填时给出的是「该怎么填」而不是笼统的「无效」。
+/// The custom proxy takes protocol, host and port as separate fields; users never type "http://"
+/// or colons. These tests pin two things: the assembled URI is correct, and mistakes explain how
+/// to fill it instead of a generic "invalid".
 /// </summary>
 public sealed class ProxySelectorTests
 {
@@ -53,9 +54,9 @@ public sealed class ProxySelectorTests
         Assert.Equal(expected, ProxySelector.DefaultPort(protocol));
 
     /// <summary>
-    /// 旧版让用户自己写 URL，写 <c>https://</c> 能存进设置、要到发请求时才炸
-    /// （SocketsHttpHandler 只认 http/socks4/socks4a/socks5）。
-    /// 现在协议是选的，列表里根本没有 https，这条钉住别哪天又加回来。
+    /// Old versions had users type the URI themselves; "https://" saved fine and blew up at request
+    /// time (SocketsHttpHandler accepts only http/socks4/socks4a/socks5). Protocol is now a dropdown
+    /// with no https option; this test keeps it that way.
     /// </summary>
     [Fact]
     public void OnlyTheSchemesThatHttpClientAcceptsAreOffered()

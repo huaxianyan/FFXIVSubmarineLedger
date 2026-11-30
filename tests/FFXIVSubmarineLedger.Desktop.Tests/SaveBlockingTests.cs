@@ -10,8 +10,9 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 保存前的归属阻断：日志里认出了艇名、却对不上号的行不许入账，
-/// 否则这行收益落在「未标明艇」上，按艇分组的统计永远对不回来。
+/// Pre-save attribution blocking: a row whose submarine name was recognized but matches nothing
+/// must not book — otherwise the loot lands in "unassigned" and per-submarine statistics never
+/// reconcile.
 /// </summary>
 public sealed class SaveBlockingTests
 {
@@ -64,7 +65,7 @@ public sealed class SaveBlockingTests
         RecordsPageViewModel viewModel = await CreateViewModel();
         CharacterRef owner = new(Sample.Character.Id, Sample.Character.Name, Sample.Character.World);
 
-        // 艇名「Nomatch」是这个角色名下没有的，下拉里只有「未标明」可选。
+        // The name matches nothing under this character; only "unassigned" is available.
         LootRowViewModel row = MakeRow("Nomatch", owner, resolved: false);
         row.Quantity = 1;
         row.UnitPriceOverride = 10;
@@ -81,7 +82,7 @@ public sealed class SaveBlockingTests
         RecordsPageViewModel viewModel = await CreateViewModel();
         CharacterRef owner = new(Sample.Character.Id, Sample.Character.Name, Sample.Character.World);
 
-        // Sample 里的艇（Blackberry）就在这个角色名下，归属应能直接对上。
+        // The sample submarine belongs to this character; attribution should match directly.
         LootRowViewModel row = MakeRow("Blackberry", owner, resolved: true);
         row.Quantity = 1;
         row.UnitPriceOverride = 10;

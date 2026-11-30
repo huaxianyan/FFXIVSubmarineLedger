@@ -2,7 +2,7 @@ using FFXIVSubmarineLedger.Domain.Catalog;
 
 namespace FFXIVSubmarineLedger.Domain.Tests;
 
-/// <summary>测试用的掉落表构造。物名在多语言表里是键值对，测试只关心一个写法。</summary>
+/// <summary>Catalog builder for tests. Names are per-language key/value pairs; tests care about one spelling.</summary>
 internal static class TestCatalogData
 {
     public static LootCatalogEntry Item(uint itemId, string name, int shopPriceNq, bool canBeHq = false) => new(

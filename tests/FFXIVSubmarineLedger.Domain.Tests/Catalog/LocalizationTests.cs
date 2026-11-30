@@ -6,7 +6,7 @@ using FFXIVSubmarineLedger.Infrastructure.Catalog;
 namespace FFXIVSubmarineLedger.Domain.Tests.Catalog;
 
 /// <summary>
-/// 语言资源与多语言物名。加语言时的护栏：少键、少标签都会在这里报出来。
+/// Language resources and multilingual item names. The guard rail for adding languages: missing keys or tags fail here.
 /// </summary>
 [Collection(LocalizationCollection.Name)]
 public sealed class LocalizationTests
@@ -91,7 +91,7 @@ public sealed class LocalizationTests
             ItemDisplayLanguage.Current = "ja";
             Assert.Equal("沈没船の高級首飾り", entry.DisplayName);
 
-            // 没有这门语言时退回表里第一门，而不是显示空白。
+            // Without the requested language, fall back to the first entry rather than showing blank.
             ItemDisplayLanguage.Current = "fr";
             Assert.Equal("沈没船の高級首飾り", entry.DisplayName);
         }

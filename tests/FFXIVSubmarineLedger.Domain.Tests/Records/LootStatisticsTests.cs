@@ -19,7 +19,7 @@ public sealed class LootStatisticsTests
     [Fact]
     public void Compute_DividesByTheCalendarSpanNotByRecordCount()
     {
-        // 1 月 1 日与 1 月 10 日各一笔，跨度 10 天，月数 1。
+        // One record on Jan 1 and one on Jan 10: span 10 days, 1 calendar month.
         var records = new List<LootRecord>
         {
             Record(new DateOnly(2026, 1, 1), ("沈没船の指輪", 8000, 1)),
@@ -46,7 +46,7 @@ public sealed class LootStatisticsTests
 
         LootStatisticsSnapshot stats = LootStatistics.Compute(records);
 
-        // 2025-11 到 2026-02 是 4 个日历月，跨 2 个日历年。
+        // 2025-11 through 2026-02 is 4 calendar months across 2 calendar years.
         Assert.Equal(16000 / 4.0, stats.AveragePerMonth, precision: 6);
         Assert.Equal(8000, stats.AveragePerYear);
     }
@@ -71,7 +71,7 @@ public sealed class LootStatisticsTests
         Assert.Equal(56, gem.Quantity);
         Assert.Equal(141, gem.TotalValue);
 
-        // 按收益降序：项链在前。
+        // Value descending: the necklace first.
         Assert.Equal("沈没船の高級首飾り", stats.ItemsByValue[0].ItemName);
         Assert.Equal(100.0 * 141 / 172641, gem.SharePercent, precision: 6);
         Assert.Equal(100, stats.ItemsByValue.Sum(x => x.SharePercent), precision: 6);
@@ -132,7 +132,7 @@ public sealed class LootStatisticsTests
         Assert.Equal(3, stats.BySubmarine.Count);
         Assert.Equal(second, stats.BySubmarine[0].SubmarineId);
         Assert.Equal(80, stats.BySubmarine[0].TotalValue);
-        // 没有艇归属的旧记录也要出现，不能被静默丢掉。
+        // Old records without submarine attribution must appear, never silently dropped.
         Assert.Contains(stats.BySubmarine, x => x.SubmarineId is null && x.TotalValue == 10);
     }
 

@@ -2,7 +2,7 @@ using Xunit;
 
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
-/// <summary>会切换显示语言的测试必须串行跑，<c>Loc</c> 是进程级单例。</summary>
+/// <summary>Tests switching the display language must run serially; <c>Loc</c> is a process-wide singleton.</summary>
 [CollectionDefinition(Name, DisableParallelization = true)]
 public sealed class LocalizationCollection
 {

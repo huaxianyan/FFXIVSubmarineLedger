@@ -4,11 +4,11 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 视图里的 <c>Grid.Column</c> / <c>Grid.Row</c> 不能超出所在 Grid 定义的列数/行数。
+/// Grid.Column / Grid.Row in views must not exceed the containing Grid's declared columns/rows.
 ///
-/// 写错列号时 Avalonia 不报错，控件会落到意外的位置——「已入账记录」那张表的金额就被写成
-/// <c>Grid.Column="6"</c>，而那一行只有 5 列，于是金额压到了「删除」按钮上。这类问题靠看截图
-/// 发现太晚，这里用静态检查钉住。
+/// A wrong column index fails silently in Avalonia and the control lands somewhere unexpected —
+/// the ledger table's amount was set to Grid.Column="6" on a 5-column row and covered the delete
+/// button. Screenshots catch this too late; a static check pins it.
 /// </summary>
 public sealed partial class XamlGridColumnTests
 {
@@ -31,7 +31,7 @@ public sealed partial class XamlGridColumnTests
 
     private static IEnumerable<string> Check(string xaml, string file)
     {
-        // Grid 栈：每层记录它声明的列数、行数。自闭合的 Grid 不入栈。
+        // Grid stack: each level records its declared columns/rows. Self-closing grids never push.
         var stack = new List<(int Columns, int Rows)>();
         int line = 1;
         int scanned = 0;
@@ -46,7 +46,7 @@ public sealed partial class XamlGridColumnTests
 
             if (closing)
             {
-                // 只有 </Grid> 才出栈：别的闭合标签（StackPanel、Border…）也在这个 Grid 里面。
+                // Only </Grid> pops: other closing tags (StackPanel, Border...) live inside the same grid.
                 if (tag.StartsWith("</Grid", StringComparison.Ordinal) && stack.Count > 0)
                     stack.RemoveAt(stack.Count - 1);
 
@@ -78,7 +78,7 @@ public sealed partial class XamlGridColumnTests
                 yield return $"{file}:{line} Grid.Row={rowIndex} 超出该 Grid 的 {maxRows} 行";
         }
 
-        // 收尾：别让一个 Grid 的开标签没有对应的闭标签（会让上面的检查失效）。
+        // Also: no open Grid without its closing tag (that would void the checks above).
         _ = stack;
     }
 
@@ -94,7 +94,7 @@ public sealed partial class XamlGridColumnTests
         return count;
     }
 
-    /// <summary>数 <c>ColumnDefinitions="A,B,C"</c> 里有几段。内联写法，不是简写 "*,*" 也算。</summary>
+    /// <summary>Count segments in ColumnDefinitions="A,B,C"; inline syntax, not the "*,*" shorthand.</summary>
     private static int SpecCount(string tag, string attribute)
     {
         Match match = Regex.Match(tag, $"{attribute}=\"([^\"]*)\"");
@@ -105,7 +105,7 @@ public sealed partial class XamlGridColumnTests
         if (spec.Length == 0)
             return 1;
 
-        // "100,120,*,120,Auto" / "*,*" 都是按逗号分段
+        // Both "100,120,*,120,Auto" and "*,*" split on commas
         return spec.Split(',').Length;
     }
 

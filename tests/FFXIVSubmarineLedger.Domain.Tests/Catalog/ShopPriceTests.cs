@@ -5,7 +5,7 @@ namespace FFXIVSubmarineLedger.Domain.Tests.Catalog;
 public sealed class ShopPriceTests
 {
     [Theory]
-    // 这五组是拿真实道具的 NQ/HQ 双价反推出来的，用来锁住「向上取整」这个方向。
+    // These five pairs come from real items' NQ/HQ prices, locking in the ceiling rounding direction.
     [InlineData(2, 3)]
     [InlineData(5, 6)]
     [InlineData(12, 14)]

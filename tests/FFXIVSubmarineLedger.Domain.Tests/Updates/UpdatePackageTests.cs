@@ -8,8 +8,9 @@ using FFXIVSubmarineLedger.Application.Updates;
 namespace FFXIVSubmarineLedger.Domain.Tests.Updates;
 
 /// <summary>
-/// 更新包的下载与解压：校验不一致、包结构不对、路径越界都必须在落盘之前拒掉。
-/// 这些检查是自动更新唯一的安全边界——放过去一个坏包，程序目录就废了。
+/// Update download and extraction: checksum mismatch, bad package structure and path escapes
+/// must all be rejected before anything touches disk. These checks are auto-update's only safety
+/// boundary — one bad package through, and the install directory is ruined.
 /// </summary>
 public sealed class UpdatePackageTests : IDisposable
 {
@@ -44,7 +45,7 @@ public sealed class UpdatePackageTests : IDisposable
             (UpdatePackage.ExecutableName, Encoding.UTF8.GetBytes("exe")),
             (UpdatePackage.CoreAssemblyName, Encoding.UTF8.GetBytes("dll")));
 
-        // 发布页写的是另一个哈希：说明下到的不是那个包。
+        // The release page advertises a different hash: what we downloaded is not that package.
         await Assert.ThrowsAsync<InvalidDataException>(() => PrepareAsync(zip, new string('a', 64)));
     }
 
@@ -85,7 +86,7 @@ public sealed class UpdatePackageTests : IDisposable
             (UpdatePackage.ExecutableName, Encoding.UTF8.GetBytes("exe")),
             (UpdatePackage.CoreAssemblyName, Encoding.UTF8.GetBytes("dll")));
 
-        // `SHA-256  <哈希>  <文件名>`：早期发布脚本就是这么写的，第一个词不是哈希。
+        // "SHA-256  <hash>  <filename>": the early release script wrote this form; the first token is not the hash.
         using HttpClient client = new(new FakeHandler(zip, Hash(zip), prefix: "SHA-256  "));
         ReleaseInfo release = new("0.2.0", "v0.2.0", "https://example.invalid", null,
             "https://example.invalid/pkg.zip", "https://example.invalid/pkg.zip.sha256");
@@ -167,7 +168,7 @@ public sealed class UpdatePackageTests : IDisposable
         return stream.ToArray();
     }
 
-    /// <summary>按 URL 回两种东西：校验文件是文本，其他都当更新包。</summary>
+    /// <summary>Answer by URL: checksum files as text, everything else as the update package.</summary>
     private sealed class FakeHandler(byte[] zip, string checksum, string prefix = "") : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(

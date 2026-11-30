@@ -10,7 +10,7 @@ using FFXIVSubmarineLedger.Infrastructure.Catalog;
 
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
-/// <summary>搭一个不碰磁盘的设置页，供排版检查用。</summary>
+/// <summary>Build a settings page that never touches disk, for layout checks.</summary>
 internal static class SettingsForm
 {
     public static SettingsPageViewModel Build() => Build(out _);

@@ -4,8 +4,8 @@ using FFXIVSubmarineLedger.Application.Records;
 namespace FFXIVSubmarineLedger.Domain.Tests.Records;
 
 /// <summary>
-/// 大额金额的两种写法：主显示是带单位的概数（看量级，最多一位小数），
-/// 副行是精确值（核对用）。
+/// Two forms for large amounts: primary is a rounded magnitude with a unit (at most one decimal),
+/// secondary is the exact value for checking.
 /// </summary>
 [Collection(LocalizationCollection.Name)]
 public sealed class GilFormatTests
@@ -40,7 +40,7 @@ public sealed class GilFormatTests
             if (dot < 0)
                 continue;
 
-            // 小数点后到空格之间就是小数位
+            // Digits between the decimal point and the space are the fraction
             int space = compact.IndexOf(' ', dot);
             int digits = (space < 0 ? compact.Length : space) - dot - 1;
 
@@ -51,7 +51,7 @@ public sealed class GilFormatTests
     [Fact]
     public void Compact_TruncatesInsteadOfRounding()
     {
-        // 四舍五入会把 9999.99 万 变成「10000 万」——既不是一万万也不是一亿，量级是错的。
+        // Rounding would turn 99.9999M into "100M-man" — neither 100M nor a correct magnitude.
         Assert.StartsWith("9999.9 万", GilFormat.Compact(99_999_999), StringComparison.Ordinal);
         Assert.StartsWith("1 亿", GilFormat.Compact(100_000_000), StringComparison.Ordinal);
         Assert.StartsWith("1.9 亿", GilFormat.Compact(199_999_999), StringComparison.Ordinal);

@@ -105,7 +105,7 @@ public sealed class BackupServiceTests : IDisposable
         Assert.Equal(1, summary.Records);
     }
 
-    /// <summary>测试用的存储：导出一份固定数据，导入只记一笔账。</summary>
+    /// <summary>Test store: exports fixed data, import just records that it happened.</summary>
     private sealed class RecordingStore : IBackupStore
     {
         private static readonly Guid CharacterId = Guid.Parse("11111111-1111-1111-1111-111111111111");

@@ -5,8 +5,8 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 调试记录的行为：读取器每次调用都返回整段累计历史，
-/// 所以「只写新增的行」这条规则要是错了，文件会被同一批历史反复灌满。
+/// Debug dump behavior: the reader returns the whole accumulated history per call, so if
+/// "write only new lines" breaks, the file fills up with the same history over and over.
 /// </summary>
 public sealed class ChatLogDumpTests : IDisposable
 {
@@ -28,8 +28,8 @@ public sealed class ChatLogDumpTests : IDisposable
         var dump = new ChatLogDump(_folder) { Enabled = true };
 
         dump.Write(["first", "second"]);
-        dump.Write(["first", "second", "third"]);   // 整段历史，多了一条
-        dump.Write(["first", "second", "third"]);   // 没变化
+        dump.Write(["first", "second", "third"]);   // full history, one new line
+        dump.Write(["first", "second", "third"]);   // no change
 
         Assert.Equal(3, dump.TotalLines);
 

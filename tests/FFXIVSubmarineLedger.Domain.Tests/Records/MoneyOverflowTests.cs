@@ -4,8 +4,8 @@ using FFXIVSubmarineLedger.Domain.Records;
 namespace FFXIVSubmarineLedger.Domain.Tests.Records;
 
 /// <summary>
-/// 金额用 long。收艇一年约 3.6 亿，int 上限 21.4 亿——十年下来统计页会直接抛
-/// OverflowException（写这个测试时确实抛了）。
+/// Money is long. One year of voyages reaches ~360M; int caps at 2.1B — within a decade the
+/// statistics page throws OverflowException (it really did when this test was written).
 /// </summary>
 public sealed class MoneyOverflowTests
 {

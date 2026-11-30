@@ -10,7 +10,7 @@ using Microsoft.Data.Sqlite;
 
 namespace FFXIVSubmarineLedger.Domain.Tests;
 
-/// <summary>确认 SQLite 建表、读写、级联删除与设置序列化都真的能跑通。</summary>
+/// <summary>Verify SQLite schema, read/write, cascading deletes and settings serialization really work.</summary>
 public sealed class PersistenceSmokeTests : IDisposable
 {
     private readonly string _directory;
@@ -25,7 +25,7 @@ public sealed class PersistenceSmokeTests : IDisposable
 
     public void Dispose()
     {
-        // 连接池会继续持有数据库文件句柄，删除临时目录前必须先清空。
+        // The connection pool keeps the database file handle open; clear it before deleting the temp directory.
         SqliteConnection.ClearAllPools();
         if (Directory.Exists(_directory))
             Directory.Delete(_directory, recursive: true);
@@ -47,13 +47,13 @@ public sealed class PersistenceSmokeTests : IDisposable
     }
 
     /// <summary>
-    /// 旧版代理存的是一整串 URL。升级后必须能把它拆成协议、主机、端口，
-    /// 否则用户会发现代理「自己失效了」，看到的却是「检查更新失败」。
+    /// Old versions stored the proxy as one URL. The upgrade must split it into protocol/host/port,
+    /// or the proxy "dies silently" while the user only sees "update check failed".
     /// </summary>
     [Fact]
     public async Task LegacyProxyUrlIsCarriedOverIntoTheThreeFields()
     {
-        // 直接写一行旧格式的设置，模拟上次运行留下的数据。
+        // Write one old-format settings row directly, simulating data left by a previous run.
         using (SqliteConnection connection = _database.Open())
         using (SqliteCommand command = connection.CreateCommand())
         {
@@ -88,20 +88,22 @@ public sealed class PersistenceSmokeTests : IDisposable
     }
 
     /// <summary>
-    /// 备份往返必须保住拖出来的艇序。备份恰恰不能把用户特意维护的数据弄丢——
-    /// v2 备份没有顺序字段，导入时按 -1 兜底，靠读取时的 ORDER BY 兜住。
+    /// A backup round trip must preserve the drag-ordered submarine sequence. Backups must not lose
+    /// user-maintained data — the v2 format lacks the order field, import falls back to -1, and the
+    /// read query's ORDER BY holds the line.
     /// </summary>
     /// <summary>
-    /// 删角色必须在一个事务里带走名下的记录、艇和部队。表之间没有外键，
-    /// 不级联的话统计页会永远留着一堆「未知角色」。
+    /// Character deletion must take records, submarines and the free company in one transaction.
+    /// No foreign keys exist; without cascading the statistics page fills with "unknown characters" forever.
     /// </summary>
     /// <summary>
-    /// 事务里任何一步炸了，前面已经写的都必须回去。以前整卡保存拆成多次独立提交，
-    /// 删艇成功后改名失败就会存半张卡。
+    /// If any step inside a transaction fails, everything already written must roll back. Whole-card
+    /// saves used to commit step by step — a failed rename after successful deletes stored half a card.
     /// </summary>
     /// <summary>
-    /// 设置那行 JSON 坏了（断电写半截最典型）要退回默认值，不能连坐账本——
-    /// 启动路径同步调这里，抛出去用户就只看到「程序启动失败」。
+    /// A corrupted settings JSON row (half-written by a power cut, typically) falls back to defaults
+    /// and must not take the ledger down — the startup path calls this synchronously, and an exception
+    /// reads as "app failed to start".
     /// </summary>
     [Fact]
     public async Task CorruptedSettingsFallBackToDefaults()
@@ -133,7 +135,7 @@ public sealed class PersistenceSmokeTests : IDisposable
         await submarines.AddAsync(second);
 
         character.Name = "Alicia";
-        // 新建那艘故意用已有的主键：INSERT 当场撞主键，事务回滚。
+        // The create deliberately reuses an existing primary key: the INSERT hits it instantly and the transaction rolls back.
         await Assert.ThrowsAnyAsync<Exception>(() => submarines.SaveRosterAsync(
             character,
             updateCharacter: true,
@@ -146,7 +148,7 @@ public sealed class PersistenceSmokeTests : IDisposable
         Assert.Equal("Alice", (await characters.FindAsync(character.Id))!.Name);
     }
 
-    /// <summary>整卡保存走真库：删、互换改名、新建一次提交。</summary>
+    /// <summary>Whole-card save against the real database: delete, swap-rename, create in one commit.</summary>
     [Fact]
     public async Task RosterEditorSavesTheWholeCardThroughOneTransaction()
     {
@@ -162,7 +164,7 @@ public sealed class PersistenceSmokeTests : IDisposable
 
         RosterEditor editor = new(characters, submarines, new SqliteLootRecordRepository(_database));
 
-        // 改名 + 新建，一次保存（改名目标是空位，不和 Blueberry 撞）。
+        // Rename + create in one save (the rename targets an empty slot, no collision).
         await editor.SaveAsync(
             character.Id,
             "Alicia",
@@ -205,7 +207,7 @@ public sealed class PersistenceSmokeTests : IDisposable
         Assert.Null(await characters.FindAsync(character.Id));
         Assert.Equal(0, await records.CountByCharacterAsync(character.Id));
         Assert.Empty(await submarines.ListAsync(character.Id));
-        // 别的角色一根汗毛都不能少。
+        // Every other character must survive untouched.
         Assert.NotNull(await characters.FindAsync(other.Id));
         Assert.Single(await submarines.ListAsync(other.Id));
     }
@@ -231,7 +233,7 @@ public sealed class PersistenceSmokeTests : IDisposable
         BackupDocument document = await store.ExportAsync();
         await File.WriteAllTextAsync(path, System.Text.Json.JsonSerializer.Serialize(document));
 
-        // 用一个新库模拟「换设备恢复」。
+        // A fresh database simulates "restore on another machine".
         SqliteDatabase restored = new(Path.Combine(_directory, "restored.db"));
         restored.Initialize();
         await new SqliteBackupStore(restored).ImportAsync(document);
@@ -256,7 +258,7 @@ public sealed class PersistenceSmokeTests : IDisposable
         await submarines.AddAsync(second);
         await submarines.AddAsync(third);
 
-        // 新加的排在最后：跟日志里收艇的先后无关，只跟登记顺序有关。
+        // New submarines append last: unrelated to voyage order, driven by registration order only.
         Assert.Equal(["Strawberry", "Blackberry", "Blueberry"], (await submarines.ListAsync(character.Id)).Select(x => x.Name));
 
         await submarines.SaveOrderAsync([third.Id, first.Id, second.Id]);
@@ -277,7 +279,7 @@ public sealed class PersistenceSmokeTests : IDisposable
         await submarines.AddAsync(strawberry);
         await submarines.AddAsync(blackberry);
 
-        // 逐条改的话，第一条就把名字写成另一艘正占着的，唯一索引当场报 19。
+        // Renaming one at a time collides on the unique index immediately (SQLite error 19).
         await submarines.RenameAsync(
         [
             new SubmarineRename(strawberry.Id, "Blackberry"),
@@ -299,7 +301,7 @@ public sealed class PersistenceSmokeTests : IDisposable
         SqliteLootRecordRepository records = new(_database);
         Guid sharedId = Guid.NewGuid();
 
-        // 两条同 ID：第二条必然违反主键约束。第一条如果先提交了就会留在库里。
+        // Two records with the same id: the second violates the primary key. Had the first committed alone, it would survive.
         LootRecord first = new() { Id = sharedId, CharacterId = character.Id, Date = new DateOnly(2026, 11, 28) };
         LootRecord second = new() { Id = sharedId, CharacterId = character.Id, Date = new DateOnly(2026, 11, 27) };
 
@@ -376,7 +378,7 @@ public sealed class PersistenceSmokeTests : IDisposable
         SqliteBackupStore store = new(_database);
         BackupDocument backup = await store.ExportAsync();
 
-        // 导出之后又加了角色与记录，导入应该把它们一起送走。
+        // Characters and records added after the export must be swept away by the import.
         await characters.AddAsync(new Character { Name = "Bob", World = "红玉海" });
         await records.AddAsync(LootRecordFactory.Build(
             kept.Id,
@@ -424,7 +426,7 @@ public sealed class PersistenceSmokeTests : IDisposable
     [Fact]
     public void Initialize_AddsTheSubmarineColumnToAnOlderDatabase()
     {
-        // 老版本的库建好了但没有 submarine_id 列；升级后要能自动补上，不能要求用户重建库。
+        // An old-version database lacks the submarine_id column; the upgrade must add it automatically, never ask the user to rebuild.
         string path = Path.Combine(_directory, "legacy.db");
         SqliteConnection.ClearAllPools();
 

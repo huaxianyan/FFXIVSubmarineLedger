@@ -4,8 +4,9 @@ using FFXIVSubmarineLedger.Platform.Windows.Updates;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 更新器替换程序目录用的复制与删除。覆盖必须保留目标目录里多出来的文件——
-/// 用户自己放在旁边的说明、旧版本残留都不该因为一次更新被删掉。
+/// Copy and delete used by the updater when replacing the install directory. Overwrite must keep
+/// files that only exist in the destination — user notes left alongside and old-version leftovers
+/// must not vanish because of one update.
 /// </summary>
 public sealed class DirectoryMirrorTests : IDisposable
 {
@@ -59,16 +60,17 @@ public sealed class DirectoryMirrorTests : IDisposable
         Directory.CreateDirectory(source);
         File.WriteAllText(Path.Combine(source, "a.txt"), "a");
 
-        // 备份目录拼进安装目录内部就是这样：边复制边枚举自己，永远复制不完。
+        // Exactly what happens when the backup lands inside the install directory: copying while
+// enumerating itself never finishes.
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(
             () => DirectoryMirror.Copy(source, Path.Combine(source, ".update-backup")));
 
-        Assert.Contains("里面", error.Message, StringComparison.Ordinal);
+        Assert.Contains("cannot be inside source", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>
-    /// 安装目录来自 AppContext.BaseDirectory，末尾带分隔符。备份必须落在它旁边，
-    /// 不能变成「安装目录\.update-backup」——真机上就是这么卡住的。
+    /// The install path comes from AppContext.BaseDirectory with a trailing separator. The backup must
+    /// sit NEXT TO it, never become a nested "install.update-backup" — a real machine deadlocked exactly this way.
     /// </summary>
     [Theory]
     [InlineData(@"C:\Tools\SubLedger")]
@@ -81,7 +83,8 @@ public sealed class DirectoryMirrorTests : IDisposable
     }
 
     /// <summary>
-    /// 暂存目录只上溯一层。多上溯一层就是整个 updates 目录，清理时会把别的暂存一起删掉。
+    /// Staging resolution climbs exactly one level. Any further is the whole updates directory, and
+/// cleanup would delete other versions' staging along with it.
     /// </summary>
     [Theory]
     [InlineData(@"C:\Data\updates\abc123\package")]
@@ -94,8 +97,9 @@ public sealed class DirectoryMirrorTests : IDisposable
     }
 
     /// <summary>
-    /// 带 --cleanup-update 启动的那个进程就是更新后的新版本：写启动确认、后台清理，
-    /// 然后必须继续把界面打开。以前这里直接退出，用户看到的是「更新完程序自己关掉了」。
+    /// The process started with --cleanup-update IS the updated new version: write the startup marker,
+    /// clean up in the background, then keep opening the UI. It used to exit right here, and the user
+    /// saw "update finished and the app closed itself".
     /// </summary>
     [Fact]
     public void CleanupModeWritesTheMarkerAndContinuesIntoTheUi()
@@ -103,7 +107,7 @@ public sealed class DirectoryMirrorTests : IDisposable
         string staging = Path.Combine(_root, "staging");
         Directory.CreateDirectory(staging);
 
-        // 用本进程的 pid：后台线程会一直在等它退出，不会把 staging 删掉，断言才稳定。
+        // Use this process's pid: the background thread waits for it forever, never deletes staging, and assertions stay stable.
         string pid = Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture);
         bool handled = WindowsDirectoryUpdate.TryRun(["--cleanup-update", staging, pid], out int exitCode);
 
@@ -113,8 +117,9 @@ public sealed class DirectoryMirrorTests : IDisposable
     }
 
     /// <summary>
-    /// 老版本的备份 bug 会在安装目录内部留下一层层 `.update-backup`。备份时必须整棵跳过，
-    /// 否则会把它一起复制过去——嵌套几百层，撞上路径长度上限，整个更新就失败了。
+    /// The old backup bug left .update-backup trees nested inside the install directory. Backup must
+    /// skip the whole tree, or it gets copied along — hundreds of nested levels hit the path length
+    /// limit and the entire update fails.
     /// </summary>
     [Fact]
     public void BackupSkipsStaleBackupFolders()
@@ -137,7 +142,8 @@ public sealed class DirectoryMirrorTests : IDisposable
     }
 
     /// <summary>
-    /// 残留目录嵌套很深，路径远超 260 字符。删它得走长路径前缀，否则清理不掉。
+    /// The leftover tree nests deeply, way past 260 characters. Deleting it requires the long-path
+/// prefix, or cleanup cannot remove it.
     /// </summary>
     [Fact]
     public void DeletesDirectoriesDeeperThanTheLegacyLimit()

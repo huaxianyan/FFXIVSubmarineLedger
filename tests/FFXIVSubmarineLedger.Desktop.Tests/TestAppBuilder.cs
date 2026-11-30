@@ -7,7 +7,7 @@ using Avalonia.Themes.Fluent;
 
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
-/// <summary>无头测试用的最小应用。故意不用真实 App：那会去开数据库、读设置。</summary>
+/// <summary>Minimal app for headless tests. Deliberately not the real App: that would open the database and read settings.</summary>
 public sealed class TestApplication : Avalonia.Application
 {
     public override void Initialize() => Styles.Add(new FluentTheme());

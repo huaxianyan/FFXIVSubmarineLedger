@@ -7,8 +7,8 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 趋势图的指针换算。图是自绘的，没有内建 tooltip：
-/// 鼠标落在哪个点上要能算出下标，不然用户只能看到坐标轴上的最大值。
+/// Trend chart pointer mapping. The chart is hand-drawn with no built-in tooltip:
+/// the point under the mouse must resolve to an index, or the user only ever sees the axis maximum.
 /// </summary>
 public sealed class TrendChartTests
 {

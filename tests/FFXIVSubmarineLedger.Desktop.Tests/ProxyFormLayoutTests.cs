@@ -9,8 +9,8 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 自定义代理的表单：协议下拉 + 地址框 + 端口框，三项各自独立可见。
-/// 用户不需要自己写 <c>http://</c>、冒号或斜杠。
+/// The custom proxy form: protocol dropdown + host box + port box, each independently visible.
+/// Users never type http://, colons or slashes themselves.
 /// </summary>
 public sealed class ProxyFormLayoutTests
 {
@@ -25,10 +25,10 @@ public sealed class ProxyFormLayoutTests
         List<ComboBox> visibleCombo = [.. Visible<ComboBox>(window)];
         List<TextBox> visibleBoxes = [.. Visible<TextBox>(window)];
 
-        // 协议下拉：和代理模式那个下拉并列的第二个
+        // The protocol dropdown: the second dropdown, alongside the proxy-mode one
         Assert.True(visibleCombo.Count >= 2, $"只看到 {visibleCombo.Count} 个下拉");
 
-        // 地址与端口各一个输入框
+        // One box each for host and port
         Assert.True(visibleBoxes.Count >= 2, $"只看到 {visibleBoxes.Count} 个输入框");
 
         Assert.Contains(visibleBoxes, x => x.PlaceholderText == "127.0.0.1");
@@ -67,8 +67,8 @@ public sealed class ProxyFormLayoutTests
     }
 
     /// <summary>
-    /// 三项排在同一行、从左到右依次是协议、地址、端口，互不重叠，也不会被窗口切掉。
-    /// 这是「填写方便」的实际含义：用户不用在一个框里拼 URL。
+    /// All three sit on one row, protocol/host/port left to right, no overlap, none clipped by the window.
+    /// This is what "easy to fill in" concretely means: no URL assembly inside one box.
     /// </summary>
     [AvaloniaFact]
     public void TheThreeFieldsSitInOneRowInReadingOrder()
@@ -78,7 +78,7 @@ public sealed class ProxyFormLayoutTests
         settings.SelectedProxy = settings.ProxyOptions.First(x => x.Mode == Domain.Settings.ProxyMode.Custom);
         Dispatcher.UIThread.RunJobs();
 
-        // 协议下拉的选项类型是 ProtocolOption，按这个认，别按位置猜。
+        // Protocol dropdown items are ProtocolOption; identify by type, never by position.
         ComboBox protocol = Visible<ComboBox>(window).First(x =>
             x.ItemsSource is IEnumerable<ProtocolOption>);
         TextBox host = Visible<TextBox>(window).First(x => x.PlaceholderText == "127.0.0.1");
@@ -88,15 +88,15 @@ public sealed class ProxyFormLayoutTests
         Rect hostBox = BoxIn(window, host);
         Rect portBox = BoxIn(window, port);
 
-        // 同一行：竖直中心线相差不到一个控件高度。
+        // Same row: vertical centers within one control height.
         Assert.InRange(Math.Abs(protocolBox.Center.Y - hostBox.Center.Y), 0, protocolBox.Height);
         Assert.InRange(Math.Abs(hostBox.Center.Y - portBox.Center.Y), 0, hostBox.Height);
 
-        // 从左到右，且不重叠。
+        // Left to right, no overlap.
         Assert.True(protocolBox.Right <= hostBox.Left + 1, "协议和地址重叠了");
         Assert.True(hostBox.Right <= portBox.Left + 1, "地址和端口重叠了");
 
-        // 都在窗口内，没被切掉。
+        // Everything inside the window, nothing clipped.
         Assert.True(portBox.Right <= window.Width, $"端口框超出了窗口宽度 {window.Width}");
 
         window.Close();

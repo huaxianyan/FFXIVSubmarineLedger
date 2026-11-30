@@ -4,8 +4,8 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
 /// <summary>
-/// 角色页的粘贴：从游戏里复制出来的是「角色名@服务器」，要拆成两个字段。
-/// 手打两个字段太麻烦，也别让人自己删那个 @。
+/// Character page paste: in-game copies come as "name@world", split into two fields.
+/// Typing both fields by hand is tedious, and nobody should delete that @ manually.
 /// </summary>
 public sealed class CharacterPasteTests
 {

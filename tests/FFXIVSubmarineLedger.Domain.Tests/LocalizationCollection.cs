@@ -3,8 +3,9 @@ using Xunit;
 namespace FFXIVSubmarineLedger.Domain.Tests;
 
 /// <summary>
-/// 会切换显示语言的测试必须串行跑：<c>Loc</c> 是进程级单例，
-/// 两个类并行改语言会互相踩，表现是断言随机失败（实际踩到过）。
+/// Tests that switch the display language must run serially: <c>Loc</c> is a process-wide
+/// singleton and parallel language switching stomps each other as random assertion failures
+/// (observed in practice).
 /// </summary>
 [CollectionDefinition(Name, DisableParallelization = true)]
 public sealed class LocalizationCollection
