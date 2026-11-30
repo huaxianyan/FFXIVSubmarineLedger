@@ -775,6 +775,21 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         // 并且这里是对「凭空造出一个新角色/新艇」的最后一道关。
         await RefreshOwnershipAsync().ConfigureAwait(true);
 
+        // 艇也一样：日志里认出了艇名却对不上号，这行到底算谁的艇？
+        // 塞给「未标明」以后统计按艇分组就对不上了，逼用户现在选对。
+        // 角色名下一艘艇都没有时（第一次收艇）不拦——那种情况会按日志名字建艇。
+        // 要放在刷新之后：对的是最新的角色与艇，不是几分钟前的界面状态。
+        int unattributedSub = selected.Count(x =>
+            x.SelectedCharacter is { } owner
+            && x.SubmarineName is { Length: > 0 } name
+            && _ownership.SubmarinesOf(owner.Id) is { Count: > 0 } owned
+            && !owned.Any(ownedName => NameMatcher.Matches(ownedName, name)));
+        if (unattributedSub > 0)
+        {
+            StatusMessage = Loc.Format("records.submarineUnresolvedBlocked", unattributedSub);
+            return;
+        }
+
         try
         {
             int records = 0;

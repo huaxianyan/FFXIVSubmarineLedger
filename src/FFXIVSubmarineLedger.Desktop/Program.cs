@@ -8,6 +8,12 @@ namespace FFXIVSubmarineLedger.Desktop;
 
 internal static class Program
 {
+    /// <summary>
+    /// 本进程的主窗口是否已经显示。看门狗只认这个标记，不按窗口标题找窗口——
+    /// 双实例并存时按标题找会把**别的实例**的窗口当成自己的，看门狗误以为一切正常。
+    /// </summary>
+    internal static volatile bool MainWindowVisible;
+
     [STAThread]
     public static void Main(string[] args)
     {
@@ -46,12 +52,25 @@ internal static class Program
 
         // 已经有实例在跑就把它叫到前台，别开第二个进程抢同一个库。
         using var instance = new SingleInstance();
-        if (!instance.TryAcquire() && !WaitForExistingWindow())
+        if (!instance.TryAcquire())
         {
+            if (WaitForExistingWindow())
+                return;
+
             // 锁被占着却等不到窗口：那个实例卡住了。
-            // 这里**不能静默退出**——用户会以为双击没反应，而实际上什么都没发生。
-            // 与其让人对着一个看不见的进程发呆，不如再起一个实例：数据库那头有 5 秒超时兜底。
-            StartupDiagnostics.Record("已有实例占着锁但等不到窗口，改为启动新实例");
+            // 以前这里会「再起一个实例」，两个进程对着同一个库跑，看门狗还会把
+            // 旧实例的窗口当成自己的——这个方案本身就是个疏漏。现在明确告诉用户卡在哪。
+            IReadOnlyList<int> others = SingleInstance.OtherProcessIds("FFXIVSubmarineLedger");
+            string processList = others.Count > 0
+                ? string.Join("、", others.Select(x => $"PID {x}"))
+                : "（没找到别的进程，可能刚退出）";
+            StartupDiagnostics.Record($"锁被占但等不到窗口，退出。占用进程：{processList}");
+            StartupDiagnostics.ShowError(
+                "FFXIV Submarine Ledger",
+                $"程序已经在运行，但它的窗口一直没出现，可能卡住了。\n\n"
+                + $"占用进程：{processList}\n\n"
+                + $"请用任务管理器结束上面这些进程后再打开。日志：{StartupDiagnostics.LogPath}");
+            return;
         }
 
         StartupDiagnostics.Record($"启动主进程 pid={Environment.ProcessId}，参数：{string.Join(' ', args)}");
@@ -110,9 +129,9 @@ internal static class Program
             {
                 Thread.Sleep(1000);
 
-                if (SingleInstance.ActivateExistingWindow("FFXIV Submarine Ledger"))
+                if (MainWindowVisible)
                 {
-                    // 窗口出来了（顺便把它带到前台），看门狗没事了。
+                    // 自己的窗口出来了，看门狗没事了。
                     return;
                 }
             }
