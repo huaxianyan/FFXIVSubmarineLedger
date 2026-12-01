@@ -83,8 +83,13 @@
                                                               SelectedItem="{Binding SelectedItem}"
                                                               PlaceholderText="{loc:Tr manual.pickItem}">
                                                         <ComboBox.ItemTemplate>
-                                                            <DataTemplate x:DataType="domain:LootCatalogEntry">
-                                                                <TextBlock Text="{Binding DisplayName}" />
+                                                            <DataTemplate x:DataType="vm:ManualItemChoice">
+                                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                    <Image Width="24" Height="24" Stretch="Uniform"
+                                                                           Source="{Binding Icon}" />
+                                                                    <TextBlock VerticalAlignment="Center"
+                                                                               Text="{Binding DisplayName}" />
+                                                                </StackPanel>
                                                             </DataTemplate>
                                                         </ComboBox.ItemTemplate>
                                                     </ComboBox>

@@ -149,6 +149,13 @@
 - 七条不能省的：①**按连通区域抠底，不套圆形遮罩**——这枚币边缘各角度半径 472–490，套遮罩要么切一块要么留黑边，做法是从四边出发把「暗且连通到边界」的像素标成背景，币面凹陷再暗也留着；②**重采样走预乘 alpha**，否则透明处的黑渗进边缘成脏边；③**面积平均不用双线性**——1254→16 是 78 倍缩小，双线性只采 4 个点，细节全丢还起锯齿；④**币缘必须修成正圆**——源图边缘各角度半径 471–492 摆动，缩到 19 px 是一圈毛刺；取平均半径做正圆，圆内原透明处用同方向「边界往里 2 px」的暗边色补（取最小半径做遮罩也能圆，但削掉 3.5% 直径且各角度颜色不一致）；⑤**按尺寸补对比**——源图浮雕是细纹理，高通标准差仅 27/255，16 px 不补亮度标准差只有 25、补到 34；⑥**压高光**——币缘有接近纯白的高光 `#FEFDE2`，缩到 19 px 成白斑；⑦**先拉对比再压高光**，顺序反了等于白压（对比度会把 0.87 拉回 255）。
 - 另有：先裁到包围盒再居中、边距按像素算（不裁会偏小且不居中，16 px 看得出来）；`--sheet` 出对照图、`--preview` 打 ASCII 预览。`ShellLayoutTests.WindowIconLoads` 守着窗口图标能加载（路径写错 Avalonia 建窗口就抛异常，表现成「双击没反应」）。
 
+## 手动添加与道具图标
+
+- **手动添加是补录通道**（`ManualAddViewModel` + `ManualAddView`），入口在收艇记录页按钮行末尾。选角色后按 `SortOrder` 列出该角色名下的艇，每艘填了道具的艇生成一条记录（`SubmarineId` 直接取自选中的艇，不经识别），一次保存整批提交，与识别路径同一套 `LootRecordFactory`。
+- **图标不进仓库**：道具图标是游戏素材，仓库只放 `Data/item-icons.json`（`itemId → ui/icon/xxx/xxxxxx`，由 XIVAPI `sheet/Item` 查得）。`ItemIconCache` 首次使用时从 `https://v2.xivapi.com/api/asset?path=..._hr1.tex&format=png` 下载，落在 `%LocalAppData%\FFXIVSubmarineLedger\icons\<itemId>.png`，之后离线可用；下载失败只让那一行没有图标，不阻塞选择与保存。
+- **出网走同一套代理解析**：`ItemIconCache` 拿的是组合根里的 `BuildClient`，和检查更新一致，国内直连不通时不用另外配一次代理。
+- **图标必须和名字一起显示**：只靠名字核对容易选错道具，这是加图标的原因。下拉项与已选行共用同一个 `DataTemplate`（`ManualItemChoice.Icon` + `DisplayName`），换模板要两边一起看。
+
 ## 多语言
 
 - 语言资源在 `src/FFXIVSubmarineLedger.Application/Localization/language-*.json`，嵌入式资源，每个文件自带 `language.tag` / `language.name`。加语言只加文件，设置页下拉由 `Loc.Available` 生成，键集合有测试守着。

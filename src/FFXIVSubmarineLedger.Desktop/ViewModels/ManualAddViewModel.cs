@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FFXIVSubmarineLedger.Application.Abstractions;
@@ -8,6 +9,7 @@ using FFXIVSubmarineLedger.Application.Records;
 using FFXIVSubmarineLedger.Domain.Catalog;
 using FFXIVSubmarineLedger.Domain.Characters;
 using FFXIVSubmarineLedger.Domain.Records;
+using FFXIVSubmarineLedger.Desktop.Services;
 using FFXIVSubmarineLedger.Infrastructure.Catalog;
 
 namespace FFXIVSubmarineLedger.Desktop.ViewModels;
@@ -20,14 +22,15 @@ public sealed partial class ManualAddViewModel(
     CharacterService characters,
     ISubmarineRepository submarines,
     ILootRecordRepository records,
-    Lazy<ItemCatalog> catalog) : ObservableObject
+    Lazy<ItemCatalog> catalog,
+    IItemIconSource icons) : ObservableObject
 {
     public ObservableCollection<ManualCharacterOption> Characters { get; } = [];
 
     public ObservableCollection<ManualSubmarineSection> Sections { get; } = [];
 
-    /// <summary>Catalog entries in display order; every row's picker shares this list.</summary>
-    public ObservableCollection<LootCatalogEntry> Items { get; } = [];
+    /// <summary>Catalog entries in display order, each with its icon; every row's picker shares this list.</summary>
+    public ObservableCollection<ManualItemChoice> Items { get; } = [];
 
     [ObservableProperty]
     private ManualCharacterOption? _selectedCharacter;
@@ -67,7 +70,10 @@ public sealed partial class ManualAddViewModel(
             Items.Clear();
             foreach (LootCatalogEntry entry in catalog.Value.Entries
                          .OrderBy(x => x.DisplayName, StringComparer.CurrentCulture))
-                Items.Add(entry);
+                Items.Add(new ManualItemChoice(entry));
+
+            foreach (ManualItemChoice choice in Items)
+                _ = choice.LoadIconAsync(icons);
 
             IReadOnlyList<Character> list = await characters.ListAsync(includeInactive: false).ConfigureAwait(true);
 
@@ -179,7 +185,7 @@ public sealed record ManualCharacterOption(Guid Id, string Label);
 /// <summary>One submarine and the lines the user typed under it.</summary>
 public sealed partial class ManualSubmarineSection(
     Submarine submarine,
-    IReadOnlyList<LootCatalogEntry> items,
+    IReadOnlyList<ManualItemChoice> items,
     Action changed) : ObservableObject
 {
     public Guid SubmarineId => submarine.Id;
@@ -221,18 +227,19 @@ public sealed partial class ManualSubmarineSection(
 
 /// <summary>One item line: which item, how many, whether HQ.</summary>
 public sealed partial class ManualItemRow(
-    IReadOnlyList<LootCatalogEntry> items,
+    IReadOnlyList<ManualItemChoice> items,
     Action changed,
     Action<ManualItemRow> remove) : ObservableObject
 {
-    public IReadOnlyList<LootCatalogEntry> Items => items;
+    public IReadOnlyList<ManualItemChoice> Items => items;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanBeHq))]
     [NotifyPropertyChangedFor(nameof(UnitPrice))]
     [NotifyPropertyChangedFor(nameof(UnitPriceLabel))]
     [NotifyPropertyChangedFor(nameof(SubtotalLabel))]
     [NotifyPropertyChangedFor(nameof(IsFilled))]
-    private LootCatalogEntry? _selectedItem;
+    private ManualItemChoice? _selectedItem;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SubtotalLabel))]
@@ -246,9 +253,9 @@ public sealed partial class ManualItemRow(
     private bool _isHighQuality;
 
     /// <summary>HQ only exists for some items; the checkbox stays enabled otherwise.</summary>
-    public bool CanBeHq => SelectedItem?.CanBeHq ?? false;
+    public bool CanBeHq => SelectedItem?.Entry.CanBeHq ?? false;
 
-    public long UnitPrice => SelectedItem is null ? 0 : ShopPrice.For(SelectedItem.ShopPriceNq, IsHighQuality);
+    public long UnitPrice => SelectedItem is null ? 0 : ShopPrice.For(SelectedItem.Entry.ShopPriceNq, IsHighQuality);
 
     public string UnitPriceLabel => SelectedItem is null ? "—" : GilFormat.Full(UnitPrice);
 
@@ -259,8 +266,8 @@ public sealed partial class ManualItemRow(
     public bool IsFilled => SelectedItem is not null && Quantity > 0;
 
     public LootEntryInput ToEntry() => new(
-        SelectedItem!.ItemId,
-        SelectedItem.CanonicalName,
+        SelectedItem!.Entry.ItemId,
+        SelectedItem.Entry.CanonicalName,
         Quantity,
         IsHighQuality && CanBeHq,
         UnitPrice,
@@ -271,15 +278,36 @@ public sealed partial class ManualItemRow(
 
     partial void OnQuantityChanged(int value) => changed();
 
-    partial void OnSelectedItemChanged(LootCatalogEntry? value)
+    partial void OnSelectedItemChanged(ManualItemChoice? value)
     {
-        OnPropertyChanged(nameof(CanBeHq));
-
-        if (value is { CanBeHq: false })
+        if (value is { Entry.CanBeHq: false })
             IsHighQuality = false;
 
         changed();
     }
 
     partial void OnIsHighQualityChanged(bool value) => changed();
+}
+
+
+/// <summary>
+/// One catalog entry as the picker shows it: the icon is what identifies the item, the name alone
+/// is too easy to get wrong. Icons load asynchronously and stay empty when the download fails.
+/// </summary>
+public sealed partial class ManualItemChoice(LootCatalogEntry entry) : ObservableObject
+{
+    public LootCatalogEntry Entry => entry;
+
+    public string DisplayName => entry.DisplayName;
+
+    [ObservableProperty]
+    private Bitmap? _icon;
+
+    public async Task LoadIconAsync(IItemIconSource icons)
+    {
+        if (Icon is not null)
+            return;
+
+        Icon = await icons.GetAsync(entry.ItemId).ConfigureAwait(true);
+    }
 }

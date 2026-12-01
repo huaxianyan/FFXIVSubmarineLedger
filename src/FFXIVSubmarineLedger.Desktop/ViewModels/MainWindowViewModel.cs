@@ -32,6 +32,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             composition.Records,
             composition.Submarines,
             composition.CatalogSource,
+            composition.ItemIcons,
             _chatDump);
         Ledger = new LedgerPageViewModel(
             composition.Records,

@@ -31,6 +31,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     private readonly ILootRecordRepository _records;
     private readonly ISubmarineRepository _submarines;
     private readonly Lazy<ItemCatalog> _catalog;
+    private readonly Services.IItemIconSource _icons;
     private readonly OcrService _ocr = new();
     private readonly SharlayanChatReader _chat = new();
     private readonly ChatLogDump _chatDump;
@@ -53,6 +54,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         ILootRecordRepository records,
         ISubmarineRepository submarines,
         Lazy<ItemCatalog> catalog,
+        Services.IItemIconSource icons,
         ChatLogDump chatDump)
     {
         _topLevelProvider = topLevelProvider;
@@ -60,6 +62,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         _records = records;
         _submarines = submarines;
         _catalog = catalog;
+        _icons = icons;
         _chatDump = chatDump;
         Characters = characters;
 
@@ -216,7 +219,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
 
         var dialog = new Views.ManualAddWindow
         {
-            DataContext = new ManualAddViewModel(_characterService, _submarines, _records, _catalog),
+            DataContext = new ManualAddViewModel(_characterService, _submarines, _records, _catalog, _icons),
         };
 
         if (dialog.DataContext is ManualAddViewModel viewModel)

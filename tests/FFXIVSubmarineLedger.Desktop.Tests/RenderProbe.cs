@@ -117,6 +117,7 @@ public sealed class RenderProbe
             Sample.RecordRepository,
             Sample.SubmarineRepository,
             new Lazy<ItemCatalog>(() => catalog),
+            new NoIconSource(),
             new ChatLogDump(Path.GetTempPath()));
 
         List<SubmarineChoice> choices = [new(string.Empty), new("Blackberry"), new("Blueberry")];
@@ -134,29 +135,38 @@ public sealed class RenderProbe
             Sample.Characters,
             new FourSubmarines(Sample.Character.Id),
             Sample.RecordRepository,
-            new Lazy<ItemCatalog>(() => catalog));
+            new Lazy<ItemCatalog>(() => catalog),
+            new Services.ItemIconCache(
+                () => new HttpClient(),
+                Platform.Windows.WindowsPaths.DefaultDataDirectory()));
         await manual.LoadAsync();
 
         if (manual.Sections.Count >= 2)
         {
             ManualSubmarineSection first = manual.Sections[0];
             first.AddRowCommand.Execute(null);
-            first.Rows[0].SelectedItem = catalog.Entries.First(x => x.CanBeHq);
+            first.Rows[0].SelectedItem = manual.Items.First(x => x.Entry.CanBeHq);
             first.Rows[0].Quantity = 3;
             first.Rows[0].IsHighQuality = true;
 
             first.AddRowCommand.Execute(null);
-            first.Rows[1].SelectedItem = catalog.Entries.Last(x => !x.CanBeHq);
+            first.Rows[1].SelectedItem = manual.Items.Last(x => !x.Entry.CanBeHq);
             first.Rows[1].Quantity = 12;
 
             ManualSubmarineSection second = manual.Sections[1];
             second.AddRowCommand.Execute(null);
-            second.Rows[0].SelectedItem = catalog.Entries.First(x => x.CanBeHq);
+            second.Rows[0].SelectedItem = manual.Items.First(x => x.Entry.CanBeHq);
             second.Rows[0].Quantity = 1;
         }
 
         Render(new Views.ManualAddView { DataContext = manual }, 760, 660,
             Path.Combine(directory, $"{stem}-manual-add.png"));
+    }
+
+    private sealed class NoIconSource : Desktop.Services.IItemIconSource
+    {
+        public Task<Avalonia.Media.Imaging.Bitmap?> GetAsync(uint itemId, CancellationToken ct = default) =>
+            Task.FromResult<Avalonia.Media.Imaging.Bitmap?>(null);
     }
 
     /// <summary>Four submarines for the manual-add probe; the real limit is what one character can own.</summary>

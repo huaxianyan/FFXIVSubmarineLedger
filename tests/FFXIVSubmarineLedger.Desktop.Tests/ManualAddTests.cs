@@ -2,6 +2,7 @@ using FFXIVSubmarineLedger.Application.Abstractions;
 using FFXIVSubmarineLedger.Domain.Characters;
 using FFXIVSubmarineLedger.Domain.Records;
 using FFXIVSubmarineLedger.Infrastructure.Catalog;
+using FFXIVSubmarineLedger.Desktop.Services;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
 using Xunit;
 
@@ -19,7 +20,8 @@ public sealed class ManualAddTests
             Sample.Characters,
             submarines,
             records,
-            new Lazy<ItemCatalog>(() => ItemCatalog.Load()));
+            new Lazy<ItemCatalog>(() => ItemCatalog.Load()),
+            new NoIcons());
 
         await viewModel.LoadAsync();
 
@@ -27,12 +29,12 @@ public sealed class ManualAddTests
 
         ManualSubmarineSection first = viewModel.Sections[0];
         first.AddRowCommand.Execute(null);
-        first.Rows[0].SelectedItem = viewModel.Items.First(x => x.CanBeHq);
+        first.Rows[0].SelectedItem = viewModel.Items.First(x => x.Entry.CanBeHq);
         first.Rows[0].Quantity = 4;
 
         ManualSubmarineSection second = viewModel.Sections[1];
         second.AddRowCommand.Execute(null);
-        second.Rows[0].SelectedItem = viewModel.Items.First(x => x.CanBeHq);
+        second.Rows[0].SelectedItem = viewModel.Items.First(x => x.Entry.CanBeHq);
         second.Rows[0].Quantity = 2;
 
         await viewModel.SaveCommand.ExecuteAsync(null);
@@ -53,7 +55,8 @@ public sealed class ManualAddTests
             Sample.Characters,
             submarines,
             records,
-            new Lazy<ItemCatalog>(() => ItemCatalog.Load()));
+            new Lazy<ItemCatalog>(() => ItemCatalog.Load()),
+            new NoIcons());
 
         await viewModel.LoadAsync();
 
@@ -75,7 +78,8 @@ public sealed class ManualAddTests
             Sample.Characters,
             new TwoSubmarines(Sample.Character.Id),
             records,
-            new Lazy<ItemCatalog>(() => ItemCatalog.Load()));
+            new Lazy<ItemCatalog>(() => ItemCatalog.Load()),
+            new NoIcons());
 
         await viewModel.LoadAsync();
 
@@ -87,6 +91,13 @@ public sealed class ManualAddTests
         Assert.Null(closed);
         Assert.Empty(records.Saved);
         Assert.NotEmpty(viewModel.StatusMessage);
+    }
+
+    /// <summary>Tests never download: an empty icon is a valid state for the picker.</summary>
+    private sealed class NoIcons : IItemIconSource
+    {
+        public Task<Avalonia.Media.Imaging.Bitmap?> GetAsync(uint itemId, CancellationToken ct = default) =>
+            Task.FromResult<Avalonia.Media.Imaging.Bitmap?>(null);
     }
 
     private sealed class CapturingRecords : ILootRecordRepository

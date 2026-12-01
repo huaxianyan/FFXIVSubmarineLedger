@@ -5,6 +5,7 @@ using FFXIVSubmarineLedger.Application.Localization;
 using FFXIVSubmarineLedger.Application.Backup;
 using FFXIVSubmarineLedger.Application.Characters;
 using FFXIVSubmarineLedger.Application.Settings;
+using FFXIVSubmarineLedger.Desktop.Services;
 using FFXIVSubmarineLedger.Infrastructure.Catalog;
 using FFXIVSubmarineLedger.Domain.Settings;
 using FFXIVSubmarineLedger.Infrastructure.Persistence;
@@ -56,9 +57,16 @@ public sealed class ApplicationComposition
 
         // The catalog loads lazily; a missing catalog must not prevent the app from starting.
         CatalogSource = new Lazy<ItemCatalog>(() => ItemCatalog.Load());
+
+        ItemIcons = new ItemIconCache(
+            () => BuildClient(settings.ProxyMode, settings.ProxyProtocol, settings.ProxyHost, settings.ProxyPort),
+            DataDirectory);
     }
 
     public Lazy<ItemCatalog> CatalogSource { get; }
+
+    /// <summary>Downloads item icons on first use and caches them under the data directory.</summary>
+    public ItemIconCache ItemIcons { get; }
 
     public SqliteDatabase Database { get; }
 

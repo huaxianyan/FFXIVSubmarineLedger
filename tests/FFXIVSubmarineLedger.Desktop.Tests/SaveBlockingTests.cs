@@ -16,6 +16,12 @@ namespace FFXIVSubmarineLedger.Desktop.Tests;
 /// </summary>
 public sealed class SaveBlockingTests
 {
+    private sealed class NoIconSource : FFXIVSubmarineLedger.Desktop.Services.IItemIconSource
+    {
+        public Task<Avalonia.Media.Imaging.Bitmap?> GetAsync(uint itemId, CancellationToken ct = default) =>
+            Task.FromResult<Avalonia.Media.Imaging.Bitmap?>(null);
+    }
+
     private static async Task<RecordsPageViewModel> CreateViewModel()
     {
         RecordsPageViewModel viewModel = new(
@@ -26,6 +32,7 @@ public sealed class SaveBlockingTests
             Sample.RecordRepository,
             Sample.SubmarineRepository,
             new Lazy<ItemCatalog>(() => ItemCatalog.Load()),
+            new NoIconSource(),
             new ChatLogDump(Path.Combine(Path.GetTempPath(), "subledger-tests-" + Guid.NewGuid().ToString("N"))));
 
         await viewModel.Characters.LoadAsync();
