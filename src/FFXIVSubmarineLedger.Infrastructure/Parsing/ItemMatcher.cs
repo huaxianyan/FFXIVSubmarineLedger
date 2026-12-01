@@ -40,7 +40,7 @@ public static class ItemMatcher
 
         foreach (LootCatalogEntry entry in entries)
         {
-            // 收集时日志可能是任一语言，所以在该道具的所有写法里取最近的那个。
+            // The log may be in any language, so take the closest spelling of that item.
             int distance = entry.AllNames.Min(name => TextDistance.Levenshtein(normalized, Normalize(name)));
             if (distance > limit)
                 continue;
@@ -60,7 +60,7 @@ public static class ItemMatcher
         if (candidates.Count == 0)
             return new ItemMatch(null, int.MaxValue, []);
 
-        // 距离一样时就按卖店价降序排：确认界面默认选第一个，贵的那个更可能是真的。
+        // Ties sort by price descending: the confirm screen preselects the first candidate.
         if (candidates.Count > 1)
         {
             candidates.Sort((left, right) =>

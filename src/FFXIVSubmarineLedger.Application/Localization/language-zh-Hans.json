@@ -78,6 +78,8 @@
   "manual.loadFailed": "读取失败：{0}",
   "manual.saveFailed": "保存失败：{0}",
   "manual.pickCharacter": "先选择角色。",
+  "manual.futureDate": "日期不能晚于今天。",
+  "manual.noSubmarines": "这个角色名下还没有艇。先到「角色」页登记艇名，再回来补录。",
   "manual.nothingToSave": "还没有填写任何道具。",
   "records.dropTitle": "把收艇截图拖到这里",
   "records.dropTitleHasImage": "再拖一张就替换掉当前这张",

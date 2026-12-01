@@ -51,6 +51,10 @@ public sealed partial class ManualAddViewModel(
 
     public bool HasCharacters => Characters.Count > 0;
 
+    /// <summary>True when the picked character owns no submarine, so the dialog can say why it is empty.</summary>
+    [ObservableProperty]
+    private bool _hasNoSubmarines;
+
     public string TotalLabel
     {
         get
@@ -101,6 +105,7 @@ public sealed partial class ManualAddViewModel(
     private async Task LoadSectionsAsync(ManualCharacterOption? character)
     {
         Sections.Clear();
+        HasNoSubmarines = false;
 
         if (character is null)
             return;
@@ -111,6 +116,8 @@ public sealed partial class ManualAddViewModel(
 
             foreach (Submarine submarine in owned.OrderBy(x => x.SortOrder))
                 Sections.Add(new ManualSubmarineSection(submarine, Items, OnSectionChanged));
+
+            HasNoSubmarines = Sections.Count == 0;
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
@@ -148,6 +155,14 @@ public sealed partial class ManualAddViewModel(
         }
 
         DateOnly date = DateOnly.FromDateTime(Date ?? DateTime.Today);
+        DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+
+        // A voyage cannot be recorded in the future; a typo in the year would skew every statistic.
+        if (date > today)
+        {
+            StatusMessage = Loc.Get("manual.futureDate");
+            return;
+        }
 
         try
         {

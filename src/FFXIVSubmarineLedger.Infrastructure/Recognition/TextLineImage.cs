@@ -1,8 +1,6 @@
 namespace FFXIVSubmarineLedger.Infrastructure.Recognition;
 
-/// <summary>
-/// 预处理后的单行图像：白底黑字，供 OCR 引擎直接使用。
-/// </summary>
+/// <remarks>Black on white, ready for the OCR engine.</remarks>
 public sealed class TextLineImage
 {
     public TextLineImage(int width, int height, byte[] pixels)
@@ -23,6 +21,6 @@ public sealed class TextLineImage
 
     public int Height { get; }
 
-    /// <summary>逐行排列，每像素 1 字节；0 为文字，255 为背景。</summary>
+    /// <remarks>Row-major, one byte per pixel: 0 is text, 255 is background.</remarks>
     public byte[] Pixels { get; }
 }

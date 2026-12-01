@@ -16,7 +16,7 @@ public sealed class SqliteDatabase
             DataSource = databasePath,
             Mode = SqliteOpenMode.ReadWriteCreate,
             Pooling = true,
-            // 库被别的进程占着时，宁可快点失败也别让启动卡半分钟（用户会以为程序死了）。
+            // Fail fast on a locked database instead of hanging startup for half a minute.
             DefaultTimeout = 5,
         }.ToString();
     }
@@ -44,7 +44,7 @@ public sealed class SqliteDatabase
         command.CommandText = Schema;
         command.ExecuteNonQuery();
 
-        // 老库升级：建表语句带 IF NOT EXISTS，加不了列，得单独补。
+        // Old-database upgrade: CREATE TABLE IF NOT EXISTS cannot add columns, so patch them here.
         EnsureColumn(connection, "loot_records", "submarine_id", "TEXT NULL");
         EnsureColumn(connection, "submarines", "sort_order", "INTEGER NOT NULL DEFAULT 0");
     }

@@ -5,16 +5,12 @@ using FFXIVSubmarineLedger.Domain.Records;
 
 namespace FFXIVSubmarineLedger.Application.Records;
 
-/// <summary>
-/// 把已入账记录导成 CSV：一行一条道具明细，交给 Excel 或数透表用。
-///
-/// 带 UTF-8 BOM：不带的话 Excel 会把中日文读成乱码，这类「导出后还得手动转码」的事不该让用户做。
-/// </summary>
+/// <remarks>
+/// Written with a UTF-8 BOM; without it Excel renders Japanese and Chinese as garbage.
+/// </remarks>
 public static class LootCsvExporter
 {
-    /// <param name="records">要导出的记录。</param>
-    /// <param name="characterNames">角色名。</param>
-    /// <param name="resolveItemName">Maps (item id, stored name) to a display name; without it the stored name passes through.</param>
+    /// <param name="resolveItemName">Without it the stored name passes through.</param>
     public static string ToCsv(
         IReadOnlyList<LootRecord> records,
         IReadOnlyDictionary<Guid, string> characterNames,

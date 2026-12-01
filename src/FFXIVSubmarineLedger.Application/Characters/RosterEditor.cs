@@ -6,24 +6,19 @@ using FFXIVSubmarineLedger.Domain.Characters;
 
 namespace FFXIVSubmarineLedger.Application.Characters;
 
-/// <summary>一次保存里的一艘艇。<paramref name="Id"/> 为空表示这艘是新填的，还没有落库。</summary>
+/// <remarks>A null <paramref name="Id" /> means a newly typed submarine that is not stored yet.</remarks>
 public sealed record RosterSubmarine(Guid? Id, string Name);
 
-/// <summary>
-/// 角色卡整张保存：角色名、服务器、每艘艇的名字**一起校验、一起写入**。
-///
-/// 分两次存（先存角色再逐艘存艇）很容易存半张：改到第三艘时撞名报错，前两艘已经写进去了，
-/// 剩下那艘没人管。所以先把所有名字检查完，再动第一个字节。
-///
-/// 艇名允许手工填：玩家在游戏里给艇起了名，先登记过名字，之后日志读到就能对上，
-/// 不用等第一次收艇才凭空冒出一艘。没名字的空位直接跳过，不当成错误。
-/// </summary>
+/// <remarks>
+/// The whole card is validated first and written in one transaction. Saving the character and then
+/// each submarine separately leaves half a card behind when a later rename collides.
+/// </remarks>
 public sealed class RosterEditor(
     ICharacterRepository characters,
     ISubmarineRepository submarines,
     ILootRecordRepository lootRecords)
 {
-    /// <summary>新建一个角色，顺带把他名下的艇名一起登记。空着的艇名跳过。</summary>
+    /// <remarks>Registers submarine names in the same save so the log can match them before the first voyage.</remarks>
     public async Task<Character> AddAsync(
         string name,
         string world,
@@ -54,10 +49,6 @@ public sealed class RosterEditor(
         return character;
     }
 
-    /// <param name="characterId">正在编辑的角色。</param>
-    /// <param name="name">角色名。</param>
-    /// <param name="world">服务器，可空。</param>
-    /// <param name="roster">这个角色名下的艇：已有的带 ID，新填的 ID 为空。</param>
     public async Task SaveAsync(
         Guid characterId,
         string name,
@@ -77,7 +68,7 @@ public sealed class RosterEditor(
         Character target = all.FirstOrDefault(x => x.Id == characterId)
             ?? throw new ValidationException(Loc.Get("validation.characterMissing"));
 
-        // 同名同服的两个角色会让归属解析变成「分不清」，必须在写库前挡住。
+        // Two identical name/world pairs make ownership resolution ambiguous; block before writing.
         if (all.Any(x => x.Id != characterId && SameName(x.Name, name) && SameName(x.World, world)))
             throw new ValidationException(Loc.Format("validation.duplicate", name));
 
@@ -90,12 +81,12 @@ public sealed class RosterEditor(
             if (item.Id is not { } id)
                 continue;
 
-            // 新填的艇身份是靠名字，名字必须真的属于这个角色。
+            // An existing submarine is identified by id; an id from another character would retarget it.
             Submarine submarine = existing.FirstOrDefault(x => x.Id == id)
                 ?? throw new ValidationException(Loc.Get("validation.submarineMissing"));
 
-            // 已有艇的名字清空就是删掉这艘艇：登记错了名字、或者自动收艇多建出来的，
-            // 只能靠这里清理。删之前要确认它下面没有记录，否则统计里会留下孤儿记录。
+            // Clearing the name deletes the submarine, which is the only way to clean up one created
+            // by mistake. Records block the delete, otherwise statistics would keep an orphan.
             if ((item.Name?.Trim() ?? string.Empty).Length == 0)
                 removals.Add(submarine);
         }
@@ -112,7 +103,7 @@ public sealed class RosterEditor(
 
         CheckSubmarineNames([.. roster.Select(x => x.Name)]);
 
-        // 防御界面传了不完整的列表：新填的名字不能撞上没出现在卡上的已有艇。
+        // The view may pass a partial list; a new name must still not collide with an unlisted one.
         HashSet<Guid> listed = [.. roster.Where(x => x.Id is not null).Select(x => x.Id!.Value)];
         foreach (RosterSubmarine item in roster)
         {
@@ -132,8 +123,8 @@ public sealed class RosterEditor(
                 renames[id] = item.Name.Trim();
         }
 
-        // 校验全过了才开始写。写库走一个事务：角色行、删、改名、建要么全成要么全不改，
-        // 不会因为另一个进程占库超时这类运行期失败存下半张卡。
+        // Nothing is written until every check passed; the store runs one transaction so a runtime
+        // failure (database locked, for instance) cannot leave half a card.
         bool characterChanged = !string.Equals(target.Name, name, StringComparison.Ordinal)
             || !string.Equals(target.World, world, StringComparison.Ordinal);
         if (characterChanged)
@@ -142,8 +133,8 @@ public sealed class RosterEditor(
             target.World = world;
         }
 
-        // 先删再改再建：删掉的位置空出来，同一次保存里填的新名字不会撞上它。
-        // 改名攒成一批：两艘互换名字时逐条改会撞唯一索引，事务里先挪临时名再落最终名。
+        // Deletions first, then renames, then additions: freed names can be reused in the same save.
+        // Renames go out as one batch because swapping two names one at a time hits the unique index.
         List<SubmarineRename> pending = [];
         foreach (Submarine submarine in existing)
         {
@@ -157,7 +148,7 @@ public sealed class RosterEditor(
             pending.Add(new SubmarineRename(submarine.Id, next));
         }
 
-        // 只建卡上新填的那些；已有艇可能在同一次保存里改了名，不能按名字去重判断。
+        // Only additions are created here; an existing submarine may have been renamed in this save.
         List<Submarine> additions = [];
         foreach (RosterSubmarine item in roster)
         {
@@ -176,17 +167,14 @@ public sealed class RosterEditor(
             .ConfigureAwait(false);
     }
 
-    /// <summary>名字是否同一个：与归属解析同一个口径（去空格、不分大小写）。</summary>
+    /// <remarks>Same comparison as ownership resolution.</remarks>
     private static bool SameName(string left, string right) => NameMatcher.Matches(left, right);
 
-    /// <summary>
-    /// 检查一批艇名：空着的跳过（还没起名），有名字的必须互不重复。
-    /// 返回去空白后的名字，保持原来的顺序。
-    /// </summary>
+    /// <remarks>Blank names are skipped; the rest must be unique. Returns trimmed names in order.</remarks>
     private static string[] CheckSubmarineNames(IReadOnlyList<string> names)
     {
         List<string> result = [];
-        HashSet<string> seen = new(StringComparer.Ordinal);   // 存的已经是规范化后的键
+        HashSet<string> seen = new(StringComparer.Ordinal);
 
         foreach (string raw in names)
         {

@@ -6,7 +6,6 @@ using FFXIVSubmarineLedger.Domain.Characters;
 
 namespace FFXIVSubmarineLedger.Application.Characters;
 
-/// <summary>角色管理的业务规则。UI 不直接操作仓储。</summary>
 public sealed class CharacterService(ICharacterRepository characters)
 {
     public Task<IReadOnlyList<Character>> ListAsync(bool includeInactive, CancellationToken ct = default)
@@ -20,10 +19,10 @@ public sealed class CharacterService(ICharacterRepository characters)
             : all.Where(x => x.IsActive).OrderBy(x => x.CreatedAt).ToList();
     }
 
-    /// <summary>
-    /// 只建角色，不碰艇。角色页走 <see cref="RosterEditor.AddAsync"/>——它能把 4 艘艇的名字一起登记。
-    /// 这里留着给「只要一个空角色」的场合（测试、脚本）。
-    /// </summary>
+    /// <remarks>
+    /// Character-only; the character page uses <see cref="RosterEditor.AddAsync" /> to register
+    /// submarine names in the same save. This one is for callers that just need an empty character.
+    /// </remarks>
     public async Task<Character> AddAsync(string name, string world, CancellationToken ct = default)
     {
         name = name?.Trim() ?? string.Empty;
@@ -32,8 +31,7 @@ public sealed class CharacterService(ICharacterRepository characters)
             throw new ValidationException(Loc.Get("validation.nameRequired"));
 
         IReadOnlyList<Character> existing = await characters.ListAsync(ct).ConfigureAwait(false);
-        // 与 RosterEditor 同一个口径（NameMatcher：去空格、不分大小写），
-        // 同一个名字从两个入口进来必须得到同一个判重结果。
+        // Same comparison as RosterEditor; two entry points must agree on what a duplicate is.
         if (existing.Any(x => NameMatcher.Matches(x.Name, name) && NameMatcher.Matches(x.World, world)))
             throw new ValidationException(Loc.Format("validation.duplicate", name));
 

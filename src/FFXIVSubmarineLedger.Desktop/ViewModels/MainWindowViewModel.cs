@@ -56,6 +56,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
             composition.CatalogSource,
             _chatDump);
 
+        // Manual entry writes records behind the other pages' backs; reload them so totals match.
+        Records.RecordsChanged += async (_, _) =>
+        {
+            await Ledger.LoadAsync().ConfigureAwait(true);
+            await Statistics.LoadAsync().ConfigureAwait(true);
+        };
+
         // After a language switch, page headers, tab labels and statistics strings must follow.
         _ = CheckForUpdatesOnStartupAsync();
 

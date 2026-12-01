@@ -1,9 +1,9 @@
 namespace FFXIVSubmarineLedger.Infrastructure.Recognition;
 
-/// <summary>
-/// 把行框画到 BGRA 缓冲区上，供预览核对。日志背景不是纯色，所以用高饱和色描边，
-/// 不靠压暗背景来突出。
-/// </summary>
+/// <remarks>
+/// Draws line boxes onto a BGRA buffer for the preview. A saturated stroke is used because the log
+/// background is not a flat colour, so dimming it would not make the boxes visible.
+/// </remarks>
 public static class TextLineOverlay
 {
     private const byte LineRed = 0x4D;

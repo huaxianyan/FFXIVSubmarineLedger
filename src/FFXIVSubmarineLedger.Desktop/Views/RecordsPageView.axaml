@@ -11,7 +11,7 @@
              Background="Transparent">
 
     <UserControl.Styles>
-        <!-- 有截图以后拖放区收窄，把纵向空间让给下面的预览和切分结果。 -->
+        <!-- Once an image is loaded the drop zone shrinks to give the preview and lines the space. -->
         <Style Selector="Grid.dropzone">
             <Setter Property="MinHeight" Value="230" />
         </Style>
@@ -23,7 +23,7 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" Background="Transparent">
         <StackPanel Margin="28" Spacing="14" Background="Transparent">
 
-            <!-- 拖放区：整页都能接收拖入，这块只是把落点画出来 -->
+            <!-- The whole page accepts drops; this grid only draws the target area. -->
             <Grid Classes="dropzone" Classes.compact="{Binding HasImage}">
                 <Rectangle RadiusX="10" RadiusY="10" Stroke="#55808080" StrokeThickness="1"
                            StrokeDashArray="6,4" Fill="#10808080"
@@ -226,7 +226,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- 三张引导卡只在既没图、也没识别结果时露出来：已经有结果了就不用再讲怎么把图弄进来。 -->
+            <!-- Guide cards only when there is neither an image nor a result. -->
             <Grid Margin="0,4,0,0" ColumnDefinitions="*,*,*" ColumnSpacing="14"
                   IsVisible="{Binding ShowIntakeGuides}">
                 <Border Padding="18" CornerRadius="10" BorderThickness="1"

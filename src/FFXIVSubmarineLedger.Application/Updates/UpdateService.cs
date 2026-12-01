@@ -3,11 +3,9 @@ using FFXIVSubmarineLedger.Domain.Settings;
 
 namespace FFXIVSubmarineLedger.Application.Updates;
 
-/// <summary>
-/// 更新检查的门面：读设置里的代理、只查一次、留住上次结果。
-///
-/// 启动时自动查一次，设置页手动查也走这里，两边拿到的是同一份结果。
-/// </summary>
+/// <remarks>
+/// One check, one cached result: the startup check and the button on the settings page share it.
+/// </remarks>
 public sealed class UpdateService(
     UpdateChecker checker,
     SettingsService settings,

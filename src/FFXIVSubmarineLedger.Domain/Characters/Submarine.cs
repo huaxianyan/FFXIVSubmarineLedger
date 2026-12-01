@@ -11,7 +11,7 @@ public sealed class Submarine
 
     public Guid CharacterId { get; set; }
 
-    /// <summary>Taken from the log line 「潜水艦「…」」.</summary>
+    /// <remarks>Taken from the log line that names the submarine.</remarks>
     public string Name { get; set; } = string.Empty;
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.Now;

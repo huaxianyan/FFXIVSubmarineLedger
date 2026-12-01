@@ -1,17 +1,16 @@
 namespace FFXIVSubmarineLedger.Infrastructure.Recognition;
 
-/// <summary>
-/// 把一条文本行加工成 OCR 能吃的图：裁行带 → 放大 → 二值化 → 反相成白底黑字。
-///
-/// 二值化阈值按行内亮度用 Otsu 求，不写死固定值——日志窗口没有底板，同一屏里
-/// 深色场景与亮色场景挨在一起，固定阈值必然在其中一侧失效。
-/// </summary>
+/// <remarks>
+/// Crop, upscale, binarize, invert to black on white. The threshold is Otsu over the row's own
+/// luminance: the log window has no backing plate, so dark and bright scenes sit next to each
+/// other and any fixed threshold fails on one side.
+/// </remarks>
 public static class LinePreprocessor
 {
-    /// <summary>放大倍数。实测 25 px 高的日文字直接喂 OCR 识别率明显偏低，放大后稳得多。</summary>
+    /// <remarks>At 25 px, Japanese text goes to the OCR measurably worse than after upscaling.</remarks>
     public const int DefaultScale = 3;
 
-    /// <summary>行带外再留一点余量，避免裁掉假名的小勾与浊点。</summary>
+    /// <remarks>Keeps the small hooks and dakuten of kana from being cut off.</remarks>
     private const int Margin = 2;
 
     public static TextLineImage Process(GrayImage image, TextLine line, int scale = DefaultScale)
@@ -42,8 +41,8 @@ public static class LinePreprocessor
                 double sourceX = left + ((x + 0.5) / scale) - 0.5;
                 byte value = SampleBilinear(image, sourceX, sourceY);
 
-                // 反相：文字本来是亮的，OCR 要白底黑字。
-                // 用严格大于：Otsu 返回的是背景类的最高灰度，把它自己算成文字会把整行变黑。
+                // Invert to black on white. Strict greater-than: Otsu returns the background class's
+                // top grey level, and counting it as text turns the whole line black.
                 pixels[(y * width) + x] = value > threshold ? (byte)0 : (byte)255;
             }
         }

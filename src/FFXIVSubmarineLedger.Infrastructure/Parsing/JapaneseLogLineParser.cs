@@ -52,7 +52,7 @@ public static class JapaneseLogLineParser
         c is >= '\u3041' and <= '\u3096'     // hiragana
             or >= '\u30A1' and <= '\u30FA'   // katakana
             or >= '\u4E00' and <= '\u9FFF'   // kanji
-            or '\u3005' or '\u3006' or '\u30F6'; // 々 〆 ヶ
+            or '\u3005' or '\u3006' or '\u30F6';
 
     /// <summary>
     /// Direct chat reads spell HQ as a name suffix "[HQ]" (screenshots render it as a round mark).

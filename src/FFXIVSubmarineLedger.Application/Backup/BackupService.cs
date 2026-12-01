@@ -6,10 +6,10 @@ using FFXIVSubmarineLedger.Application.Errors;
 
 namespace FFXIVSubmarineLedger.Application.Backup;
 
-/// <summary>
-/// 备份的导出与导入。文件是明文本 JSON，版本不认识就拒绝——
-/// 猜版本号去迁最容易把用户数据迁坏。
-/// </summary>
+/// <remarks>
+/// An unknown format version is rejected instead of migrated: guessing how to convert a backup
+/// is how user data gets silently mangled.
+/// </remarks>
 public sealed class BackupService(IBackupStore store)
 {
     private static readonly JsonSerializerOptions SerializerOptions = new()
@@ -34,10 +34,10 @@ public sealed class BackupService(IBackupStore store)
         return Summarize(document);
     }
 
-    /// <summary>
-    /// 读入备份并整体替换当前数据。文件不是合法备份、版本不支持、或记录指向不存在的角色时，
-    /// 都不动现有数据。
-    /// </summary>
+    /// <remarks>
+    /// Replaces all data at once. An invalid file, an unsupported version, or a record pointing at
+    /// a missing character leaves the existing data untouched.
+    /// </remarks>
     public async Task<BackupSummary> ImportAsync(string path, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -82,8 +82,7 @@ public sealed class BackupService(IBackupStore store)
         if (orphanSubmarine is not null)
             throw new ValidationException(Loc.Format("validation.backupOrphanSubmarine", orphanSubmarine));
 
-        // 艇和部队也得挂在某个角色名下：表上没有这两条外键，放进来就是
-        // 角色页永远看不见的死数据。
+        // The schema has no foreign key here, so an orphan would be invisible in the character list.
         Guid? orphanSubmarineOwner = document.Submarines
             .Where(x => !characterIds.Contains(x.CharacterId))
             .Select(x => (Guid?)x.CharacterId)

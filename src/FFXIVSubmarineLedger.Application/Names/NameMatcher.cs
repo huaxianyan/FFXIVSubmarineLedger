@@ -81,22 +81,19 @@ public static class NameMatcher
         return new NameGuess(null, NameMatchKind.Ambiguous, [.. scored.Select(x => x.Name)]);
     }
 
-    /// <summary>
-    /// 比对用的键：**抹掉空格、统一小写**。
-    ///
-    /// 两件事都得做。空格是因为整行在解析入口就削了空白（OCR 常在字间插空），
-    /// 名字到这儿会变成 <c>TiinaBranford</c>；大小写是因为玩家手填时不会照抄游戏里的
-    /// <c>Tiina Branford</c>，填成 <c>tiina branford</c> 甚至全大写都很正常——
-    /// 按大小写敏感去比，前者只是「读歪一个字」要反复提示，后者会被当成从没见过的名字，
-    /// 整批收益都认不出角色、艇还会被当成新的再建一艘。
-    /// </summary>
-    /// <summary>
-    /// 两个名字是否同一（先归一化再按序比较）。角色页的查重与归属解析必须同一个口径，
-    /// 否则同一个名字从不同入口进来会得到不同结论。
-    /// </summary>
+    /// <remarks>
+    /// The character page and ownership resolution must use the same comparison, or one name
+    /// entered through two paths would get two different verdicts.
+    /// </remarks>
     public static bool Matches(string left, string right) =>
         string.Equals(NormalizeKey(left), NormalizeKey(right), StringComparison.Ordinal);
 
+    /// <remarks>
+    /// Strips spaces and lowercases. Paragraph spacing disappears at the parse entry point, so
+    /// <c>Tiina Branford</c> arrives as <c>TiinaBranford</c>; and players type names in any casing.
+    /// Comparing case-sensitively would either nag about a "misread" name or treat it as unknown,
+    /// dropping the whole batch and creating a duplicate submarine.
+    /// </remarks>
     public static string NormalizeKey(string name) =>
         name.Replace(" ", string.Empty, StringComparison.Ordinal)
             .Replace("　", string.Empty, StringComparison.Ordinal)

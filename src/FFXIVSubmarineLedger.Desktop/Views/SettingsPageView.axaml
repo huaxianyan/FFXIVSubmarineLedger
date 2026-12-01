@@ -97,7 +97,7 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
 
-                    <!-- 自定义代理：协议、地址、端口分开填，不用用户自己拼 URL -->
+                    <!-- Split fields; the user never types a URL scheme. -->
                     <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding CanEditProxy}">
                         <TextBlock FontSize="12" Opacity="0.7" VerticalAlignment="Center"
                                    Text="{loc:Tr settings.proxyProtocol}" />

@@ -2,13 +2,11 @@ using System.Globalization;
 
 namespace FFXIVSubmarineLedger.Application.Updates;
 
-/// <summary>
-/// 版本号比较。GitHub 上的 tag 习惯带前缀（<c>v0.2.0</c>），也可能带预发布后缀
-/// （<c>v0.2.0-beta.1</c>），这里只比较数字部分。
-///
-/// 预发布后缀不单独排序：GitHub 的 <c>/releases/latest</c> 本来就不返回预发布与草稿，
-/// 所以到这里的都是正式版。
-/// </summary>
+/// <remarks>
+/// Tags carry a <c>v</c> prefix and may carry a prerelease suffix; only the numeric part is
+/// compared. Prereleases need no ordering of their own: the GitHub latest-release endpoint never
+/// returns prereleases or drafts in the first place.
+/// </remarks>
 public static class AppVersion
 {
     /// <summary>Extract a comparable version from a tag: "v0.2.0" -> "0.2.0".</summary>

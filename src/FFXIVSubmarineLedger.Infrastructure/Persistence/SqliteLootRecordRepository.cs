@@ -10,7 +10,7 @@ public sealed class SqliteLootRecordRepository(SqliteDatabase database) : ILootR
     /// <summary>
     /// One JOIN reads records and items together. The old path queried ids then expanded each
     /// record (two more queries per record); at a few hundred records every page froze the UI thread.
-    /// 查询本身扔到线程池：这个方法是同步 ADO.NET，await 它的调用方不该被挡在 UI 线程上。
+    /// <remarks>Runs on the thread pool: the call is synchronous ADO.NET and callers await it from the UI.</remarks>
     /// </summary>
     public Task<IReadOnlyList<LootRecord>> ListAsync(
         DateOnly? from = null,

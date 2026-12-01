@@ -107,7 +107,7 @@
                         <TextBlock Opacity="0.65" Text="{Binding PageSubtitle}" />
                     </StackPanel>
 
-                    <!-- 筛选：收艇记录页与收益统计页都有，样式一致，各绑自己那份条件 -->
+                    <!-- Shared by both pages; each binds its own filter state. -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
                                 VerticalAlignment="Center" Margin="24,0,24,0"
                                 IsVisible="{Binding IsFilterPage}">
@@ -139,7 +139,7 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
 
-                        <!-- 日期范围：一个日历图标按钮，点开选起止。在用日期筛选时高亮，悬停能看到当前区间。 -->
+                        <!-- Highlights while a range is active; the tooltip shows the current span. -->
                         <Button Classes="icon" Classes.active="{Binding HasRange}"
                                 VerticalAlignment="Center"
                                 DataContext="{Binding ActiveFilter}"

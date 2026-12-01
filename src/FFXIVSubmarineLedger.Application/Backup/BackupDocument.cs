@@ -1,6 +1,5 @@
 namespace FFXIVSubmarineLedger.Application.Backup;
 
-/// <summary>备份里的角色。</summary>
 public sealed record BackupCharacter(
     Guid Id,
     string Name,
@@ -8,33 +7,29 @@ public sealed record BackupCharacter(
     bool IsActive,
     DateTimeOffset CreatedAt);
 
-/// <summary>备份里的部队。</summary>
 public sealed record BackupFreeCompany(
     Guid Id,
     string Name,
     Guid CharacterId,
     DateTimeOffset CreatedAt);
 
-/// <summary>备份里的一艘潜水艦。</summary>
 public sealed record BackupSubmarine(
     Guid Id,
     Guid CharacterId,
     string Name,
     DateTimeOffset CreatedAt,
-    /// <summary>玩家拖出来的显示顺序。v2 备份没有这个字段，导入时按 null 处理。</summary>
+    /// <remarks>v2 backups predate this field; import treats a missing value as null.</remarks>
     int? SortOrder = null);
 
-/// <summary>备份里的一条道具明细。</summary>
 public sealed record BackupLootItem(
     uint ItemId,
     string ItemName,
     int Quantity,
     bool IsHighQuality,
-    /// <summary>与 <c>LootItem.UnitPrice</c> 同为 long：备份读成 int 会在大数值上炸。</summary>
+    /// <remarks>long, like <see cref="Domain.Records.LootItem.UnitPrice" />: int overflowed on large values.</remarks>
     long UnitPrice,
     bool IsUnknown);
 
-/// <summary>备份里的一笔收艇记录。</summary>
 public sealed record BackupLootRecord(
     Guid Id,
     Guid CharacterId,
@@ -45,11 +40,10 @@ public sealed record BackupLootRecord(
     string Note,
     IReadOnlyList<BackupLootItem> Items);
 
-/// <summary>
-/// 备份文件的内容。JSON 明文，用户能直接看、能自己校验，不需要本程序也能读懂。
-/// </summary>
-/// <param name="Version">格式版本。导入时不认识就拒绝，不猜。</param>
-/// <param name="ExportedAt">导出时间。</param>
+/// <remarks>
+/// Plain-text JSON on purpose: users can read and verify it without this program, and an
+/// unknown <paramref name="Version" /> is rejected rather than guessed.
+/// </remarks>
 public sealed record BackupDocument(
     int Version,
     DateTimeOffset ExportedAt,
@@ -58,9 +52,7 @@ public sealed record BackupDocument(
     IReadOnlyList<BackupSubmarine> Submarines,
     IReadOnlyList<BackupLootRecord> Records)
 {
-    /// <summary>2：加入潜水艦层级与记录的艇归属。</summary>
     public const int CurrentVersion = 2;
 }
 
-/// <summary>导入结果摘要，用于给用户一句人话。</summary>
 public sealed record BackupSummary(int Characters, int FreeCompanies, int Submarines, int Records, int Items);

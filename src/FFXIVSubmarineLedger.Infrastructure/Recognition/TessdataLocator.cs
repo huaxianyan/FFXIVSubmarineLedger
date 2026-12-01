@@ -1,19 +1,14 @@
 namespace FFXIVSubmarineLedger.Infrastructure.Recognition;
 
-/// <summary>
-/// 找 OCR 模型目录。模型随程序分发，不依赖系统装的 OCR 组件或语言包。
-/// </summary>
+/// <remarks>Models ship with the program; nothing depends on a system OCR install.</remarks>
 public static class TessdataLocator
 {
     public const string ModelFileName = "jpn.traineddata";
 
-    /// <summary>默认位置：程序目录下的 <c>Data/tessdata</c>。</summary>
+    /// <remarks><c>Data/tessdata</c> next to the executable.</remarks>
     public static string DefaultDirectory => Path.Combine(AppContext.BaseDirectory, "Data", "tessdata");
 
-    /// <summary>
-    /// 返回可用的模型目录。目录或模型文件缺失时直接报错，并把期望路径写进消息——
-    /// 这条错误用户看得到，得说清缺什么、在哪找。
-    /// </summary>
+    /// <remarks>The message reaches the user, so a missing directory or model names the expected path.</remarks>
     public static string Resolve(string? directory = null)
     {
         string resolved = string.IsNullOrWhiteSpace(directory) ? DefaultDirectory : directory;

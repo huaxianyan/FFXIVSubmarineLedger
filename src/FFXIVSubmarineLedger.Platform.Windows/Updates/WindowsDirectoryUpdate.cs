@@ -35,7 +35,7 @@ public static class WindowsDirectoryUpdate
     private static extern int MessageBoxW(IntPtr hWnd, string text, string caption, uint type);
 
     /// <summary>
-    /// 在 <c>Program.Main</c> 最前面调用。是更新器相关参数就整个接手，返回 true 表示别再往下走。
+    /// <remarks>Called at the top of <c>Program.Main</c>; true means this process took over.</remarks>
     /// </summary>
     public static bool TryRun(string[] args, out int exitCode)
     {
@@ -94,7 +94,7 @@ public static class WindowsDirectoryUpdate
                 if (!File.Exists(executable))
                     throw new InvalidDataException("覆盖之后找不到主程序。");
 
-                // 新版本自己负责清理暂存目录：它退出后我们才释放文件句柄。
+                // The new version cleans the staging directory itself, after our handles are released.
                 string staging = StagingDirectoryFor(package);
                 Log(logPath, $"启动新版本 {executable}");
                 using Process started = Process.Start(new ProcessStartInfo(executable)
@@ -106,8 +106,8 @@ public static class WindowsDirectoryUpdate
                         $"{CleanupSwitch} \"{staging}\" {Environment.ProcessId}"),
                 }) ?? throw new InvalidOperationException("新版本没能启动。");
 
-                // 光看进程活着不够：.NET 起不来时会弹个错误框挂着，进程一直在但界面没有。
-                // 让新版本自己在 Main 一进来就写个确认文件，写了才算真的起来了。
+                // A live process proves nothing: a failed .NET host can sit on an error dialog with
+                // no window. The new version writes a confirmation file on entry; only that counts.
                 if (!WaitForStartup(staging, started, StartupTimeout))
                     throw new InvalidOperationException("新版本没有完成启动。");
 
@@ -303,7 +303,7 @@ public static class WindowsDirectoryUpdate
         }
         catch (ArgumentException)
         {
-            // 进程已经没了，正是我们要的状态。
+            // Process gone: exactly the state we wait for.
         }
         catch (TimeoutException) when (IsReusedPid(pid, expectedName))
         {

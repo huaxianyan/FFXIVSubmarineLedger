@@ -132,6 +132,11 @@
                 </ItemsControl>
 
                 <TextBlock FontSize="12" Opacity="0.5" Margin="0,4,0,12"
+                           IsVisible="{Binding HasNoSubmarines}"
+                           TextWrapping="Wrap"
+                           Text="{loc:Tr manual.noSubmarines}" />
+
+                <TextBlock FontSize="12" Opacity="0.5" Margin="0,4,0,12"
                            IsVisible="{Binding !HasCharacters}"
                            TextWrapping="Wrap"
                            Text="{loc:Tr manual.noCharacters}" />

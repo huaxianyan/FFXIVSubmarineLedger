@@ -211,6 +211,9 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     [RelayCommand]
     private Task PickFile() => PickFileAsync();
 
+    /// <summary>Raised when manual entry saved records; other pages hold stale totals until they reload.</summary>
+    public event EventHandler? RecordsChanged;
+
     [RelayCommand]
     private async Task OpenManualAddAsync()
     {
@@ -224,7 +227,13 @@ public sealed partial class RecordsPageViewModel : ObservableObject
 
         if (dialog.DataContext is ManualAddViewModel viewModel)
         {
-            viewModel.CloseRequested += (_, _) => dialog.Close();
+            viewModel.CloseRequested += (_, saved) =>
+            {
+                dialog.Close();
+
+                if (saved)
+                    RecordsChanged?.Invoke(this, EventArgs.Empty);
+            };
             await viewModel.LoadAsync().ConfigureAwait(true);
         }
 

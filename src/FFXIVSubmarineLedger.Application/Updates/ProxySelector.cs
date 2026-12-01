@@ -4,13 +4,11 @@ using FFXIVSubmarineLedger.Domain.Settings;
 
 namespace FFXIVSubmarineLedger.Application.Updates;
 
-/// <summary>
-/// 按设置决定出网方式。国内直连 GitHub 常常不通，所以三种模式都要能选，
-/// 并且**选错时要能说清楚错在哪**（代理地址写错了不该表现成「检查更新失败」）。
-///
-/// 自定义代理在界面上是分开填的：协议、主机、端口。用户不需要知道
-/// <c>socks5://host:port</c> 这种写法，也不需要记哪个协议该配哪个默认端口。
-/// </summary>
+/// <remarks>
+/// Direct GitHub access often fails on mainland connections, so all three modes must work, and a
+/// wrong setting has to say what is wrong instead of surfacing as "update check failed".
+/// Fields are separate (protocol, host, port) so the user never types a URL scheme by hand.
+/// </remarks>
 public static class ProxySelector
 {
     /// <summary>
@@ -41,12 +39,10 @@ public static class ProxySelector
             CultureInfo.InvariantCulture,
             $"{SchemeOf(protocol)}://{host.Trim()}:{(port > 0 ? port : DefaultPort(protocol))}"));
 
-    /// <summary>
-    /// 校验用户填的协议、主机、端口。返回一个语言键（由界面翻成当前语言），合法时为 null。
-    ///
-    /// 特意认几种常见误填——把整条 <c>http://host:port</c> 塞进地址栏、把端口写进地址里——
-    /// 然后指出来该分开放，而不是笼统说一句「地址无效」。
-    /// </summary>
+    /// <remarks>
+    /// Returns a localization key (null when valid). Common mistakes get a specific message:
+    /// pasting a whole <c>http://host:port</c> into the host field, or a port inside the host.
+    /// </remarks>
     public static string? Validate(ProxyProtocol protocol, string? host, int port)
     {
         if (!Enum.IsDefined(protocol))

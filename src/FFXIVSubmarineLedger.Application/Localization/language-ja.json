@@ -78,6 +78,8 @@
   "manual.loadFailed": "読み込みに失敗しました：{0}",
   "manual.saveFailed": "保存に失敗しました：{0}",
   "manual.pickCharacter": "先にキャラクターを選択してください。",
+  "manual.futureDate": "日付は今日より後にできません。",
+  "manual.noSubmarines": "このキャラクターにはまだ潜水艦がありません。「キャラクター」ページで登録してから戻ってください。",
   "manual.nothingToSave": "アイテムがまだ入力されていません。",
   "records.dropTitle": "収集結果のスクリーンショットをここにドロップ",
   "records.dropTitleHasImage": "もう 1 枚ドロップすると置き換えます",

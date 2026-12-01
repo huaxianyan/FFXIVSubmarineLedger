@@ -17,12 +17,10 @@ public enum TrendGranularity
 /// <param name="TotalValue">Value total for that span.</param>
 public sealed record TrendPoint(DateOnly Period, long TotalValue);
 
-/// <summary>
-/// 趋势序列。中间没有记录的区间会补 0——不补的话折线会把「那天没收益」
-/// 画成「从上一笔直接连到下一笔」，看起来像连续产出，与事实不符。
-/// </summary>
-/// <param name="Granularity">粒度。</param>
-/// <param name="Points">从最早到最晚，无缺口的点序列。</param>
+/// <remarks>
+/// Gaps are filled with zero. Without them the line would jump from one voyage to the next and
+/// read as continuous income, which is not what happened.
+/// </remarks>
 public sealed record TrendSeries(TrendGranularity Granularity, IReadOnlyList<TrendPoint> Points)
 {
     public long MaxValue => Points.Count == 0 ? 0 : Points.Max(x => x.TotalValue);
@@ -30,11 +28,7 @@ public sealed record TrendSeries(TrendGranularity Granularity, IReadOnlyList<Tre
 
 public static class LootTrend
 {
-    /// <summary>
-    /// 按日或按月汇总。中间没有记录的区间补 0。
-    /// </summary>
-    /// <param name="records">已经筛过的记录。</param>
-    /// <param name="granularity">按日还是按月。</param>
+    /// <param name="records">Already filtered by the caller.</param>
     /// <param name="maxPoints">
     /// Keep only the last N points, 0 for all. Affects the chart display only — totals and
     /// per-character/per-submarine statistics run on the raw records and ignore this.

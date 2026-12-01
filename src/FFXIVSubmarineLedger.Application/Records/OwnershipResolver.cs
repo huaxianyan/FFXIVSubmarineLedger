@@ -24,23 +24,18 @@ public sealed record Ownership(
     string? SubmarineName,
     string SubmarineNote);
 
-/// <summary>
-/// 把日志行里的名字对回已登记的角色与艇。
-///
-/// 两件事都不能默认：角色不对回去，整批收益会记到别人头上；艇不对回去会凭空造艇
-/// （实测把 Strawberry 读成 Strawberrv 就多出一艘）。所以只在唯一一个名字足够近时
-/// 才改写，分不清的一律置空并给出候选，由人在确认行里选。日志里出现没登记过的名字
-/// 同样置空——读歪一个字就自动新建，等于把错的当真的。
-///
-/// 艇名只在角色范围内唯一，所以先认角色再对艇；角色没认出来时艇也不对。
-/// </summary>
+/// <remarks>
+/// Neither step may default. An unresolved character books the whole batch under someone else;
+/// an unresolved submarine creates a phantom (a real Strawberry misread as Strawberrv did exactly
+/// that). A name is only rewritten when exactly one candidate is close enough; anything ambiguous
+/// is left blank with candidates for the user to pick. Submarine names are unique per character,
+/// so the character has to resolve first.
+/// </remarks>
 public sealed class OwnershipResolver
 {
     private readonly IReadOnlyList<CharacterRef> _characters;
     private readonly IReadOnlyDictionary<Guid, IReadOnlyList<string>> _submarines;
 
-    /// <param name="characters">Active characters.</param>
-    /// <param name="submarines">Submarines per character.</param>
     public OwnershipResolver(
         IReadOnlyList<CharacterRef> characters,
         IEnumerable<(Guid CharacterId, string Name)> submarines)

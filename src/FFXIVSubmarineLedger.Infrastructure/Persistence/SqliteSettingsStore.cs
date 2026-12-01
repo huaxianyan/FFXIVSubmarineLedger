@@ -29,8 +29,8 @@ public sealed class SqliteSettingsStore(SqliteDatabase database) : ISettingsStor
         }
         catch (JsonException)
         {
-            // 设置坏了不该连坐账本：退回默认值，下次保存会把坏行覆盖掉。
-            // 启动路径同步调这里，抛出去用户就只看到「程序启动失败」。
+            // Broken settings must not take the ledger down. Startup reads this synchronously, so
+            // throwing would only surface as "the program failed to start".
             return Task.FromResult(new AppSettings());
         }
 

@@ -79,7 +79,7 @@ public static class LootScanner
 
         var results = new List<RecognizedLoot>();
 
-        // 日志里艇名在收益行之后，所以先把入手行攒着，遇到「探索完了」再一起结算归属。
+        // The submarine name follows its loot lines, so buffer them until the return line settles it.
         var pending = new List<(int LineNumber, LootLine Parsed)>();
 
         for (int index = 0; index < lines.Count; index++)
@@ -95,8 +95,8 @@ public static class LootScanner
                 pending.Add((index + 1, parsed));
         }
 
-        // 整段读完还有没等到归属的：一次性读取照样给出来（归属留空），
-        // 监听轮询则压着不给，等下一轮「探索完了」行到了再算。
+        // Lines still waiting for an owner at the end: a one-shot scan returns them unattributed,
+        // while the watcher holds them back until the next return line arrives.
         if (includeUnattributed)
         {
             Flush(pending, submarineName: null, catalog, results);
@@ -118,7 +118,7 @@ public static class LootScanner
 
             if (match.Item is not { } item)
             {
-                // 词表外也是hq要标出来：单价是 0 不影响算钱，但用户补价时得知道这是 HQ。
+                // Keep the HQ flag even off-catalog: the price is zero, but the user needs it when filling one in.
                 results.Add(new RecognizedLoot(
                     lineNumber,
                     parsed.ItemText,
@@ -135,7 +135,7 @@ public static class LootScanner
                 continue;
             }
 
-            // 词表说这个道具没有 HQ 版本，那数量前的标记只能是 OCR 把符号读歪了。
+            // The catalog says this item has no HQ variant, so the mark before the count is a misread symbol.
             bool highQuality = parsed.LooksHighQuality && item.CanBeHq;
 
             results.Add(new RecognizedLoot(

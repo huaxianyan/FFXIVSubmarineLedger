@@ -2,15 +2,12 @@ using Tesseract;
 
 namespace FFXIVSubmarineLedger.Infrastructure.Recognition;
 
-/// <summary>
-/// 用 Tesseract 读单行日文。引擎与模型随程序分发，不依赖系统安装的语言包。
-/// </summary>
+/// <remarks>Single Japanese log line. Engine and model ship with the program.</remarks>
 public sealed class TesseractLineReader : IDisposable
 {
     private readonly TesseractEngine _engine;
 
-    /// <param name="tessdataDirectory">含 <c>jpn.traineddata</c> 的目录。</param>
-    /// <param name="language">训练数据文件名前缀，默认日文。</param>
+
     public TesseractLineReader(string tessdataDirectory, string language = "jpn")
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(tessdataDirectory);
@@ -34,7 +31,7 @@ public sealed class TesseractLineReader : IDisposable
     public void Dispose() => _engine.Dispose();
 
     /// <summary>
-    /// 编一张 24 位 BMP。Tesseract 的图像入口吃 BMP/PNG 字节流，BMP 不用引图像库。
+    /// <remarks>BMP because Tesseract takes BMP/PNG bytes and BMP needs no image library.</remarks>
     /// </summary>
     private static byte[] EncodeBmp(TextLineImage image)
     {
@@ -56,7 +53,7 @@ public sealed class TesseractLineReader : IDisposable
 
         for (int y = 0; y < image.Height; y++)
         {
-            // BMP 自下而上存行。
+            // BMP stores rows bottom-up.
             int rowStart = 54 + ((image.Height - 1 - y) * rowSize);
             for (int x = 0; x < image.Width; x++)
             {

@@ -53,12 +53,11 @@ public sealed record LootStatisticsSnapshot(
     IReadOnlyList<LootStatisticsCharacter> ByCharacter,
     IReadOnlyList<LootStatisticsSubmarine> BySubmarine);
 
-/// <summary>
-/// 统计口径。这里只用已经落库的记录，不含未确认的截图。
-///
-/// 日均按自然日跨度算（最早到最晚，含首尾），不再单独剔除没记录的日子——
-/// 收艇本身就是每天收一次，空着的日子就是没运营或漏记，剔除会把日均抬高。
-/// </summary>
+/// <remarks>
+/// Only stored records count, never an unconfirmed screenshot. The daily average divides by the
+/// calendar span, empty days included: a voyage is a once-a-day job, so a gap means no sail or a
+/// missed entry, and skipping it would inflate the average.
+/// </remarks>
 public static class LootStatistics
 {
     public static LootStatisticsSnapshot Compute(IReadOnlyList<LootRecord> records)

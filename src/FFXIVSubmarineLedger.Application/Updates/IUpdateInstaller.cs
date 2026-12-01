@@ -1,11 +1,9 @@
 namespace FFXIVSubmarineLedger.Application.Updates;
 
-/// <summary>
-/// 把下载好的新版本装上去。平台层实现，Application 只管调用。
-///
-/// 不在这里做「启动更新器」以外的任何事：程序退出后的文件替换交给新版本自己，
-/// 这样主程序退出和文件替换之间不会出现「两边都没人管」的窗口。
-/// </summary>
+/// <remarks>
+/// Platform-specific. Leaves everything past launching the updater to the new version, so there is
+/// no moment where the old process has exited and nothing else owns the install directory.
+/// </remarks>
 public interface IUpdateInstaller
 {
     /// <summary>Install directory, shown in the UI and used to decide whether installing is possible.</summary>

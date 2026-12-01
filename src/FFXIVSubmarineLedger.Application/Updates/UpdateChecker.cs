@@ -4,12 +4,11 @@ using FFXIVSubmarineLedger.Domain.Settings;
 
 namespace FFXIVSubmarineLedger.Application.Updates;
 
-/// <summary>
-/// 查 GitHub 上最新的正式版，跟当前版本比。
-///
-/// 只用公开 API、不要 token：未认证每小时 60 次，一天手动点几下完全够用。
-/// 网络失败一律归为「检查失败」并把原因带回去，不抛异常——更新检查不该影响记账。
-/// </summary>
+/// <remarks>
+/// Public API without a token: 60 requests an hour unauthenticated is plenty for a few manual
+/// checks a day. Network failures come back as a result with a reason, never an exception: an
+/// update check must not get in the way of bookkeeping.
+/// </remarks>
 public sealed class UpdateChecker(
     string repository,
     Func<ProxyMode, ProxyProtocol, string?, int, HttpClient> clientFactory)

@@ -2,15 +2,8 @@ using FFXIVSubmarineLedger.Domain.Records;
 
 namespace FFXIVSubmarineLedger.Application.Records;
 
-/// <summary>
-/// 一条待入账的道具明细。数量与品质都可能被用户改过，单价是当时采用的卖店价。
-/// </summary>
-/// <param name="ItemId">道具 ID。词表里没有的物名给 0。</param>
-/// <param name="ItemName">道具名。词表命中时用词表写法。</param>
-/// <param name="Quantity">数量。</param>
-/// <param name="IsHighQuality">是否 HQ。</param>
-/// <param name="UnitPrice">单价。未知道具由用户填，没填就是 0。</param>
-/// <param name="IsUnknown">是否是词表里没有的物名。</param>
+/// <param name="ItemId">Zero for a name that is not in the catalog.</param>
+/// <param name="UnitPrice">User-filled for unknown items; zero when left blank.</param>
 public sealed record LootEntryInput(
     uint ItemId,
     string ItemName,
@@ -19,13 +12,11 @@ public sealed record LootEntryInput(
     long UnitPrice,
     bool IsUnknown);
 
-/// <summary>
-/// 把确认过的明细组装成一笔收益记录。
-///
-/// 合并规则是「`ItemId` + 品质」：同一次收艇里同名同品质的道具会分成多行日志，
-/// 但账上应该是一条（数量相加）。品质必须参与合并键——HQ 与 NQ 单价不同，
-/// 合起来就反推不出钱数。词表外的物名没有 `ItemId`，改用物名做键。
-/// </summary>
+/// <remarks>
+/// Lines merge on item id plus quality. The same item can appear on several log lines but is one
+/// entry in the ledger. Quality must be part of the key because HQ and NQ have different prices.
+/// A name outside the catalog has no id, so it merges on the name instead.
+/// </remarks>
 public static class LootRecordFactory
 {
     public static LootRecord Build(

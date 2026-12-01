@@ -5,35 +5,29 @@ using System.Text.Json;
 
 namespace FFXIVSubmarineLedger.Application.Updates;
 
-/// <summary>下载进度。总大小未知时为 null，界面退化成「已下载多少」。</summary>
+/// <remarks>A null total means the server sent no length; the UI then shows bytes so far.</remarks>
 public sealed record UpdateDownloadProgress(long Downloaded, long? Total);
 
-/// <summary>下载、校验、解压完、可以交给更新器的新版本。</summary>
-/// <param name="PackageDirectory">解压出来的完整程序目录。</param>
-/// <param name="ExecutablePath">包里的主程序，更新器会先把它跑起来替换旧目录。</param>
+/// <param name="ExecutablePath">The updater launches this one to replace the old directory.</param>
 public sealed record PreparedUpdate(string Version, string TagName, string PackageDirectory, string ExecutablePath);
 
-/// <summary>
-/// 把 Release 里的 zip 变成可以替换的目录。
-///
-/// 校验做三层：下载时流式算 SHA-256 跟发布页的 .sha256 比对；解压时逐条拒绝越界路径
-/// 和超大文件；解压完确认主程序真的在里面。少一层都可能把半截包写进程序目录。
-/// </summary>
+/// <remarks>
+/// Three checks: SHA-256 while downloading against the published file, path-escape and size
+/// checks per entry while extracting, and the core assembly must exist afterwards. Dropping any
+/// one can write a half package into the install directory.
+/// </remarks>
 public static class UpdatePackage
 {
-    /// <summary>
-    /// 发布产物名：<c>FFXIVSubmarineLedger-&lt;版本&gt;.zip</c>。跟 <c>tools/publish.ps1</c> 必须一致，
-    /// 改名就两头一起改。带版本号是发布规范要求的：下载到本地才不会互相覆盖。
-    /// </summary>
+    /// <remarks>Must match <c>tools/publish.ps1</c>; the version keeps local downloads apart.</remarks>
     public static string ArchiveName(Version version) =>
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"FFXIVSubmarineLedger-{version}.zip");
 
     public const string ExecutableName = "FFXIVSubmarineLedger.exe";
 
-    /// <summary>主程序集。只校验 exe 不够，缺了它双击也起不来。</summary>
+    /// <remarks>Checking the exe alone is not enough: without the assembly it will not start.</remarks>
     public const string CoreAssemblyName = "FFXIVSubmarineLedger.dll";
 
-    /// <summary>整包上限。自包含发布现在 60MB 左右，留足余量。</summary>
+    /// <remarks>Self-contained releases are around 60 MB now; this leaves plenty of room.</remarks>
     public const long MaxPackageBytes = 400L * 1024 * 1024;
 
     private const long MaxEntryBytes = 200L * 1024 * 1024;
@@ -84,9 +78,8 @@ public static class UpdatePackage
     {
         string text = await client.GetStringAsync(url, ct).ConfigureAwait(false);
 
-        // 不认「第一个词就是哈希」：发布脚本早先写成 `SHA-256  <哈希>  <文件名>`，
-        // 第一个词是算法名，取第一个词就会把 `SHA-256` 当成哈希。
-        // 直接找第一个 64 位十六进制，两种写法都读得出来。
+        // Not "the first word is the hash": an older publish script wrote `SHA-256  <hash>  <name>`,
+        // so the first word was the algorithm. Scanning for the first 64-digit hex handles both.
         string token = text
             .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault(x => x.Length == 64 && x.All(Uri.IsHexDigit)) ?? string.Empty;
@@ -138,10 +131,10 @@ public static class UpdatePackage
         return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
-    /// <summary>
-    /// 解压。不用 <see cref="ZipFile.ExtractToDirectory(string, string)" /> 是因为要先看一遍清单：
-    /// 越界路径、重复条目、超大文件都要在落盘之前拒掉。
-    /// </summary>
+    /// <remarks>
+    /// Not <see cref="ZipFile.ExtractToDirectory(string, string)" />: the entry list has to be
+    /// checked first, so escapes, duplicates and oversized entries are rejected before any write.
+    /// </remarks>
     private static void Extract(string archivePath, string destination)
     {
         Directory.CreateDirectory(destination);
@@ -157,7 +150,7 @@ public static class UpdatePackage
 
         foreach (ZipArchiveEntry entry in archive.Entries)
         {
-            // 目录条目（以 / 结尾）不需要单独建，写文件时会带上父目录。
+            // Directory entries (trailing slash) need no handling; writing a file creates its parent.
             if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\'))
                 continue;
 
@@ -186,7 +179,7 @@ public static class UpdatePackage
         }
     }
 
-    /// <summary>更新器的计划文件：告诉新版本「等谁退出、覆盖哪里」。</summary>
+    /// <remarks>Tells the relaunched process which pid to wait on and which directory to replace.</remarks>
     public sealed record Plan(int ParentProcessId, string InstallDirectory, string PackageDirectory, string LogPath)
     {
         public static Plan Read(string path)
