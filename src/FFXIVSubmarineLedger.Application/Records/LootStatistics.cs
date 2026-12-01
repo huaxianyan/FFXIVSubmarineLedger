@@ -32,8 +32,10 @@ public sealed record LootStatisticsSubmarine(Guid? SubmarineId, int RecordCount,
 /// <param name="FirstDate">Earliest record date.</param>
 /// <param name="LastDate">Latest record date.</param>
 /// <param name="AveragePerDay">Per day = total / operating days.</param>
-/// <param name="AveragePerMonth">Per month = total / calendar months spanned.</param>
-/// <param name="AveragePerYear">Per year = total / calendar years spanned.</param>
+/// <param name="AveragePerMonth">Per month = total / calendar months spanned; null until the span
+/// reaches one full natural month (a few days of data would make the figure meaningless).</param>
+/// <param name="AveragePerYear">Per year = total / calendar years spanned; null until the span
+/// reaches one full natural year.</param>
 /// <param name="ItemsByValue">Item shares, value descending.</param>
 /// <param name="ByCharacter">Character shares, value descending.</param>
 /// <param name="BySubmarine">Submarine shares, value descending.</param>
@@ -45,8 +47,8 @@ public sealed record LootStatisticsSnapshot(
     DateOnly? FirstDate,
     DateOnly? LastDate,
     double AveragePerDay,
-    double AveragePerMonth,
-    double AveragePerYear,
+    double? AveragePerMonth,
+    double? AveragePerYear,
     IReadOnlyList<LootStatisticsItem> ItemsByValue,
     IReadOnlyList<LootStatisticsCharacter> ByCharacter,
     IReadOnlyList<LootStatisticsSubmarine> BySubmarine);
@@ -64,7 +66,7 @@ public static class LootStatistics
         ArgumentNullException.ThrowIfNull(records);
 
         if (records.Count == 0)
-            return new LootStatisticsSnapshot(0, 0, 0, 0, null, null, 0, 0, 0, [], [], []);
+            return new LootStatisticsSnapshot(0, 0, 0, 0, null, null, 0, null, null, [], [], []);
 
         long total = records.Sum(x => x.TotalValue);
         DateOnly first = records.Min(x => x.Date);
@@ -73,6 +75,12 @@ public static class LootStatistics
         int operatingDays = last.DayNumber - first.DayNumber + 1;
         int months = ((last.Year * 12) + last.Month) - ((first.Year * 12) + first.Month) + 1;
         int years = last.Year - first.Year + 1;
+
+        // A natural month means the same day next month: monthly and yearly averages only mean
+        // something once the span has actually covered one. AddMonths clamps month-end dates
+        // (Jan 31 + 1 month = Feb 28), which is the intended "one month later" reading.
+        bool hasFullMonth = last >= first.AddMonths(1);
+        bool hasFullYear = last >= first.AddYears(1);
 
         // Aggregate by ItemId: the same item is spelled differently per language, so the name is not a key.
         var items = records
@@ -116,8 +124,8 @@ public static class LootStatistics
             first,
             last,
             (double)total / operatingDays,
-            (double)total / months,
-            (double)total / years,
+            hasFullMonth ? (double)total / months : null,
+            hasFullYear ? (double)total / years : null,
             items,
             byCharacter,
             bySubmarine);

@@ -156,6 +156,8 @@
   "stats.perDay": "日平均",
   "stats.perMonth": "月平均",
   "stats.perYear": "年平均",
+  "stats.underOneMonth": "1か月未満",
+  "stats.underOneYear": "1年未満",
   "stats.trendDay": "日別の収益推移",
   "stats.trendMonth": "月別の収益推移",
   "stats.trendWindowDay": "直近 {0} 日のみ表示（他の数値は全期間）",

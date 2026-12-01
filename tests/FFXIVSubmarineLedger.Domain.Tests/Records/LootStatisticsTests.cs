@@ -31,8 +31,26 @@ public sealed class LootStatisticsTests
         Assert.Equal(16000, stats.TotalValue);
         Assert.Equal(10, stats.OperatingDays);
         Assert.Equal(1600, stats.AveragePerDay);
-        Assert.Equal(16000, stats.AveragePerMonth);
-        Assert.Equal(16000, stats.AveragePerYear);
+
+        // Under one natural month: monthly and yearly averages stay hidden.
+        Assert.Null(stats.AveragePerMonth);
+        Assert.Null(stats.AveragePerYear);
+    }
+
+    [Fact]
+    public void Compute_ShowsMonthlyAverageAfterOneFullMonth()
+    {
+        // Jan 1 to Feb 1 is exactly one natural month, spanning 2 calendar months.
+        var records = new List<LootRecord>
+        {
+            Record(new DateOnly(2026, 1, 1), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2026, 2, 1), ("沈没船の指輪", 8000, 1)),
+        };
+
+        LootStatisticsSnapshot stats = LootStatistics.Compute(records);
+
+        Assert.Equal(16000 / 2.0, stats.AveragePerMonth!.Value, precision: 6);
+        Assert.Null(stats.AveragePerYear);
     }
 
     [Fact]
@@ -46,9 +64,41 @@ public sealed class LootStatisticsTests
 
         LootStatisticsSnapshot stats = LootStatistics.Compute(records);
 
-        // 2025-11 through 2026-02 is 4 calendar months across 2 calendar years.
-        Assert.Equal(16000 / 4.0, stats.AveragePerMonth, precision: 6);
-        Assert.Equal(8000, stats.AveragePerYear);
+        // 2025-11 through 2026-02 is 4 calendar months; under a year, so no yearly average.
+        Assert.Equal(16000 / 4.0, stats.AveragePerMonth!.Value, precision: 6);
+        Assert.Null(stats.AveragePerYear);
+    }
+
+    [Fact]
+    public void Compute_ShowsYearlyAverageAfterOneFullYear()
+    {
+        var records = new List<LootRecord>
+        {
+            Record(new DateOnly(2025, 11, 20), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2026, 11, 20), ("沈没船の指輪", 8000, 1)),
+        };
+
+        LootStatisticsSnapshot stats = LootStatistics.Compute(records);
+
+        // Exactly one natural year across 2 calendar years. 2025-11 through 2026-11 is
+        // 13 calendar months by the inclusive span rule.
+        Assert.Equal(8000, stats.AveragePerYear!.Value);
+        Assert.Equal(16000 / 13.0, stats.AveragePerMonth!.Value, precision: 6);
+    }
+
+    [Fact]
+    public void Compute_HidesYearlyAverageJustShortOfAYear()
+    {
+        var records = new List<LootRecord>
+        {
+            Record(new DateOnly(2025, 11, 20), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2026, 11, 19), ("沈没船の指輪", 8000, 1)),
+        };
+
+        LootStatisticsSnapshot stats = LootStatistics.Compute(records);
+
+        Assert.Null(stats.AveragePerYear);
+        Assert.NotNull(stats.AveragePerMonth);
     }
 
     [Fact]

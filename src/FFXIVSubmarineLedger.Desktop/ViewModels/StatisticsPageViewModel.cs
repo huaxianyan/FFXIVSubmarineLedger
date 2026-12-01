@@ -178,10 +178,16 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
         TotalDetailLabel = GilDetail(stats.TotalValue);
         AveragePerDayLabel = GilCompact(stats.AveragePerDay);
         AveragePerDayDetailLabel = GilDetail(stats.AveragePerDay);
-        AveragePerMonthLabel = GilCompact(stats.AveragePerMonth);
-        AveragePerMonthDetailLabel = GilDetail(stats.AveragePerMonth);
-        AveragePerYearLabel = GilCompact(stats.AveragePerYear);
-        AveragePerYearDetailLabel = GilDetail(stats.AveragePerYear);
+        // Averages over less than one natural month/year say nothing about income rate, so the
+        // figure stays blank and the secondary line explains why.
+        AveragePerMonthLabel = stats.AveragePerMonth is { } month ? GilCompact(month) : "—";
+        AveragePerMonthDetailLabel = stats.AveragePerMonth is { } monthValue
+            ? GilDetail(monthValue)
+            : Loc.Get("stats.underOneMonth");
+        AveragePerYearLabel = stats.AveragePerYear is { } year ? GilCompact(year) : "—";
+        AveragePerYearDetailLabel = stats.AveragePerYear is { } yearValue
+            ? GilDetail(yearValue)
+            : Loc.Get("stats.underOneYear");
 
         SpanLabel = stats.RecordCount == 0
             ? Loc.Get("stats.noRecords")

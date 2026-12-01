@@ -156,6 +156,8 @@
   "stats.perDay": "日均",
   "stats.perMonth": "月均",
   "stats.perYear": "年均",
+  "stats.underOneMonth": "不足一个月",
+  "stats.underOneYear": "不足一年",
   "stats.trendDay": "每日收益走势",
   "stats.trendMonth": "每月收益走势",
   "stats.trendWindowDay": "只画最近 {0} 天，其余数字仍是全部记录",
