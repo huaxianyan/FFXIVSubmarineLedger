@@ -8,6 +8,7 @@ using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FFXIVSubmarineLedger.Application.Abstractions;
+using FFXIVSubmarineLedger.Application.Characters;
 using FFXIVSubmarineLedger.Application.Localization;
 using FFXIVSubmarineLedger.Application.Names;
 using FFXIVSubmarineLedger.Application.Records;
@@ -26,6 +27,7 @@ namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 public sealed partial class RecordsPageViewModel : ObservableObject
 {
     private readonly Func<TopLevel?> _topLevelProvider;
+    private readonly CharacterService _characterService;
     private readonly ILootRecordRepository _records;
     private readonly ISubmarineRepository _submarines;
     private readonly Lazy<ItemCatalog> _catalog;
@@ -47,12 +49,14 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     public RecordsPageViewModel(
         Func<TopLevel?> topLevelProvider,
         CharacterManagerViewModel characters,
+        CharacterService characterService,
         ILootRecordRepository records,
         ISubmarineRepository submarines,
         Lazy<ItemCatalog> catalog,
         ChatLogDump chatDump)
     {
         _topLevelProvider = topLevelProvider;
+        _characterService = characterService;
         _records = records;
         _submarines = submarines;
         _catalog = catalog;
@@ -203,6 +207,26 @@ public sealed partial class RecordsPageViewModel : ObservableObject
 
     [RelayCommand]
     private Task PickFile() => PickFileAsync();
+
+    [RelayCommand]
+    private async Task OpenManualAddAsync()
+    {
+        if (_topLevelProvider() is not Window owner)
+            return;
+
+        var dialog = new Views.ManualAddWindow
+        {
+            DataContext = new ManualAddViewModel(_characterService, _submarines, _records, _catalog),
+        };
+
+        if (dialog.DataContext is ManualAddViewModel viewModel)
+        {
+            viewModel.CloseRequested += (_, _) => dialog.Close();
+            await viewModel.LoadAsync().ConfigureAwait(true);
+        }
+
+        await dialog.ShowDialog(owner).ConfigureAwait(true);
+    }
 
     [RelayCommand]
     private void Clear()

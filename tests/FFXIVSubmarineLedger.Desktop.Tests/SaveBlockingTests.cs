@@ -22,6 +22,7 @@ public sealed class SaveBlockingTests
             () => null,
             new CharacterManagerViewModel(
                 Sample.Characters, Sample.Roster, Sample.SubmarineRepository, Sample.RecordRepository, () => null),
+            Sample.Characters,
             Sample.RecordRepository,
             Sample.SubmarineRepository,
             new Lazy<ItemCatalog>(() => ItemCatalog.Load()),

@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:FFXIVSubmarineLedger.Desktop.Localization"
+        xmlns:views="clr-namespace:FFXIVSubmarineLedger.Desktop.Views"
+        x:Class="FFXIVSubmarineLedger.Desktop.Views.ManualAddWindow"
+        Width="760" Height="660"
+        MinWidth="640" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Title="{loc:Tr manual.title}">
+    <views:ManualAddView />
+</Window>

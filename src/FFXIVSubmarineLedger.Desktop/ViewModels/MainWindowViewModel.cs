@@ -28,6 +28,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Records = new RecordsPageViewModel(
             topLevelProvider,
             Characters,
+            composition.Characters,
             composition.Records,
             composition.Submarines,
             composition.CatalogSource,

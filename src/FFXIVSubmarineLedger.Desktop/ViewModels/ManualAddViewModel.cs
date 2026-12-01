@@ -1,0 +1,285 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using FFXIVSubmarineLedger.Application.Abstractions;
+using FFXIVSubmarineLedger.Application.Characters;
+using FFXIVSubmarineLedger.Application.Localization;
+using FFXIVSubmarineLedger.Application.Records;
+using FFXIVSubmarineLedger.Domain.Catalog;
+using FFXIVSubmarineLedger.Domain.Characters;
+using FFXIVSubmarineLedger.Domain.Records;
+using FFXIVSubmarineLedger.Infrastructure.Catalog;
+
+namespace FFXIVSubmarineLedger.Desktop.ViewModels;
+
+/// <summary>
+/// Manual entry, for voyages the recognition path missed. Pick a character, then fill in each of
+/// their submarines; every submarine with lines becomes one record, matching how recognition saves.
+/// </summary>
+public sealed partial class ManualAddViewModel(
+    CharacterService characters,
+    ISubmarineRepository submarines,
+    ILootRecordRepository records,
+    Lazy<ItemCatalog> catalog) : ObservableObject
+{
+    public ObservableCollection<ManualCharacterOption> Characters { get; } = [];
+
+    public ObservableCollection<ManualSubmarineSection> Sections { get; } = [];
+
+    /// <summary>Catalog entries in display order; every row's picker shares this list.</summary>
+    public ObservableCollection<LootCatalogEntry> Items { get; } = [];
+
+    [ObservableProperty]
+    private ManualCharacterOption? _selectedCharacter;
+
+    /// <summary>DateTime, not DateTimeOffset: CalendarDatePicker.SelectedDate is DateTime?.</summary>
+    [ObservableProperty]
+    private DateTime? _date = DateTime.Today;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatus))]
+    private string _statusMessage = string.Empty;
+
+    public bool HasStatus => StatusMessage.Length > 0;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TotalLabel))]
+    private bool _isBusy;
+
+    public bool HasCharacters => Characters.Count > 0;
+
+    public string TotalLabel
+    {
+        get
+        {
+            long total = Sections.Sum(x => x.Subtotal);
+            return Loc.Format("manual.total", GilFormat.Full(total));
+        }
+    }
+
+    /// <summary>Raised with true after a successful save, false when the user cancels.</summary>
+    public event EventHandler<bool>? CloseRequested;
+
+    public async Task LoadAsync()
+    {
+        try
+        {
+            Items.Clear();
+            foreach (LootCatalogEntry entry in catalog.Value.Entries
+                         .OrderBy(x => x.DisplayName, StringComparer.CurrentCulture))
+                Items.Add(entry);
+
+            IReadOnlyList<Character> list = await characters.ListAsync(includeInactive: false).ConfigureAwait(true);
+
+            Characters.Clear();
+            foreach (Character character in list)
+                Characters.Add(new ManualCharacterOption(character.Id, character.DisplayName));
+
+            OnPropertyChanged(nameof(HasCharacters));
+
+            if (Characters.Count > 0)
+                SelectedCharacter = Characters[0];
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            StatusMessage = Loc.Format("manual.loadFailed", exception.Message);
+        }
+    }
+
+    partial void OnSelectedCharacterChanged(ManualCharacterOption? value)
+    {
+        // The submarine list belongs to the previous character; drop it before loading the new one.
+        _ = LoadSectionsAsync(value);
+    }
+
+    private async Task LoadSectionsAsync(ManualCharacterOption? character)
+    {
+        Sections.Clear();
+
+        if (character is null)
+            return;
+
+        try
+        {
+            IReadOnlyList<Submarine> owned = await submarines.ListAsync(character.Id).ConfigureAwait(true);
+
+            foreach (Submarine submarine in owned.OrderBy(x => x.SortOrder))
+                Sections.Add(new ManualSubmarineSection(submarine, Items, OnSectionChanged));
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            StatusMessage = Loc.Format("manual.loadFailed", exception.Message);
+        }
+
+        RaiseTotal();
+    }
+
+    private void OnSectionChanged()
+    {
+        RaiseTotal();
+    }
+
+    private void RaiseTotal() => OnPropertyChanged(nameof(TotalLabel));
+
+    [RelayCommand]
+    private void Cancel() => CloseRequested?.Invoke(this, false);
+
+    [RelayCommand]
+    private async Task SaveAsync()
+    {
+        if (SelectedCharacter is null)
+        {
+            StatusMessage = Loc.Get("manual.pickCharacter");
+            return;
+        }
+
+        List<ManualSubmarineSection> filled = [.. Sections.Where(x => x.HasLines)];
+
+        if (filled.Count == 0)
+        {
+            StatusMessage = Loc.Get("manual.nothingToSave");
+            return;
+        }
+
+        DateOnly date = DateOnly.FromDateTime(Date ?? DateTime.Today);
+
+        try
+        {
+            IsBusy = true;
+
+            List<LootRecord> pending = [.. filled.Select(section =>
+            {
+                LootRecord record = LootRecordFactory.Build(
+                    SelectedCharacter.Id,
+                    date,
+                    [.. section.Rows.Select(x => x.ToEntry())]);
+                record.SubmarineId = section.SubmarineId;
+                return record;
+            })];
+
+            // One batch, same as the recognition path: a mid-way failure books nothing.
+            await records.AddRangeAsync(pending).ConfigureAwait(true);
+
+            CloseRequested?.Invoke(this, true);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            StatusMessage = Loc.Format("manual.saveFailed", exception.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+}
+
+/// <summary>Character row in the picker.</summary>
+public sealed record ManualCharacterOption(Guid Id, string Label);
+
+/// <summary>One submarine and the lines the user typed under it.</summary>
+public sealed partial class ManualSubmarineSection(
+    Submarine submarine,
+    IReadOnlyList<LootCatalogEntry> items,
+    Action changed) : ObservableObject
+{
+    public Guid SubmarineId => submarine.Id;
+
+    public string Name => submarine.Name;
+
+    public ObservableCollection<ManualItemRow> Rows { get; } = [];
+
+    public bool HasLines => Rows.Any(x => x.IsFilled);
+
+    public bool IsEmpty => Rows.Count == 0;
+
+    public long Subtotal => Rows.Sum(x => x.Subtotal);
+
+    public string SubtotalLabel => GilFormat.Full(Subtotal);
+
+    [RelayCommand]
+    private void AddRow()
+    {
+        Rows.Add(new ManualItemRow(items, changed, Remove));
+        OnPropertyChanged(nameof(IsEmpty));
+        RaiseSubtotal();
+    }
+
+    private void Remove(ManualItemRow row)
+    {
+        Rows.Remove(row);
+        OnPropertyChanged(nameof(IsEmpty));
+        RaiseSubtotal();
+    }
+
+    private void RaiseSubtotal()
+    {
+        OnPropertyChanged(nameof(Subtotal));
+        OnPropertyChanged(nameof(SubtotalLabel));
+        changed();
+    }
+}
+
+/// <summary>One item line: which item, how many, whether HQ.</summary>
+public sealed partial class ManualItemRow(
+    IReadOnlyList<LootCatalogEntry> items,
+    Action changed,
+    Action<ManualItemRow> remove) : ObservableObject
+{
+    public IReadOnlyList<LootCatalogEntry> Items => items;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UnitPrice))]
+    [NotifyPropertyChangedFor(nameof(UnitPriceLabel))]
+    [NotifyPropertyChangedFor(nameof(SubtotalLabel))]
+    [NotifyPropertyChangedFor(nameof(IsFilled))]
+    private LootCatalogEntry? _selectedItem;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SubtotalLabel))]
+    [NotifyPropertyChangedFor(nameof(IsFilled))]
+    private int _quantity = 1;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UnitPrice))]
+    [NotifyPropertyChangedFor(nameof(UnitPriceLabel))]
+    [NotifyPropertyChangedFor(nameof(SubtotalLabel))]
+    private bool _isHighQuality;
+
+    /// <summary>HQ only exists for some items; the checkbox stays enabled otherwise.</summary>
+    public bool CanBeHq => SelectedItem?.CanBeHq ?? false;
+
+    public long UnitPrice => SelectedItem is null ? 0 : ShopPrice.For(SelectedItem.ShopPriceNq, IsHighQuality);
+
+    public string UnitPriceLabel => SelectedItem is null ? "—" : GilFormat.Full(UnitPrice);
+
+    public long Subtotal => (long)Quantity * UnitPrice;
+
+    public string SubtotalLabel => SelectedItem is null ? "—" : GilFormat.Full(Subtotal);
+
+    public bool IsFilled => SelectedItem is not null && Quantity > 0;
+
+    public LootEntryInput ToEntry() => new(
+        SelectedItem!.ItemId,
+        SelectedItem.CanonicalName,
+        Quantity,
+        IsHighQuality && CanBeHq,
+        UnitPrice,
+        false);
+
+    [RelayCommand]
+    private void Remove() => remove(this);
+
+    partial void OnQuantityChanged(int value) => changed();
+
+    partial void OnSelectedItemChanged(LootCatalogEntry? value)
+    {
+        OnPropertyChanged(nameof(CanBeHq));
+
+        if (value is { CanBeHq: false })
+            IsHighQuality = false;
+
+        changed();
+    }
+
+    partial void OnIsHighQualityChanged(bool value) => changed();
+}

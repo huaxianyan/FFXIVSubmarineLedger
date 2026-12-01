@@ -57,6 +57,8 @@
                         <Button Classes="accent" Content="{Binding WatchButtonLabel}"
                                 Command="{Binding ToggleWatchCommand}"
                                 ToolTip.Tip="{loc:Tr records.watchTip}" />
+                        <Button Content="{loc:Tr manual.open}" Command="{Binding OpenManualAddCommand}"
+                                ToolTip.Tip="{loc:Tr manual.openTip}" />
                     </StackPanel>
                 </StackPanel>
             </Grid>

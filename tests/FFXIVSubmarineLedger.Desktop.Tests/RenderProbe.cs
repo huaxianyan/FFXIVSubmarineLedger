@@ -113,6 +113,7 @@ public sealed class RenderProbe
         RecordsPageViewModel records = new(
             () => null,
             characters,
+            Sample.Characters,
             Sample.RecordRepository,
             Sample.SubmarineRepository,
             new Lazy<ItemCatalog>(() => catalog),
@@ -127,6 +128,79 @@ public sealed class RenderProbe
 
         Render(new Views.RecordsPageView { DataContext = records }, 1200, 900,
             Path.Combine(directory, $"{stem}-records.png"));
+
+        // Manual add: one section per submarine, a few filled lines, HQ toggled on a line that allows it.
+        var manual = new ManualAddViewModel(
+            Sample.Characters,
+            new FourSubmarines(Sample.Character.Id),
+            Sample.RecordRepository,
+            new Lazy<ItemCatalog>(() => catalog));
+        await manual.LoadAsync();
+
+        if (manual.Sections.Count >= 2)
+        {
+            ManualSubmarineSection first = manual.Sections[0];
+            first.AddRowCommand.Execute(null);
+            first.Rows[0].SelectedItem = catalog.Entries.First(x => x.CanBeHq);
+            first.Rows[0].Quantity = 3;
+            first.Rows[0].IsHighQuality = true;
+
+            first.AddRowCommand.Execute(null);
+            first.Rows[1].SelectedItem = catalog.Entries.Last(x => !x.CanBeHq);
+            first.Rows[1].Quantity = 12;
+
+            ManualSubmarineSection second = manual.Sections[1];
+            second.AddRowCommand.Execute(null);
+            second.Rows[0].SelectedItem = catalog.Entries.First(x => x.CanBeHq);
+            second.Rows[0].Quantity = 1;
+        }
+
+        Render(new Views.ManualAddView { DataContext = manual }, 760, 660,
+            Path.Combine(directory, $"{stem}-manual-add.png"));
+    }
+
+    /// <summary>Four submarines for the manual-add probe; the real limit is what one character can own.</summary>
+    private sealed class FourSubmarines(Guid characterId) : Application.Abstractions.ISubmarineRepository
+    {
+        private readonly List<Domain.Characters.Submarine> _all =
+        [
+            new() { Id = Guid.NewGuid(), CharacterId = characterId, Name = "Blackberry", SortOrder = 0 },
+            new() { Id = Guid.NewGuid(), CharacterId = characterId, Name = "Blueberry", SortOrder = 1 },
+            new() { Id = Guid.NewGuid(), CharacterId = characterId, Name = "Strawberry", SortOrder = 2 },
+            new() { Id = Guid.NewGuid(), CharacterId = characterId, Name = "Mulberry", SortOrder = 3 },
+        ];
+
+        public Task<IReadOnlyList<Domain.Characters.Submarine>> ListAsync(
+            Guid? owner = null, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<Domain.Characters.Submarine>>(_all);
+
+        public Task<Domain.Characters.Submarine?> FindByNameAsync(
+            Guid owner, string name, CancellationToken ct = default) =>
+            Task.FromResult(_all.FirstOrDefault(x => x.Name == name));
+
+        public Task AddAsync(Domain.Characters.Submarine submarine, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task UpdateAsync(Domain.Characters.Submarine submarine, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task DeleteAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task RenameAsync(
+            IReadOnlyList<Domain.Characters.SubmarineRename> renames, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task SaveOrderAsync(IReadOnlyList<Guid> orderedIds, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task SaveRosterAsync(
+            Domain.Characters.Character character,
+            bool updateCharacter,
+            IReadOnlyList<Guid> deletions,
+            IReadOnlyList<Domain.Characters.SubmarineRename> renames,
+            IReadOnlyList<Domain.Characters.Submarine> additions,
+            CancellationToken ct = default) =>
+            Task.CompletedTask;
     }
 
     private static LootRowViewModel LootRow(
