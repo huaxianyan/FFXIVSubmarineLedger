@@ -32,10 +32,12 @@ public sealed record LootStatisticsSubmarine(Guid? SubmarineId, int RecordCount,
 /// <param name="FirstDate">Earliest record date.</param>
 /// <param name="LastDate">Latest record date.</param>
 /// <param name="AveragePerDay">Per day = total / operating days.</param>
-/// <param name="AveragePerMonth">Per month = total / calendar months spanned; null until the span
-/// reaches one full natural month (a few days of data would make the figure meaningless).</param>
-/// <param name="AveragePerYear">Per year = total / calendar years spanned; null until the span
-/// reaches one full natural year.</param>
+/// <param name="AveragePerMonthExpected">Extrapolated from the current pace: total divided by the
+/// fraction of each month the range covers. Null until the span reaches one full natural month.</param>
+/// <param name="AveragePerYearExpected">Same extrapolation over years.</param>
+/// <param name="AveragePerMonthActual">Only complete natural months count, and only their own
+/// records: what the user actually earned per full month. Null until one month is complete.</param>
+/// <param name="AveragePerYearActual">Same restriction to complete natural years.</param>
 /// <param name="ItemsByValue">Item shares, value descending.</param>
 /// <param name="ByCharacter">Character shares, value descending.</param>
 /// <param name="BySubmarine">Submarine shares, value descending.</param>
@@ -47,8 +49,10 @@ public sealed record LootStatisticsSnapshot(
     DateOnly? FirstDate,
     DateOnly? LastDate,
     double AveragePerDay,
-    double? AveragePerMonth,
-    double? AveragePerYear,
+    double? AveragePerMonthExpected,
+    double? AveragePerYearExpected,
+    double? AveragePerMonthActual,
+    double? AveragePerYearActual,
     IReadOnlyList<LootStatisticsItem> ItemsByValue,
     IReadOnlyList<LootStatisticsCharacter> ByCharacter,
     IReadOnlyList<LootStatisticsSubmarine> BySubmarine);
@@ -60,26 +64,38 @@ public sealed record LootStatisticsSnapshot(
 /// </remarks>
 public static class LootStatistics
 {
+    /// <summary>Accuracy of a one-year extrapolation drops fast below this; see <see cref="Compute" />.</summary>
+    private const int MinDaysForYearEstimate = 45;
+
     public static LootStatisticsSnapshot Compute(IReadOnlyList<LootRecord> records)
     {
         ArgumentNullException.ThrowIfNull(records);
 
         if (records.Count == 0)
-            return new LootStatisticsSnapshot(0, 0, 0, 0, null, null, 0, null, null, [], [], []);
+            return new LootStatisticsSnapshot(0, 0, 0, 0, null, null, 0, null, null, null, null, [], [], []);
 
         long total = records.Sum(x => x.TotalValue);
         DateOnly first = records.Min(x => x.Date);
         DateOnly last = records.Max(x => x.Date);
 
         int operatingDays = last.DayNumber - first.DayNumber + 1;
-        int months = ((last.Year * 12) + last.Month) - ((first.Year * 12) + first.Month) + 1;
-        int years = last.Year - first.Year + 1;
 
-        // A natural month means the same day next month: monthly and yearly averages only mean
-        // something once the span has actually covered one. AddMonths clamps month-end dates
-        // (Jan 31 + 1 month = Feb 28), which is the intended "one month later" reading.
+        // Counting each touched month as one charged four days of October as a whole month and
+        // deflated the average. A partial month now contributes only the fraction of it covered.
+        double months = FractionalMonths(first, last);
+        double years = FractionalYears(first, last);
+
+        // A natural month means the same day next month: the monthly estimate needs the span to
+        // cover one. AddMonths clamps month-end dates (Jan 31 + 1 month = Feb 28), which is the
+        // intended "one month later" reading.
         bool hasFullMonth = last >= first.AddMonths(1);
-        bool hasFullYear = last >= first.AddYears(1);
+
+        // The yearly estimate is extrapolation, not history: 45 days is enough of a pace to
+        // extrapolate from, and waiting a full year would leave the card empty for most users.
+        bool hasYearEstimate = operatingDays >= MinDaysForYearEstimate;
+
+        (int Count, long Value) actualMonths = CompleteMonths(records, first, last);
+        (int Count, long Value) actualYears = CompleteYears(records, first, last);
 
         // Aggregate by ItemId: the same item is spelled differently per language, so the name is not a key.
         var items = records
@@ -123,10 +139,111 @@ public static class LootStatistics
             first,
             last,
             (double)total / operatingDays,
-            hasFullMonth ? (double)total / months : null,
-            hasFullYear ? (double)total / years : null,
+            hasFullMonth ? total / months : null,
+            hasYearEstimate ? total / years : null,
+            actualMonths.Count == 0 ? null : (double)actualMonths.Value / actualMonths.Count,
+            actualYears.Count == 0 ? null : (double)actualYears.Value / actualYears.Count,
             items,
             byCharacter,
             bySubmarine);
+    }
+
+    /// <summary>Months fully inside the range, and what was earned inside them.</summary>
+    private static (int Count, long Value) CompleteMonths(
+        IReadOnlyList<LootRecord> records,
+        DateOnly first,
+        DateOnly last)
+    {
+        Dictionary<(int Year, int Month), long> byMonth = records
+            .GroupBy(x => (x.Date.Year, x.Date.Month))
+            .ToDictionary(group => group.Key, group => group.Sum(x => x.TotalValue));
+
+        int count = 0;
+        long value = 0;
+
+        for (var cursor = new DateOnly(first.Year, first.Month, 1); cursor <= last; cursor = cursor.AddMonths(1))
+        {
+            var monthEnd = new DateOnly(cursor.Year, cursor.Month, DateTime.DaysInMonth(cursor.Year, cursor.Month));
+
+            if (cursor >= first && monthEnd <= last)
+            {
+                count++;
+                value += byMonth.GetValueOrDefault((cursor.Year, cursor.Month));
+            }
+        }
+
+        return (count, value);
+    }
+
+    /// <summary>Years fully inside the range, and what was earned inside them.</summary>
+    private static (int Count, long Value) CompleteYears(
+        IReadOnlyList<LootRecord> records,
+        DateOnly first,
+        DateOnly last)
+    {
+        Dictionary<int, long> byYear = records
+            .GroupBy(x => x.Date.Year)
+            .ToDictionary(group => group.Key, group => group.Sum(x => x.TotalValue));
+
+        int count = 0;
+        long value = 0;
+
+        for (int year = first.Year; year <= last.Year; year++)
+        {
+            var yearStart = new DateOnly(year, 1, 1);
+            var yearEnd = new DateOnly(year, 12, 31);
+
+            if (yearStart >= first && yearEnd <= last)
+            {
+                count++;
+                value += byYear.GetValueOrDefault(year);
+            }
+        }
+
+        return (count, value);
+    }
+
+    /// <summary>
+    /// Months covered between two dates, counting a whole month as 1 and a partial month as the
+    /// fraction of it the range actually covers.
+    /// </summary>
+    private static double FractionalMonths(DateOnly first, DateOnly last)
+    {
+        double total = 0;
+        var cursor = new DateOnly(first.Year, first.Month, 1);
+
+        while (cursor <= last)
+        {
+            int daysInMonth = DateTime.DaysInMonth(cursor.Year, cursor.Month);
+            var monthEnd = new DateOnly(cursor.Year, cursor.Month, daysInMonth);
+
+            DateOnly from = first > cursor ? first : cursor;
+            DateOnly to = last < monthEnd ? last : monthEnd;
+
+            total += (double)(to.DayNumber - from.DayNumber + 1) / daysInMonth;
+            cursor = monthEnd.AddDays(1);
+        }
+
+        return total;
+    }
+
+    /// <summary>Years covered, with partial years weighted by the days they actually cover.</summary>
+    private static double FractionalYears(DateOnly first, DateOnly last)
+    {
+        double total = 0;
+
+        for (int year = first.Year; year <= last.Year; year++)
+        {
+            var yearStart = new DateOnly(year, 1, 1);
+            var yearEnd = new DateOnly(year, 12, 31);
+
+            DateOnly from = first > yearStart ? first : yearStart;
+            DateOnly to = last < yearEnd ? last : yearEnd;
+
+            int daysInYear = yearEnd.DayNumber - yearStart.DayNumber + 1;
+            total += (double)(to.DayNumber - from.DayNumber + 1) / daysInYear;
+        }
+
+        return total;
     }
 }

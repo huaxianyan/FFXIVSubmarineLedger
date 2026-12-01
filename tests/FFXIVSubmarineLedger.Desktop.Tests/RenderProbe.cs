@@ -47,6 +47,23 @@ public sealed class RenderProbe
         Render(new Views.StatisticsPageView { DataContext = statistics }, 1200, 1400,
             Path.Combine(directory, $"{stem}-statistics.png"));
 
+        // The two average modes differ only when the range has a complete month with its own loot.
+        var span = new MonthSpanRecords();
+        var expected = new StatisticsPageViewModel(
+            span, Sample.SubmarineRepository, Sample.Characters, () => null,
+            new Lazy<ItemCatalog>(() => ItemCatalog.Load()));
+        await expected.LoadAsync();
+        Render(new Views.StatisticsPageView { DataContext = expected }, 1200, 760,
+            Path.Combine(directory, $"{stem}-statistics-expected.png"));
+
+        var actual = new StatisticsPageViewModel(
+            span, Sample.SubmarineRepository, Sample.Characters, () => null,
+            new Lazy<ItemCatalog>(() => ItemCatalog.Load()));
+        await actual.LoadAsync();
+        actual.IsExpectedMode = false;
+        Render(new Views.StatisticsPageView { DataContext = actual }, 1200, 760,
+            Path.Combine(directory, $"{stem}-statistics-actual.png"));
+
         // Full window title bar: at 960 minimum width, do the character/submarine/date buttons fit?
         var shell = new MainWindowViewModel(ApplicationComposition.Create(), () => null);
         shell.ShowStatisticsCommand.Execute(null);
@@ -161,6 +178,63 @@ public sealed class RenderProbe
 
         Render(new Views.ManualAddView { DataContext = manual }, 760, 660,
             Path.Combine(directory, $"{stem}-manual-add.png"));
+    }
+
+    /// <summary>35 days across three months, like a first-month user: only November is complete.</summary>
+    private sealed class MonthSpanRecords : FFXIVSubmarineLedger.Application.Abstractions.ILootRecordRepository
+    {
+        private static readonly List<Domain.Records.LootRecord> Data = Build();
+
+        private static List<Domain.Records.LootRecord> Build()
+        {
+            var records = new List<Domain.Records.LootRecord>();
+
+            for (var day = new DateOnly(2026, 10, 28); day <= new DateOnly(2026, 12, 1); day = day.AddDays(1))
+            {
+                // October and December days earn more than November's, so the two modes differ.
+                int unitPrice = day.Month == 11 ? 35713 : 61000;
+
+                records.Add(new Domain.Records.LootRecord
+                {
+                    CharacterId = Sample.Character.Id,
+                    Date = day,
+                    Items =
+                    [
+                        new Domain.Records.LootItem
+                        {
+                            ItemId = 22500,
+                            ItemName = "沈没船の高級首飾り",
+                            Quantity = 13,
+                            UnitPrice = unitPrice,
+                        },
+                    ],
+                });
+            }
+
+            return records;
+        }
+
+        public Task<IReadOnlyList<Domain.Records.LootRecord>> ListAsync(
+            DateOnly? from = null, DateOnly? to = null, Guid? characterId = null, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<Domain.Records.LootRecord>>(Data);
+
+        public Task<Domain.Records.LootRecord?> FindAsync(Guid id, CancellationToken ct = default) =>
+            Task.FromResult<Domain.Records.LootRecord?>(null);
+
+        public Task AddAsync(Domain.Records.LootRecord record, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task AddRangeAsync(
+            IReadOnlyList<Domain.Records.LootRecord> records, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task<int> CountByCharacterAsync(Guid characterId, CancellationToken ct = default) =>
+            Task.FromResult(0);
+
+        public Task<int> CountBySubmarineAsync(Guid submarineId, CancellationToken ct = default) =>
+            Task.FromResult(0);
+
+        public Task DeleteAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;
     }
 
     private sealed class NoIconSource : Desktop.Services.IItemIconSource

@@ -19,7 +19,7 @@ public sealed class LootStatisticsTests
     [Fact]
     public void Compute_DividesByTheCalendarSpanNotByRecordCount()
     {
-        // One record on Jan 1 and one on Jan 10: span 10 days, 1 calendar month.
+        // Jan 1 to Jan 10: 10 days, under one natural month.
         var records = new List<LootRecord>
         {
             Record(new DateOnly(2026, 1, 1), ("沈没船の指輪", 8000, 1)),
@@ -31,16 +31,17 @@ public sealed class LootStatisticsTests
         Assert.Equal(16000, stats.TotalValue);
         Assert.Equal(10, stats.OperatingDays);
         Assert.Equal(1600, stats.AveragePerDay);
-
-        // Under one natural month: monthly and yearly averages stay hidden.
-        Assert.Null(stats.AveragePerMonth);
-        Assert.Null(stats.AveragePerYear);
+        Assert.Null(stats.AveragePerMonthExpected);
+        Assert.Null(stats.AveragePerYearExpected);
+        Assert.Null(stats.AveragePerMonthActual);
+        Assert.Null(stats.AveragePerYearActual);
     }
 
     [Fact]
-    public void Compute_ShowsMonthlyAverageAfterOneFullMonth()
+    public void Compute_ShowsMonthlyEstimateAfterOneFullMonth()
     {
-        // Jan 1 to Feb 1 is exactly one natural month, spanning 2 calendar months.
+        // Jan 1 to Feb 1: all of January plus one day of February. The partial month counts as
+        // 1/28 of a month, not as a whole one.
         var records = new List<LootRecord>
         {
             Record(new DateOnly(2026, 1, 1), ("沈没船の指輪", 8000, 1)),
@@ -49,8 +50,72 @@ public sealed class LootStatisticsTests
 
         LootStatisticsSnapshot stats = LootStatistics.Compute(records);
 
-        Assert.Equal(16000 / 2.0, stats.AveragePerMonth!.Value, precision: 6);
-        Assert.Null(stats.AveragePerYear);
+        Assert.Equal(16000 / (1 + 1.0 / 28), stats.AveragePerMonthExpected!.Value, precision: 6);
+
+        // 32 days: still short of the yearly estimate's 45-day floor.
+        Assert.Null(stats.AveragePerYearExpected);
+    }
+
+    [Fact]
+    public void Compute_WeightsPartialMonthsByDaysCovered()
+    {
+        // 2026-10-28 to 2026-12-01: 4 days of October, all of November, 1 day of December.
+        // Charging those as three whole months understated the estimate by a wide margin.
+        var records = new List<LootRecord>
+        {
+            Record(new DateOnly(2026, 10, 28), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2026, 11, 15), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2026, 12, 1), ("沈没船の指輪", 8000, 1)),
+        };
+
+        LootStatisticsSnapshot stats = LootStatistics.Compute(records);
+
+        double months = (4.0 / 31) + 1 + (1.0 / 31);
+        Assert.Equal(24000 / months, stats.AveragePerMonthExpected!.Value, precision: 6);
+
+        // Only November is a complete month, so the actual figure is November's own total.
+        Assert.Equal(8000, stats.AveragePerMonthActual!.Value, precision: 6);
+
+        // Neither a complete year, nor even 45 days of data.
+        Assert.Null(stats.AveragePerYearExpected);
+        Assert.Null(stats.AveragePerYearActual);
+    }
+
+    [Fact]
+    public void Compute_YearlyEstimateStartsAtFortyFiveDays()
+    {
+        var fortyFour = new List<LootRecord>
+        {
+            Record(new DateOnly(2026, 1, 1), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2026, 2, 13), ("沈没船の指輪", 8000, 1)),
+        };
+
+        var fortyFive = new List<LootRecord>
+        {
+            Record(new DateOnly(2026, 1, 1), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2026, 2, 14), ("沈没船の指輪", 8000, 1)),
+        };
+
+        Assert.Equal(44, LootStatistics.Compute(fortyFour).OperatingDays);
+        Assert.Null(LootStatistics.Compute(fortyFour).AveragePerYearExpected);
+
+        Assert.Equal(45, LootStatistics.Compute(fortyFive).OperatingDays);
+        Assert.NotNull(LootStatistics.Compute(fortyFive).AveragePerYearExpected);
+    }
+
+    [Fact]
+    public void Compute_YearlyEstimateTracksTheDailyPace()
+    {
+        // The estimate is total / fractional years, which is the daily pace times 365.
+        var records = new List<LootRecord>
+        {
+            Record(new DateOnly(2026, 1, 1), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2026, 6, 1), ("沈没船の指輪", 8000, 1)),
+        };
+
+        LootStatisticsSnapshot stats = LootStatistics.Compute(records);
+
+        Assert.Equal(stats.AveragePerDay * 365, stats.AveragePerYearExpected!.Value, precision: 6);
     }
 
     [Fact]
@@ -59,46 +124,39 @@ public sealed class LootStatisticsTests
         var records = new List<LootRecord>
         {
             Record(new DateOnly(2025, 11, 20), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2025, 12, 15), ("沈没船の指輪", 8000, 1)),
             Record(new DateOnly(2026, 2, 5), ("沈没船の指輪", 8000, 1)),
         };
 
         LootStatisticsSnapshot stats = LootStatistics.Compute(records);
 
-        // 2025-11 through 2026-02 is 4 calendar months; under a year, so no yearly average.
-        Assert.Equal(16000 / 4.0, stats.AveragePerMonth!.Value, precision: 6);
-        Assert.Null(stats.AveragePerYear);
+        // 11 days of November, all of December and January, 5 days of February.
+        double months = (11.0 / 30) + 1 + 1 + (5.0 / 28);
+        Assert.Equal(24000 / months, stats.AveragePerMonthExpected!.Value, precision: 6);
+
+        // 78 days clears the yearly estimate floor.
+        double years = (42.0 / 365) + (36.0 / 365);
+        Assert.Equal(24000 / years, stats.AveragePerYearExpected!.Value, precision: 6);
+
+        // December and January are complete; only December has records.
+        Assert.Equal(4000, stats.AveragePerMonthActual!.Value, precision: 6);
+        Assert.Null(stats.AveragePerYearActual);
     }
 
     [Fact]
-    public void Compute_ShowsYearlyAverageAfterOneFullYear()
+    public void Compute_ActualYearlyAverageNeedsACompleteYear()
     {
         var records = new List<LootRecord>
         {
-            Record(new DateOnly(2025, 11, 20), ("沈没船の指輪", 8000, 1)),
-            Record(new DateOnly(2026, 11, 20), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2025, 1, 1), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2025, 12, 31), ("沈没船の指輪", 8000, 1)),
+            Record(new DateOnly(2026, 6, 1), ("沈没船の指輪", 8000, 1)),
         };
 
         LootStatisticsSnapshot stats = LootStatistics.Compute(records);
 
-        // Exactly one natural year across 2 calendar years. 2025-11 through 2026-11 is
-        // 13 calendar months by the inclusive span rule.
-        Assert.Equal(8000, stats.AveragePerYear!.Value);
-        Assert.Equal(16000 / 13.0, stats.AveragePerMonth!.Value, precision: 6);
-    }
-
-    [Fact]
-    public void Compute_HidesYearlyAverageJustShortOfAYear()
-    {
-        var records = new List<LootRecord>
-        {
-            Record(new DateOnly(2025, 11, 20), ("沈没船の指輪", 8000, 1)),
-            Record(new DateOnly(2026, 11, 19), ("沈没船の指輪", 8000, 1)),
-        };
-
-        LootStatisticsSnapshot stats = LootStatistics.Compute(records);
-
-        Assert.Null(stats.AveragePerYear);
-        Assert.NotNull(stats.AveragePerMonth);
+        // 2025 is complete; 2026 stops in June.
+        Assert.Equal(16000, stats.AveragePerYearActual!.Value, precision: 6);
     }
 
     [Fact]

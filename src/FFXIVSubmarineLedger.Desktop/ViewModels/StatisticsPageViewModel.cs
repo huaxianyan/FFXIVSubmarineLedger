@@ -85,6 +85,26 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     [ObservableProperty]
     private string _averagePerYearLabel = "0";
 
+    /// <summary>Card titles follow the mode: estimates at the current pace, or actual full months.</summary>
+    [ObservableProperty]
+    private string _monthAverageTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _yearAverageTitle = string.Empty;
+
+    /// <summary>true shows extrapolated averages; false shows real ones over complete months.</summary>
+    [ObservableProperty]
+    private bool _isExpectedMode = true;
+
+    [ObservableProperty]
+    private double? _averagePerMonthValue;
+
+    [ObservableProperty]
+    private double? _averagePerYearValue;
+
+    /// <summary>Kept so switching modes re-reads the same snapshot instead of recomputing it.</summary>
+    private LootStatisticsSnapshot? _lastStatistics;
+
     [ObservableProperty]
     private string _spanLabel = string.Empty;
 
@@ -168,6 +188,49 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Blank plus a reason, rather than a misleading number: an estimate needs a month of pace, a
+    /// real average needs a complete month, and each says which one it is waiting for.
+    /// </summary>
+    private void ApplyAverageLabels()
+    {
+        MonthAverageTitle = Loc.Get(IsExpectedMode ? "stats.perMonthExpected" : "stats.perMonth");
+        YearAverageTitle = Loc.Get(IsExpectedMode ? "stats.perYearExpected" : "stats.perYear");
+
+        AveragePerMonthLabel = AveragePerMonthValue is { } month ? GilCompact(month) : "—";
+        AveragePerMonthDetailLabel = AveragePerMonthValue is { } monthValue
+            ? GilDetail(monthValue)
+            : Loc.Get(IsExpectedMode ? "stats.underOneMonth" : "stats.noFullMonth");
+
+        AveragePerYearLabel = AveragePerYearValue is { } year ? GilCompact(year) : "—";
+        AveragePerYearDetailLabel = AveragePerYearValue is { } yearValue
+            ? GilDetail(yearValue)
+            : Loc.Get(IsExpectedMode ? "stats.underFortyFiveDays" : "stats.noFullYear");
+    }
+
+    /// <summary>Inverse of <see cref="IsExpectedMode" />, so each radio button gets a settable flag.</summary>
+    public bool IsActualMode
+    {
+        get => !IsExpectedMode;
+        set => IsExpectedMode = !value;
+    }
+
+    partial void OnIsExpectedModeChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsActualMode));
+        RefreshAverageValues();
+        ApplyAverageLabels();
+    }
+
+    private void RefreshAverageValues()
+    {
+        if (_lastStatistics is not { } stats)
+            return;
+
+        AveragePerMonthValue = IsExpectedMode ? stats.AveragePerMonthExpected : stats.AveragePerMonthActual;
+        AveragePerYearValue = IsExpectedMode ? stats.AveragePerYearExpected : stats.AveragePerYearActual;
+    }
+
     private void ApplyFilter()
     {
         _filtered = Filter.Apply(_all);
@@ -178,16 +241,10 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
         TotalDetailLabel = GilDetail(stats.TotalValue);
         AveragePerDayLabel = GilCompact(stats.AveragePerDay);
         AveragePerDayDetailLabel = GilDetail(stats.AveragePerDay);
-        // Averages over less than one natural month/year say nothing about income rate, so the
-        // figure stays blank and the secondary line explains why.
-        AveragePerMonthLabel = stats.AveragePerMonth is { } month ? GilCompact(month) : "—";
-        AveragePerMonthDetailLabel = stats.AveragePerMonth is { } monthValue
-            ? GilDetail(monthValue)
-            : Loc.Get("stats.underOneMonth");
-        AveragePerYearLabel = stats.AveragePerYear is { } year ? GilCompact(year) : "—";
-        AveragePerYearDetailLabel = stats.AveragePerYear is { } yearValue
-            ? GilDetail(yearValue)
-            : Loc.Get("stats.underOneYear");
+        _lastStatistics = stats;
+        RefreshAverageValues();
+
+        ApplyAverageLabels();
 
         SpanLabel = stats.RecordCount == 0
             ? Loc.Get("stats.noRecords")

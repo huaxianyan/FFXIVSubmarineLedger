@@ -9,6 +9,14 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="28" Spacing="14">
 
+            <!-- Estimates extrapolate from the current pace; actuals only count complete natural months. -->
+            <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Right">
+                <RadioButton GroupName="AverageMode" IsChecked="{Binding IsExpectedMode}"
+                             Content="{loc:Tr stats.modeExpected}" />
+                <RadioButton GroupName="AverageMode" IsChecked="{Binding IsActualMode}"
+                             Content="{loc:Tr stats.modeActual}" />
+            </StackPanel>
+
             <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
                 <Border Grid.Column="0" Padding="16" CornerRadius="10" BorderThickness="1"
                         BorderBrush="#40808080" Background="#0A808080">
@@ -35,7 +43,7 @@
                 <Border Grid.Column="2" Padding="16" CornerRadius="10" BorderThickness="1"
                         BorderBrush="#40808080" Background="#0A808080">
                     <StackPanel Spacing="4">
-                        <TextBlock FontSize="12" Opacity="0.6" Text="{loc:Tr stats.perMonth}" />
+                        <TextBlock FontSize="12" Opacity="0.6" Text="{Binding MonthAverageTitle}" />
                         <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding AveragePerMonthLabel}" />
                         <TextBlock FontSize="11" Opacity="0.5"
                                    IsVisible="{Binding AveragePerMonthDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
@@ -46,7 +54,7 @@
                 <Border Grid.Column="3" Padding="16" CornerRadius="10" BorderThickness="1"
                         BorderBrush="#40808080" Background="#0A808080">
                     <StackPanel Spacing="4">
-                        <TextBlock FontSize="12" Opacity="0.6" Text="{loc:Tr stats.perYear}" />
+                        <TextBlock FontSize="12" Opacity="0.6" Text="{Binding YearAverageTitle}" />
                         <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding AveragePerYearLabel}" />
                         <TextBlock FontSize="11" Opacity="0.5"
                                    IsVisible="{Binding AveragePerYearDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
