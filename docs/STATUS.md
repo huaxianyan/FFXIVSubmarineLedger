@@ -2,9 +2,21 @@
 
 ## 当前主线
 
-v0.1.4 已发布（2026-11-28），收益按日志里的角色名归属、角色页可粘贴与整卡编辑艇名。识别、计价、备份、更新检查与多语言都可日常用。技术方案与后续事项在 `PLAN.md`（第 11 节是下一步），工程细则在 `ENGINEERING.md`，发布流程在 `../RELEASE.md`。
+v0.1.17 已发布（2026-12-01）：月均、年均再加显示门槛，不满一个自然月/年不计算。此前 v0.1.16 收了全库审查的数据安全项。识别、计价、备份、自动更新与多语言都可日常用。技术方案与后续事项在 `PLAN.md`（第 11 节是下一步），工程细则在 `ENGINEERING.md`，发布流程在 `../RELEASE.md`。
 
 近期工作重心：等真实收艇样本反馈，按「未命中」与「未标明艇」两类问题补词表和归属判定。
+
+## STATUS-025：月均年均门槛 + 发布说明全面整理（2026-12-01）
+
+- **月均/年均显示门槛**：用户要求不满一个月不算月均、不满一年不算年均，按自然年自然月计算。
+  - `LootStatisticsSnapshot.AveragePerMonth` / `AveragePerYear` 改 `double?`；判定 `last >= first.AddMonths(1)` / `AddYears(1)`，分母仍是含首尾的自然月/年数。
+  - 界面 `StatisticsPageViewModel.ApplyFilter`：无值时主值 `—`、副行「不足一个月 / 不足一年」（新键 `stats.underOneMonth`、`stats.underOneYear`，中/日）。
+  - 测试新增 `Compute_ShowsMonthlyAverageAfterOneFullMonth`、`Compute_ShowsYearlyAverageAfterOneFullYear`、`Compute_HidesYearlyAverageJustShortOfAYear`，并改断言「同月内月年均均为 null」。Domain 220 + Desktop 60。
+  - 注意既有口径含首尾月：2025-11-20 到 2026-11-20 算 13 个自然月、2 个自然年。
+- **发布说明整理**：用户指出历史 release note 废话多、口吻不严谨。重写 v0.1.0 ~ v0.1.17 共 18 份：删掉开发对话与待办（v0.1.13「下一步（等你确认）」、v0.1.12 讨论段）、去掉自我辩证与「我按…接的」这类口吻、清掉分号与多余破折号、加粗只留必要提示。
+  - 用技能脚本 `check_typography.py` / `check_clauses.py` / `check_style.py` 验收，均 0 issue。
+  - 已用 `gh release edit --notes-file` 把 17 个历史 Release 正文同步为整理后的版本。
+- 发布：v0.1.16、v0.1.17 两个 Release 均构建、打包、校验通过（`tools/verify-release.ps1` 自检通过）。
 
 ## STATUS-023：日期筛选的绑定类型与图标按钮（2026-11-29）
 
