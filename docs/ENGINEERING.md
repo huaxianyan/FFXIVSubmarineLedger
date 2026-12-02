@@ -62,7 +62,7 @@
 
 ## 界面与交互
 
-- 界面框架沿用同作者的 FFXIVConfigManager：`App.axaml` 只放 `FluentTheme` 与 `ViewLocator`，样式写在视图内；左侧 220 px 侧栏 + 「页头/内容/底部说明」；叠加色 `#0A808080` / `#40808080` / `#0E808080`。
+- 界面框架沿用同作者的 FFXIVConfigManager：`App.axaml` 只放 `FluentTheme` 与 `ViewLocator`，样式写在视图内；左侧 220 px 侧栏 + 「页头/内容/底部说明」；叠加色 `#0A808080` / `#40808080` / `#0E808080`。导航按 `Classes.nav="True"` 加 `Classes.active` 绑定当前页，页面切换靠 `IsVisible`，不用单独的导航控件。
 - **明细在「收艇记录」页，不在统计页**。**角色/艇筛选固定在标题栏**（`MainWindow` 那块，绑 `ActiveFilter`），收艇记录页与收益统计页各持一份 `RecordFilter`，样式一致、互不影响。别再往正文里塞筛选块。`ShellLayoutTests` 会断言筛选在标题栏、其他页没有筛选、导航顺序是「收艇记账 → 收益统计 → 收艇记录 → 角色管理 → 设置」（统计在明细之上）。
 - **两页各自加载数据**：`LedgerPageViewModel` 与 `StatisticsPageViewModel` 都从仓储自己读，不共享筛选结果——用户要求筛选互不牵连。
 - **收艇记录页每行的排版**：左起日期 → 两行块（上行艇名加粗、下行「角色 @ 服务器」）→ 物品明细 → 右端金额两行 → 删除按钮。角色行必须放得下完整名字，别用固定窄列（`LedgerLayoutTests` 会量宽度断言）。
