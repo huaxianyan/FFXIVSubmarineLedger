@@ -56,22 +56,6 @@ v0.1.19 已发布（2026-12-01）：月均年均分成期望与实际两套口�
   - 已用 `gh release edit --notes-file` 把 17 个历史 Release 正文同步为整理后的版本。
 - 发布：v0.1.16、v0.1.17 两个 Release 均构建、打包、校验通过（`tools/verify-release.ps1` 自检通过）。
 
-## STATUS-023：日期筛选的绑定类型与图标按钮（2026-11-29）
-
-- 用户打开日期范围时界面报 `System.InvalidCastException: Could not convert '2026.11.01 00:00:00' (System.DateTime) to System.Nullable`1[System.DateTimeOffset]`。
-- 根因：Avalonia 的 `CalendarDatePicker.SelectedDate` 是 `DateTime?`（`DatePicker` 才是 `DateTimeOffset?`），`RecordFilter` 按后者接的，绑定转换当场失败。
-- 修：`RangeStart` / `RangeEnd` 改 `DateTime?`，`Apply` 用 `DateOnly.FromDateTime(value)`；新增 `RecordFilterTests.CalendarPickerWritesStraightIntoTheFilter`（代码创建 `CalendarDatePicker`、绑定、赋值、断言筛选收到值）。
-- 用户随后要求把「全部日期」文字按钮换成日历图标、筛选生效时高亮：`Button.icon` 样式 + `Classes.active="{Binding HasRange}"`，`RangeLabel` 挪到 `ToolTip.Tip`。整窗渲染确认普通态/高亮态，高亮时数据也跟着筛（1229.6 万 / 29 天）。
-- Domain 212 + Desktop 52。
-
-## STATUS-023a：数据安全两连修（分支 fix/data-safety，2026-11-29）
-
-- 依全库代码审查（docs/review-2026-11-29.md）修最重的两条，分支已验收合并进 main。
-- **备份往返丢艇序**：`SqliteBackupStore` 导出读 `sort_order`、导入写回；`BackupSubmarine` 加可空 `SortOrder`（v2 备份没有该字段按 -1 兜底）。测试 `BackupRoundTripKeepsTheSubmarineOrder`（双库模拟换设备恢复），并临时改坏导入验证过测试能抓回归。
-- **删角色无确认无级联**：`SqliteCharacterRepository.DeleteAsync` 收进单事务按序删 loot_records → submarines → free_companies → characters；界面改两步确认（第一下按钮变「确认删除」并高亮，状态栏报出会带走的记录数与艇数，第二下才真删），删除失败显示在状态栏。测试：`PersistenceSmokeTests.DeletingACharacterTakesEverythingWithIt`、`CharacterDeleteTests` 两条。
-- 教训：**`git checkout <file>` 回滚临时改动时会把同文件的真修复一起带走**——中间出过一次，靠重新打 patch 恢复；临时改动用别的手段（如加环境变量开关）更安全。
-- Domain 214 + Desktop 54，0 警告。审查报告里的第 3 条（RosterEditor 事务）与第 4 条（N+1/假异步）留待下一轮。
-
 ## STATUS-024：全仓库注释整改（2026-11-30）
 
 - 按注释新规（默认不写、必须只用英文、只写为什么、顺手清理）扫全仓库 142 个文件、1704 行注释：
@@ -111,6 +95,22 @@ v0.1.19 已发布（2026-12-01）：月均年均分成期望与实际两套口�
 - **设置容错**（第 5 条）：`SqliteSettingsStore.LoadAsync` 捕获 `JsonException` 退回默认值，下次保存覆盖坏行；账本不连坐。测试：写入非 JSON 后 LoadAsync 返回默认。
 - 已合并进 main。审查余下：第 6 条（监听重放假设）、7（暂存目录泄漏）、8（停止监听延迟）为中等，11-16 轻微，未动。
 - Domain 217 + Desktop 54，0 警告。
+
+## STATUS-023a：数据安全两连修（分支 fix/data-safety，2026-11-29）
+
+- 依全库代码审查（docs/review-2026-11-29.md）修最重的两条，分支已验收合并进 main。
+- **备份往返丢艇序**：`SqliteBackupStore` 导出读 `sort_order`、导入写回；`BackupSubmarine` 加可空 `SortOrder`（v2 备份没有该字段按 -1 兜底）。测试 `BackupRoundTripKeepsTheSubmarineOrder`（双库模拟换设备恢复），并临时改坏导入验证过测试能抓回归。
+- **删角色无确认无级联**：`SqliteCharacterRepository.DeleteAsync` 收进单事务按序删 loot_records → submarines → free_companies → characters；界面改两步确认（第一下按钮变「确认删除」并高亮，状态栏报出会带走的记录数与艇数，第二下才真删），删除失败显示在状态栏。测试：`PersistenceSmokeTests.DeletingACharacterTakesEverythingWithIt`、`CharacterDeleteTests` 两条。
+- 教训：**`git checkout <file>` 回滚临时改动时会把同文件的真修复一起带走**——中间出过一次，靠重新打 patch 恢复；临时改动用别的手段（如加环境变量开关）更安全。
+- Domain 214 + Desktop 54，0 警告。审查报告里的第 3 条（RosterEditor 事务）与第 4 条（N+1/假异步）留待下一轮。
+
+## STATUS-023：日期筛选的绑定类型与图标按钮（2026-11-29）
+
+- 用户打开日期范围时界面报 `System.InvalidCastException: Could not convert '2026.11.01 00:00:00' (System.DateTime) to System.Nullable`1[System.DateTimeOffset]`。
+- 根因：Avalonia 的 `CalendarDatePicker.SelectedDate` 是 `DateTime?`（`DatePicker` 才是 `DateTimeOffset?`），`RecordFilter` 按后者接的，绑定转换当场失败。
+- 修：`RangeStart` / `RangeEnd` 改 `DateTime?`，`Apply` 用 `DateOnly.FromDateTime(value)`；新增 `RecordFilterTests.CalendarPickerWritesStraightIntoTheFilter`（代码创建 `CalendarDatePicker`、绑定、赋值、断言筛选收到值）。
+- 用户随后要求把「全部日期」文字按钮换成日历图标、筛选生效时高亮：`Button.icon` 样式 + `Classes.active="{Binding HasRange}"`，`RangeLabel` 挪到 `ToolTip.Tip`。整窗渲染确认普通态/高亮态，高亮时数据也跟着筛（1229.6 万 / 29 天）。
+- Domain 212 + Desktop 52。
 
 ## STATUS-022：日期范围筛选（2026-11-29）
 
@@ -223,17 +223,6 @@ v0.1.19 已发布（2026-12-01）：月均年均分成期望与实际两套口�
 - **新角色也能先填艇名**（用户反馈「新建角色不能填潜艇、新角色编辑也没有」）：添加区与编辑态都固定 4 个位置，占位「艇名 N（可留空）」；空位跳过，填了就在保存时新建，已有艇被清空名字则报错。`RosterSubmarine.Id` 为空即「新填」，`RosterEditor` 先校验全部再一次写入。
 - 新增测试：`OwnershipResolverTests`（8）、`SubmarineServiceTests`（4）、`CharacterPasteTests`（6）、解析器的角色名用例（4）、`NameMatcherTests` 改名沿用。Domain 184 + Desktop 31 全过；`RenderProbe` 加了角色页，重新渲染核对了记账页的「角色 + 艇」双下拉与摘要。
 
-## STATUS-001：正式发布 v0.1.0
-
-- 首个正式版发布，zip + sha256 两个附件，自包含目录包约 54 MB。
-- 应用内更新检查从此不再回 404。
-- 产物命名与发布说明按 `release-notes-standard` 对齐，后续版本照此续。
-
-## STATUS-002：图标定为用户的纪念币方案
-
-- 源图是用户提供的金色浮雕潜艇纪念币，工具链在 `tools/make_icon.py`。
-- 抠底、正圆化、补对比、压高光四件事的细节与顺序见 `ENGINEERING.md` 的「图标流水线」。
-
 ## STATUS-008：发布 v0.1.3（全新安装起不来）
 
 - 用户 2026-11-28 反馈：装完第一次启动就弹「no such table: settings」，反复重启都一样。
@@ -276,3 +265,14 @@ v0.1.19 已发布（2026-12-01）：月均年均分成期望与实际两套口�
 ## 归档索引
 
 暂无。条目超过 30 条或 500 行时把已完结的整批切到 `docs/archive/`。
+## STATUS-002：图标定为用户的纪念币方案
+
+- 源图是用户提供的金色浮雕潜艇纪念币，工具链在 `tools/make_icon.py`。
+- 抠底、正圆化、补对比、压高光四件事的细节与顺序见 `ENGINEERING.md` 的「图标流水线」。
+
+## STATUS-001：正式发布 v0.1.0
+
+- 首个正式版发布，zip + sha256 两个附件，自包含目录包约 54 MB。
+- 应用内更新检查从此不再回 404。
+- 产物命名与发布说明按 `release-notes-standard` 对齐，后续版本照此续。
+
