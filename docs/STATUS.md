@@ -25,11 +25,11 @@ v0.1.19 已发布（2026-12-01）：月均年均分成期望与实际两套口�
 ## STATUS-029：界面文案按 ui-copy 判据减一轮（2026-12-09）
 
 - 用户按五个页面的截图提了 16 条文案意见，按 `E:/Dev/Skills/ui-copy/SKILL.md` 处理：删 12 个 key，压 5 个。
-- 删：`main.footer`、五个 `page.*.subtitle`、`records.dropHint`、`records.footer`、`settings.dataHint`、`settings.languageHint`、`stats.trendWindowDay` / `Month`。
+- 删：`main.footer`、五个 `page.*.subtitle`、`records.dropHint`、`records.footer`、`settings.dataHint`、`settings.languageHint`。
 - 压：`characters.addHint`、`settings.backupHint`（保留「导入会整体替换当前数据」）、`debugHint`、`updateHint`（只留「装完自动重启」）、`proxyHint`。
 - 配套删掉 `PageSubtitle` 与 `TrendWindowLabel` 两个属性、`NotifyPropertyChangedFor` 引用，以及 XAML 里对应的 TextBlock 与页脚 Border。`MainWindow` 根 Grid 的 `RowDefinitions` 从 `*,Auto` 改回 `*`，侧栏不再 `RowSpan="2"`。
 - 中英两套语言 key 一致（288 条）。`audit_ui_copy.py --lang zh src/` 说明类只剩空状态、tooltip 与必要提示。
-- **风险**：`stats.trendWindow*` 删掉后，趋势图只画 90 天、其余数字按全部记录算的差别，界面上不再说明。v0.1.13 发布说明里提到过这行小字，已发布内容未改。
+- `stats.trendWindowDay` / `Month` 先按清单删了，用户随即要求留一个短标注。现在只写「最近 90 天」「最近 24 个月」，去掉了原先后半句「其余数字仍是全部记录」。
 
 ## STATUS-028：月均年均分成「期望」和「实际」两套口径（2026-12-01）
 

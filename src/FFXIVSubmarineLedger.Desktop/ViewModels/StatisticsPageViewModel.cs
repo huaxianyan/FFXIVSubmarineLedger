@@ -119,6 +119,7 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TrendTitle))]
+    [NotifyPropertyChangedFor(nameof(TrendWindowLabel))]
     private bool _isMonthly;
 
     [ObservableProperty]
@@ -131,6 +132,11 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     private string _statusMessage = string.Empty;
 
     public string TrendTitle => IsMonthly ? Loc.Get("stats.trendMonth") : Loc.Get("stats.trendDay");
+
+    /// <summary>The chart draws a window while totals and exports use all records, so name the window.</summary>
+    public string TrendWindowLabel => IsMonthly
+        ? Loc.Format("stats.trendWindowMonth", MonthlyTrendWindow)
+        : Loc.Format("stats.trendWindowDay", DailyTrendWindow);
 
     public bool HasStatus => StatusMessage.Length > 0;
 

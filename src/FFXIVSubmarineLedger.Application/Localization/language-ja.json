@@ -182,6 +182,8 @@
   "stats.byDay": "日別",
   "stats.byMonth": "月別",
   "stats.exportCsv": "CSV を書き出す",
+  "stats.trendWindowDay": "直近 {0} 日",
+  "stats.trendWindowMonth": "直近 {0} か月",
   "stats.characterShare": "キャラクター別",
   "stats.submarineShare": "潜水艦別",
   "stats.itemShare": "品目別",

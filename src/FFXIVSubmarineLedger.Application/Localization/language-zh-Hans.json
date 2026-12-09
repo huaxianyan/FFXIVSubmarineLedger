@@ -182,6 +182,8 @@
   "stats.byDay": "按日",
   "stats.byMonth": "按月",
   "stats.exportCsv": "导出 CSV",
+  "stats.trendWindowDay": "最近 {0} 天",
+  "stats.trendWindowMonth": "最近 {0} 个月",
   "stats.characterShare": "角色占比",
   "stats.submarineShare": "按艇占比",
   "stats.itemShare": "道具占比",
