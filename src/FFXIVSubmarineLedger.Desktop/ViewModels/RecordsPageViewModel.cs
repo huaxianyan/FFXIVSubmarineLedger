@@ -213,6 +213,9 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     /// </summary>
     public bool ShowOwnershipLabel { get; private set; }
 
+    /// <summary>Hidden when there is nothing to book, where the banner would report a state that is not current.</summary>
+    public bool ShowOwnershipBanner { get; private set; }
+
     [RelayCommand]
     private Task ReadClipboard() => ReadFromClipboardAsync();
 
@@ -712,18 +715,23 @@ public sealed partial class RecordsPageViewModel : ObservableObject
             .OfType<CharacterRef>()
             .DistinctBy(x => x.Id)];
 
-        ShowOwnershipLabel = unresolved > 0 || owners.Count > 0;
+        bool noCharacters = Characters.Rows.Count == 0;
 
-        OwnershipSummary = unresolved > 0
-            ? Loc.Format("records.targetUnresolved", unresolved)
-            : owners.Count > 1
-                ? Loc.Format("records.targetMultiple", owners.Count)
-                : owners.Count == 1
-                    ? owners[0].Label
-                    : Loc.Get("status.noCharacterHint");
+        (OwnershipSummary, ShowOwnershipLabel) = noCharacters
+            ? (Loc.Get("status.noCharacterHint"), false)
+            : included.Count == 0
+                ? (string.Empty, false)
+                : unresolved > 0
+                    ? (Loc.Format("records.targetUnresolved", unresolved), true)
+                    : owners.Count > 1
+                        ? (Loc.Format("records.targetMultiple", owners.Count), true)
+                        : (owners[0].Label, true);
+
+        ShowOwnershipBanner = OwnershipSummary.Length > 0;
 
         OnPropertyChanged(nameof(OwnershipSummary));
         OnPropertyChanged(nameof(ShowOwnershipLabel));
+        OnPropertyChanged(nameof(ShowOwnershipBanner));
     }
 
     private void OnLootRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

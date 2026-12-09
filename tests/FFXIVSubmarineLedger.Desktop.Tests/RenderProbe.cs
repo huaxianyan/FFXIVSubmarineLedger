@@ -150,9 +150,22 @@ public sealed class RenderProbe
         // One row without a character: the save button must read as unavailable, not as a suggestion.
         var savedOwner = records.LootRows[2].SelectedCharacter;
         records.LootRows[2].SelectedCharacter = null;
+        Refresh(records);
         Render(new Views.RecordsPageView { DataContext = records }, 1200, 900,
             Path.Combine(directory, $"{stem}-records-pending.png"));
         records.LootRows[2].SelectedCharacter = savedOwner;
+        Refresh(records);
+
+        // Everything unchecked: nothing to book, so the ownership banner has no state to report.
+        // Rows added here bypass the view model's own subscriptions, so ask it to refresh once.
+        foreach (var row in records.LootRows)
+            row.IsIncluded = false;
+        Refresh(records);
+        Render(new Views.RecordsPageView { DataContext = records }, 1200, 900,
+            Path.Combine(directory, $"{stem}-records-unchecked.png"));
+        foreach (var row in records.LootRows)
+            row.IsIncluded = true;
+        Refresh(records);
 
         // No character registered: the ownership banner must read as a hint, not as a value for its label.
         var emptyService = new FFXIVSubmarineLedger.Application.Characters.CharacterService(new NoCharacters());
@@ -207,6 +220,11 @@ public sealed class RenderProbe
     }
 
     /// <summary>35 days across three months, like a first-month user: only November is complete.</summary>
+    private static void Refresh(RecordsPageViewModel records) =>
+        typeof(RecordsPageViewModel)
+            .GetMethod("RefreshLootTotals", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .Invoke(records, null);
+
     private sealed class NoCharacters : FFXIVSubmarineLedger.Application.Abstractions.ICharacterRepository
     {
         private static readonly List<Domain.Characters.Character> Empty = [];

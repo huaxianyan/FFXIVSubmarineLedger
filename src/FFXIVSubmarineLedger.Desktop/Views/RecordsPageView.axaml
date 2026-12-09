@@ -60,7 +60,8 @@
             </Grid>
 
             <Border Padding="16" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080">
+                    BorderBrush="#40808080" Background="#07808080"
+                    IsVisible="{Binding ShowOwnershipBanner}">
                 <StackPanel Spacing="8">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                         <TextBlock FontSize="12" Opacity="0.6" VerticalAlignment="Center"
