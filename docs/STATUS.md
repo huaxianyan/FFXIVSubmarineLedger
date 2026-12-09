@@ -6,6 +6,29 @@ v0.1.20 已发布（2026-12-09）：界面说明精简、记入账按钮改强�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-033：三条说明改写成单句（2026-12-10）
+
+- 压缩文案不是留下前半句。`settings.proxyHint`、`records.readChatTip`、`records.watchTip` 上一轮是砍词之后剩下的两个短句，各带句号读起来是碎片，这次重写成一整句。`records.lineHint` 是现状加下一步的两段式，按规范保留。
+- **v0.1.20 的包里这三条仍是旧文案**：修正 `99f2f00` 只进了 main，没有重新打包。下次发版自然带上，看到版本号与源码不一致时不必追查。
+
+## STATUS-032：文案改动的独立审查与收尾（2026-12-09）
+
+- 用 `reviewer` 独立审 7642de1..HEAD 八个提交，报 1 阻塞、5 应修。
+- **阻塞**：`ShowOwnershipBanner` 加在整条横幅的 `IsVisible` 上，把同层的 `StatusMessage` 一起藏了。剪贴板无图、OCR 缺失、监听中断这些反馈全部看不见，表现成「点了没反应」。状态行移到横幅外，与收艇记录、统计、设置三页一致。
+- 应修：角色全部停用时判据仍按「有角色」走，要求选一个下拉里不存在的角色，改为 `BuildCharacterRefs().Count == 0`；`Relocalize()` 补通知 `TrendWindowLabel`；`manual.noCharacters` / `noSubmarines` 指向「角色管理」并对齐日文；`updateHint` / `proxyHint` 改回完整句。
+- `CanSave` 补上艇归属判断：识别出的艇名不属于该角色名下任何艇时按钮即灰，不再亮着等人点下去才报错。判断走 `Characters.Rows` 而不是 `_ownership`，避免用可能过期的解析结果。
+- 新增 `RecordsOwnershipStateTests` 五条，覆盖横幅四态与按钮联动。踩坑：`Sample.Character` 是共享可变对象，别的测试会改名，断言不能读它。
+- 清掉 8 个没人引用的 key，两套语言各 280 条。日期筛选图标按钮补 `AutomationProperties.Name`。
+
+## STATUS-031：界面文案按 ui-copy 判据减一轮（2026-12-09）
+
+- 用户按五个页面的截图提了 16 条文案意见，按 `E:/Dev/Skills/ui-copy/SKILL.md` 处理：删 12 个 key，压 5 个。
+- 删：`main.footer`、五个 `page.*.subtitle`、`records.dropHint`、`records.footer`、`settings.dataHint`、`settings.languageHint`。
+- 压：`characters.addHint`、`settings.backupHint`（保留「导入会整体替换当前数据」）、`debugHint`、`updateHint`（只留「装完自动重启」）、`proxyHint`。
+- 配套删掉 `PageSubtitle` 与 `TrendWindowLabel` 两个属性、`NotifyPropertyChangedFor` 引用，以及 XAML 里对应的 TextBlock 与页脚 Border。`MainWindow` 根 Grid 的 `RowDefinitions` 从 `*,Auto` 改回 `*`，侧栏不再 `RowSpan="2"`。
+- 中英两套语言 key 一致（288 条）。`audit_ui_copy.py --lang zh src/` 说明类只剩空状态、tooltip 与必要提示。
+- `stats.trendWindowDay` / `Month` 先按清单删了，用户随即要求留一个短标注。现在只写「最近 90 天」「最近 24 个月」，去掉了原先后半句「其余数字仍是全部记录」。
+
 ## STATUS-030：构建信息改成四项列表（2026-12-05）
 
 - 技能标准更新：构建信息不用表格，改为列表；必写产物 SHA-256、签名证书、源码提交，其余字段默认不写。依据是 ComebackGooglePinyinInput v2.1.11 发布时表格在手机上横向挤压、行间多一层换行就渲染成竖线文本。
@@ -21,24 +44,6 @@ v0.1.20 已发布（2026-12-09）：界面说明精简、记入账按钮改强�
 - 措辞按门面文体修：去口语（装完了、悄悄弄坏、认错字）、加粗标签不再单独收句号、v0.1.13 与 v0.1.17 的「改动」拆成「新功能」。
 - README 同轮改完：「当前状态」改为「功能」，去掉会过时的状态判断；界面节实现细节移入 `ENGINEERING.md`。
 - 线上正文备份在 `work/release-backup/`，是回滚的唯一依据；产物未动，每版仍是 zip + sha256。
-
-## STATUS-030：文案改动的独立审查与收尾（2026-12-09）
-
-- 用 `reviewer` 独立审 7642de1..HEAD 八个提交，报 1 阻塞、5 应修。
-- **阻塞**：`ShowOwnershipBanner` 加在整条横幅的 `IsVisible` 上，把同层的 `StatusMessage` 一起藏了。剪贴板无图、OCR 缺失、监听中断这些反馈全部看不见，表现成「点了没反应」。状态行移到横幅外，与收艇记录、统计、设置三页一致。
-- 应修：角色全部停用时判据仍按「有角色」走，要求选一个下拉里不存在的角色，改为 `BuildCharacterRefs().Count == 0`；`Relocalize()` 补通知 `TrendWindowLabel`；`manual.noCharacters` / `noSubmarines` 指向「角色管理」并对齐日文；`updateHint` / `proxyHint` 改回完整句。
-- `CanSave` 补上艇归属判断：识别出的艇名不属于该角色名下任何艇时按钮即灰，不再亮着等人点下去才报错。判断走 `Characters.Rows` 而不是 `_ownership`，避免用可能过期的解析结果。
-- 新增 `RecordsOwnershipStateTests` 五条，覆盖横幅四态与按钮联动。踩坑：`Sample.Character` 是共享可变对象，别的测试会改名，断言不能读它。
-- 清掉 8 个没人引用的 key，两套语言各 280 条。日期筛选图标按钮补 `AutomationProperties.Name`。
-
-## STATUS-029：界面文案按 ui-copy 判据减一轮（2026-12-09）
-
-- 用户按五个页面的截图提了 16 条文案意见，按 `E:/Dev/Skills/ui-copy/SKILL.md` 处理：删 12 个 key，压 5 个。
-- 删：`main.footer`、五个 `page.*.subtitle`、`records.dropHint`、`records.footer`、`settings.dataHint`、`settings.languageHint`。
-- 压：`characters.addHint`、`settings.backupHint`（保留「导入会整体替换当前数据」）、`debugHint`、`updateHint`（只留「装完自动重启」）、`proxyHint`。
-- 配套删掉 `PageSubtitle` 与 `TrendWindowLabel` 两个属性、`NotifyPropertyChangedFor` 引用，以及 XAML 里对应的 TextBlock 与页脚 Border。`MainWindow` 根 Grid 的 `RowDefinitions` 从 `*,Auto` 改回 `*`，侧栏不再 `RowSpan="2"`。
-- 中英两套语言 key 一致（288 条）。`audit_ui_copy.py --lang zh src/` 说明类只剩空状态、tooltip 与必要提示。
-- `stats.trendWindowDay` / `Month` 先按清单删了，用户随即要求留一个短标注。现在只写「最近 90 天」「最近 24 个月」，去掉了原先后半句「其余数字仍是全部记录」。
 
 ## STATUS-028：月均年均分成「期望」和「实际」两套口径（2026-12-01）
 
@@ -290,6 +295,7 @@ v0.1.20 已发布（2026-12-09）：界面说明精简、记入账按钮改强�
 ## 归档索引
 
 暂无。条目超过 30 条或 500 行时把已完结的整批切到 `docs/archive/`。
+
 ## STATUS-002：图标定为用户的纪念币方案
 
 - 源图是用户提供的金色浮雕潜艇纪念币，工具链在 `tools/make_icon.py`。
@@ -300,4 +306,3 @@ v0.1.20 已发布（2026-12-09）：界面说明精简、记入账按钮改强�
 - 首个正式版发布，zip + sha256 两个附件，自包含目录包约 54 MB。
 - 应用内更新检查从此不再回 404。
 - 产物命名与发布说明按 `release-notes-standard` 对齐，后续版本照此续。
-
