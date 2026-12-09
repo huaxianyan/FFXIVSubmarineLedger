@@ -22,6 +22,15 @@ v0.1.19 已发布（2026-12-01）：月均年均分成期望与实际两套口�
 - README 同轮改完：「当前状态」改为「功能」，去掉会过时的状态判断；界面节实现细节移入 `ENGINEERING.md`。
 - 线上正文备份在 `work/release-backup/`，是回滚的唯一依据；产物未动，每版仍是 zip + sha256。
 
+## STATUS-030：文案改动的独立审查与收尾（2026-12-09）
+
+- 用 `reviewer` 独立审 7642de1..HEAD 八个提交，报 1 阻塞、5 应修。
+- **阻塞**：`ShowOwnershipBanner` 加在整条横幅的 `IsVisible` 上，把同层的 `StatusMessage` 一起藏了。剪贴板无图、OCR 缺失、监听中断这些反馈全部看不见，表现成「点了没反应」。状态行移到横幅外，与收艇记录、统计、设置三页一致。
+- 应修：角色全部停用时判据仍按「有角色」走，要求选一个下拉里不存在的角色，改为 `BuildCharacterRefs().Count == 0`；`Relocalize()` 补通知 `TrendWindowLabel`；`manual.noCharacters` / `noSubmarines` 指向「角色管理」并对齐日文；`updateHint` / `proxyHint` 改回完整句。
+- `CanSave` 补上艇归属判断：识别出的艇名不属于该角色名下任何艇时按钮即灰，不再亮着等人点下去才报错。判断走 `Characters.Rows` 而不是 `_ownership`，避免用可能过期的解析结果。
+- 新增 `RecordsOwnershipStateTests` 五条，覆盖横幅四态与按钮联动。踩坑：`Sample.Character` 是共享可变对象，别的测试会改名，断言不能读它。
+- 清掉 8 个没人引用的 key，两套语言各 280 条。日期筛选图标按钮补 `AutomationProperties.Name`。
+
 ## STATUS-029：界面文案按 ui-copy 判据减一轮（2026-12-09）
 
 - 用户按五个页面的截图提了 16 条文案意见，按 `E:/Dev/Skills/ui-copy/SKILL.md` 处理：删 12 个 key，压 5 个。

@@ -176,14 +176,37 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     /// </summary>
     public bool ShowIntakeGuides => !HasImage && LootRows.Count == 0;
 
-    /// <summary>Bookable: at least one priced row, and **every row has a character** (no silent drops).</summary>
+    /// <summary>
+    /// Bookable: at least one priced row, every row has a character, and no row names a submarine that
+    /// the character does not own. The last one matches <see cref="SaveAsync" />: a recognized name that
+    /// belongs to nobody would book into "unassigned" and break per-submarine grouping, so the button
+    /// stays off rather than failing after the click.
+    /// </summary>
     public bool CanSave
     {
         get
         {
             List<LootRowViewModel> included = IncludedRows();
-            return included.Count > 0 && included.All(x => x.CharacterId is not null);
+            return included.Count > 0
+                && included.All(x => x.CharacterId is not null)
+                && !included.Any(HasUnattributedSubmarine);
         }
+    }
+
+    /// <summary>
+    /// A submarine name that matches none of the character's submarines is a human decision. Characters
+    /// with no submarines yet are exempt: the first voyage creates one from the log name.
+    /// </summary>
+    private bool HasUnattributedSubmarine(LootRowViewModel row)
+    {
+        if (row.SelectedCharacter is not { } owner || row.SubmarineName is not { Length: > 0 } name)
+            return false;
+
+        CharacterRowViewModel? card = Characters.Rows.FirstOrDefault(x => x.Id == owner.Id);
+
+        // No submarines registered yet: the first voyage creates one from the log name.
+        return card is { Submarines.Count: > 0 }
+            && !card.Submarines.Any(x => NameMatcher.Matches(x.Name, name));
     }
 
     /// <summary>Rows that would actually be booked: checked, priced.</summary>
