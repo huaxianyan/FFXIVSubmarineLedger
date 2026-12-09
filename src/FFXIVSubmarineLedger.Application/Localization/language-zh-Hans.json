@@ -58,7 +58,6 @@
   "manual.title": "手动添加记录",
   "manual.open": "手动添加",
   "manual.openTip": "识别漏掉时手工补录一笔",
-  "manual.hint": "识别漏掉的时候用这里补录。每艘填了道具的艇记一笔，与自动识别的入库方式一致。",
   "manual.character": "角色",
   "manual.date": "日期",
   "manual.pickItem": "选择道具",

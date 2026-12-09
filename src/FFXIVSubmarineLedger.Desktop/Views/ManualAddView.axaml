@@ -29,11 +29,7 @@
         <ScrollViewer Padding="24,20">
             <StackPanel Spacing="14">
 
-                <StackPanel Spacing="4">
-                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr manual.title}" />
-                    <TextBlock FontSize="12" Opacity="0.55" TextWrapping="Wrap"
-                               Text="{loc:Tr manual.hint}" />
-                </StackPanel>
+                <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr manual.title}" />
 
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <StackPanel Spacing="4" MinWidth="260">

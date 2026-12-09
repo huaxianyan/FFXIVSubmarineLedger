@@ -58,7 +58,6 @@
   "manual.title": "記録を手動で追加",
   "manual.open": "手動で追加",
   "manual.openTip": "認識で漏れた分を手入力で補います",
-  "manual.hint": "認識で漏れた分をここで補います。アイテムを入力した潜水艦ごとに 1 件記録し、自動認識と同じ方法で保存します。",
   "manual.character": "キャラクター",
   "manual.date": "日付",
   "manual.pickItem": "アイテムを選択",
