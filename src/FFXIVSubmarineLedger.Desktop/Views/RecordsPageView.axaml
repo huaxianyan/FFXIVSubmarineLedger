@@ -81,7 +81,7 @@
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
                                    TextWrapping="Wrap" Text="{Binding LootSummary}" />
-                        <Button Grid.Column="1" Content="{loc:Tr records.save}"
+                        <Button Grid.Column="1" Classes="accent" Content="{loc:Tr records.save}"
                                 Command="{Binding SaveCommand}" />
                     </Grid>
 

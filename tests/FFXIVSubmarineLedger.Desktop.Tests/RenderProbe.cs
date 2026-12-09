@@ -147,6 +147,13 @@ public sealed class RenderProbe
         Render(new Views.RecordsPageView { DataContext = records }, 1200, 900,
             Path.Combine(directory, $"{stem}-records.png"));
 
+        // One row without a character: the save button must read as unavailable, not as a suggestion.
+        var savedOwner = records.LootRows[2].SelectedCharacter;
+        records.LootRows[2].SelectedCharacter = null;
+        Render(new Views.RecordsPageView { DataContext = records }, 1200, 900,
+            Path.Combine(directory, $"{stem}-records-pending.png"));
+        records.LootRows[2].SelectedCharacter = savedOwner;
+
         // No character registered: the ownership banner must read as a hint, not as a value for its label.
         var emptyService = new FFXIVSubmarineLedger.Application.Characters.CharacterService(new NoCharacters());
         CharacterManagerViewModel noCharacters = new(
