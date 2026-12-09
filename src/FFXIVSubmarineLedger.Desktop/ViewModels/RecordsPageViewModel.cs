@@ -715,7 +715,8 @@ public sealed partial class RecordsPageViewModel : ObservableObject
             .OfType<CharacterRef>()
             .DistinctBy(x => x.Id)];
 
-        bool noCharacters = Characters.Rows.Count == 0;
+        // Deactivated characters are not valid targets either: the row dropdown only offers active ones.
+        bool noCharacters = BuildCharacterRefs().Count == 0;
 
         (OwnershipSummary, ShowOwnershipLabel) = noCharacters
             ? (Loc.Get("status.noCharacterHint"), false)
@@ -795,7 +796,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
     {
-        if (Characters.Rows.Count == 0)
+        if (BuildCharacterRefs().Count == 0)
         {
             StatusMessage = Loc.Get("status.noCharacterHint");
             return;

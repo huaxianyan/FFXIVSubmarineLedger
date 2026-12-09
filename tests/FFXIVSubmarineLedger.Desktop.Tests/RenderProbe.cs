@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using FFXIVSubmarineLedger.Application.Localization;
 using FFXIVSubmarineLedger.Application.Records;
 using FFXIVSubmarineLedger.Desktop.Controls;
 using FFXIVSubmarineLedger.Domain.Catalog;
@@ -186,6 +187,13 @@ public sealed class RenderProbe
         Render(new Views.RecordsPageView { DataContext = emptyRecords }, 1200, 500,
             Path.Combine(directory, $"{stem}-records-empty.png"));
 
+        // An error status with nothing to book: the status line has to stay visible on its own.
+        emptyRecords.StatusMessage = Loc.Get("records.clipboardNoImage");
+        Refresh(emptyRecords);
+        Render(new Views.RecordsPageView { DataContext = emptyRecords }, 1200, 500,
+            Path.Combine(directory, $"{stem}-records-status.png"));
+
+
         // Manual add: one section per submarine, a few filled lines, HQ toggled on a line that allows it.
         var manual = new ManualAddViewModel(
             Sample.Characters,
@@ -220,10 +228,7 @@ public sealed class RenderProbe
     }
 
     /// <summary>35 days across three months, like a first-month user: only November is complete.</summary>
-    private static void Refresh(RecordsPageViewModel records) =>
-        typeof(RecordsPageViewModel)
-            .GetMethod("RefreshLootTotals", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
-            .Invoke(records, null);
+    private static void Refresh(RecordsPageViewModel records) => records.Relocalize();
 
     private sealed class NoCharacters : FFXIVSubmarineLedger.Application.Abstractions.ICharacterRepository
     {

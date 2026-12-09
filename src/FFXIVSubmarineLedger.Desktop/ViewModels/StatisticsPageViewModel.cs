@@ -152,6 +152,7 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     public void Relocalize()
     {
         OnPropertyChanged(nameof(TrendTitle));
+        OnPropertyChanged(nameof(TrendWindowLabel));
         _ = LoadAsync();
     }
 

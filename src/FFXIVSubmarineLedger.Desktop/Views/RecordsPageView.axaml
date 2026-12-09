@@ -62,18 +62,17 @@
             <Border Padding="16" CornerRadius="10" BorderThickness="1"
                     BorderBrush="#40808080" Background="#07808080"
                     IsVisible="{Binding ShowOwnershipBanner}">
-                <StackPanel Spacing="8">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                        <TextBlock FontSize="12" Opacity="0.6" VerticalAlignment="Center"
-                                   IsVisible="{Binding ShowOwnershipLabel}"
-                                   Text="{loc:Tr records.target}" />
-                        <TextBlock Grid.Column="1" FontSize="13" TextWrapping="Wrap"
-                                   Text="{Binding OwnershipSummary}" />
-                    </Grid>
-                    <TextBlock FontSize="12" Opacity="0.72" TextWrapping="Wrap"
-                               IsVisible="{Binding HasStatus}" Text="{Binding StatusMessage}" />
-                </StackPanel>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <TextBlock FontSize="12" Opacity="0.6" VerticalAlignment="Center"
+                               IsVisible="{Binding ShowOwnershipLabel}"
+                               Text="{loc:Tr records.target}" />
+                    <TextBlock Grid.Column="1" FontSize="13" TextWrapping="Wrap"
+                               Text="{Binding OwnershipSummary}" />
+                </Grid>
             </Border>
+
+            <TextBlock FontSize="12" Opacity="0.72" TextWrapping="Wrap"
+                       IsVisible="{Binding HasStatus}" Text="{Binding StatusMessage}" />
 
             <Border Padding="14" CornerRadius="8" BorderThickness="1"
                     BorderBrush="#40808080" Background="#07808080"
