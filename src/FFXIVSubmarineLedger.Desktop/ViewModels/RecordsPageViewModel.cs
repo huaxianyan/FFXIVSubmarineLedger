@@ -78,6 +78,8 @@ public sealed partial class RecordsPageViewModel : ObservableObject
             _ownership = new OwnershipResolver(BuildCharacterRefs(), []);
             RefreshOwnershipSummary();
         };
+
+        RefreshOwnershipSummary();
     }
 
     public CharacterManagerViewModel Characters { get; }
@@ -204,6 +206,12 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     /// count, and unrecognized ones block first.
     /// </summary>
     public string OwnershipSummary { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// The "recorded to" label only reads right when something is named after it. With no character
+    /// registered the summary is a whole sentence, so the label would read as its subject.
+    /// </summary>
+    public bool ShowOwnershipLabel { get; private set; }
 
     [RelayCommand]
     private Task ReadClipboard() => ReadFromClipboardAsync();
@@ -699,19 +707,23 @@ public sealed partial class RecordsPageViewModel : ObservableObject
         List<LootRowViewModel> included = IncludedRows();
         int unresolved = included.Count(x => x.CharacterId is null);
 
+        List<CharacterRef> owners = [.. included
+            .Select(x => x.SelectedCharacter)
+            .OfType<CharacterRef>()
+            .DistinctBy(x => x.Id)];
+
+        ShowOwnershipLabel = unresolved > 0 || owners.Count > 0;
+
         OwnershipSummary = unresolved > 0
             ? Loc.Format("records.targetUnresolved", unresolved)
-            : included
-                .Select(x => x.SelectedCharacter)
-                .OfType<CharacterRef>()
-                .DistinctBy(x => x.Id)
-                .ToList() is { Count: > 0 } owners
-                ? owners.Count == 1
+            : owners.Count > 1
+                ? Loc.Format("records.targetMultiple", owners.Count)
+                : owners.Count == 1
                     ? owners[0].Label
-                    : Loc.Format("records.targetMultiple", owners.Count)
-                : Loc.Get("status.noCharacterHint");
+                    : Loc.Get("status.noCharacterHint");
 
         OnPropertyChanged(nameof(OwnershipSummary));
+        OnPropertyChanged(nameof(ShowOwnershipLabel));
     }
 
     private void OnLootRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

@@ -147,6 +147,25 @@ public sealed class RenderProbe
         Render(new Views.RecordsPageView { DataContext = records }, 1200, 900,
             Path.Combine(directory, $"{stem}-records.png"));
 
+        // No character registered: the ownership banner must read as a hint, not as a value for its label.
+        var emptyService = new FFXIVSubmarineLedger.Application.Characters.CharacterService(new NoCharacters());
+        CharacterManagerViewModel noCharacters = new(
+            emptyService, Sample.Roster, Sample.SubmarineRepository, Sample.RecordRepository, () => null);
+        await noCharacters.LoadAsync();
+
+        RecordsPageViewModel emptyRecords = new(
+            () => null,
+            noCharacters,
+            emptyService,
+            Sample.RecordRepository,
+            Sample.SubmarineRepository,
+            new Lazy<ItemCatalog>(() => catalog),
+            new NoIconSource(),
+            new ChatLogDump(Path.GetTempPath()));
+
+        Render(new Views.RecordsPageView { DataContext = emptyRecords }, 1200, 500,
+            Path.Combine(directory, $"{stem}-records-empty.png"));
+
         // Manual add: one section per submarine, a few filled lines, HQ toggled on a line that allows it.
         var manual = new ManualAddViewModel(
             Sample.Characters,
@@ -181,6 +200,25 @@ public sealed class RenderProbe
     }
 
     /// <summary>35 days across three months, like a first-month user: only November is complete.</summary>
+    private sealed class NoCharacters : FFXIVSubmarineLedger.Application.Abstractions.ICharacterRepository
+    {
+        private static readonly List<Domain.Characters.Character> Empty = [];
+
+        public Task<IReadOnlyList<Domain.Characters.Character>> ListAsync(CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<Domain.Characters.Character>>(Empty);
+
+        public Task<Domain.Characters.Character?> FindAsync(Guid id, CancellationToken ct = default) =>
+            Task.FromResult<Domain.Characters.Character?>(null);
+
+        public Task AddAsync(Domain.Characters.Character character, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task UpdateAsync(Domain.Characters.Character character, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task DeleteAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;
+    }
+
     private sealed class MonthSpanRecords : FFXIVSubmarineLedger.Application.Abstractions.ILootRecordRepository
     {
         private static readonly List<Domain.Records.LootRecord> Data = Build();

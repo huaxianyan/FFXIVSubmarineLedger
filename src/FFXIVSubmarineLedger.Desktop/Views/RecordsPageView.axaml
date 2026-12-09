@@ -63,7 +63,9 @@
                     BorderBrush="#40808080" Background="#07808080">
                 <StackPanel Spacing="8">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                        <TextBlock FontSize="12" Opacity="0.6" VerticalAlignment="Center" Text="{loc:Tr records.target}" />
+                        <TextBlock FontSize="12" Opacity="0.6" VerticalAlignment="Center"
+                                   IsVisible="{Binding ShowOwnershipLabel}"
+                                   Text="{loc:Tr records.target}" />
                         <TextBlock Grid.Column="1" FontSize="13" TextWrapping="Wrap"
                                    Text="{Binding OwnershipSummary}" />
                     </Grid>
