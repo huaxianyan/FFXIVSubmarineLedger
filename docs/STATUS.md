@@ -22,6 +22,15 @@ v0.1.19 已发布（2026-12-01）：月均年均分成期望与实际两套口�
 - README 同轮改完：「当前状态」改为「功能」，去掉会过时的状态判断；界面节实现细节移入 `ENGINEERING.md`。
 - 线上正文备份在 `work/release-backup/`，是回滚的唯一依据；产物未动，每版仍是 zip + sha256。
 
+## STATUS-029：界面文案按 ui-copy 判据减一轮（2026-12-09）
+
+- 用户按五个页面的截图提了 16 条文案意见，按 `E:/Dev/Skills/ui-copy/SKILL.md` 处理：删 12 个 key，压 5 个。
+- 删：`main.footer`、五个 `page.*.subtitle`、`records.dropHint`、`records.footer`、`settings.dataHint`、`settings.languageHint`、`stats.trendWindowDay` / `Month`。
+- 压：`characters.addHint`、`settings.backupHint`（保留「导入会整体替换当前数据」）、`debugHint`、`updateHint`（只留「装完自动重启」）、`proxyHint`。
+- 配套删掉 `PageSubtitle` 与 `TrendWindowLabel` 两个属性、`NotifyPropertyChangedFor` 引用，以及 XAML 里对应的 TextBlock 与页脚 Border。`MainWindow` 根 Grid 的 `RowDefinitions` 从 `*,Auto` 改回 `*`，侧栏不再 `RowSpan="2"`。
+- 中英两套语言 key 一致（288 条）。`audit_ui_copy.py --lang zh src/` 说明类只剩空状态、tooltip 与必要提示。
+- **风险**：`stats.trendWindow*` 删掉后，趋势图只画 90 天、其余数字按全部记录算的差别，界面上不再说明。v0.1.13 发布说明里提到过这行小字，已发布内容未改。
+
 ## STATUS-028：月均年均分成「期望」和「实际」两套口径（2026-12-01）
 
 - 用户发现月均 541.6 万偏低：35 天数据跨 10、11、12 三个月，旧算法把只有 4 天的 10 月和 1 天的 12 月各算成整月，分摊到 3 个月。

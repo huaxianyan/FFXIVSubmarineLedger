@@ -69,7 +69,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Loc.Instance.LanguageChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(PageTitle));
-            OnPropertyChanged(nameof(PageSubtitle));
 
             Records.Relocalize();
             Characters.Relocalize();
@@ -124,7 +123,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsCharactersPage))]
     [NotifyPropertyChangedFor(nameof(IsSettingsPage))]
     [NotifyPropertyChangedFor(nameof(PageTitle))]
-    [NotifyPropertyChangedFor(nameof(PageSubtitle))]
     private NavigationPage _currentPage = NavigationPage.Records;
 
     [ObservableProperty]
@@ -159,16 +157,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         NavigationPage.Characters => Loc.Get("nav.characters"),
         NavigationPage.Settings => Loc.Get("nav.settings"),
         _ => Loc.Get("app.brand"),
-    };
-
-    public string PageSubtitle => CurrentPage switch
-    {
-        NavigationPage.Records => Loc.Get("page.records.subtitle"),
-        NavigationPage.Ledger => Loc.Get("page.ledger.subtitle"),
-        NavigationPage.Statistics => Loc.Get("page.statistics.subtitle"),
-        NavigationPage.Characters => Loc.Get("page.characters.subtitle"),
-        NavigationPage.Settings => Loc.Get("page.settings.subtitle"),
-        _ => string.Empty,
     };
 
     [RelayCommand]

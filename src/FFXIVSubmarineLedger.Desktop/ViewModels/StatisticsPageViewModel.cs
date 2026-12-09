@@ -119,7 +119,6 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TrendTitle))]
-    [NotifyPropertyChangedFor(nameof(TrendWindowLabel))]
     private bool _isMonthly;
 
     [ObservableProperty]
@@ -132,14 +131,6 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     private string _statusMessage = string.Empty;
 
     public string TrendTitle => IsMonthly ? Loc.Get("stats.trendMonth") : Loc.Get("stats.trendDay");
-
-    /// <summary>
-    /// The trend chart draws only a window while totals, per-character/submarine stats and exports
-    /// use all records — label the window next to the chart so it never reads as missing data.
-    /// </summary>
-    public string TrendWindowLabel => IsMonthly
-        ? Loc.Format("stats.trendWindowMonth", MonthlyTrendWindow)
-        : Loc.Format("stats.trendWindowDay", DailyTrendWindow);
 
     public bool HasStatus => StatusMessage.Length > 0;
 
