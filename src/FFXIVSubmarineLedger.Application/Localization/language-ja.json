@@ -147,7 +147,6 @@
   "records.summaryNone": "選択されている行がありません。",
   "records.summaryTotal": "今回 {0} 行を計上 · 合計 {1}",
   "records.summaryUnpriced": "、{0} 行は単価が未入力です",
-  "records.noCharacter": "キャラクターがいません。先に「キャラクター管理」で追加してください。",
   "records.nothingToSave": "記録できる行がありません。",
   "records.unpricedBlocked": "単価が未入力の行が {0} 行あります（品名表にない品名）。入力してから記録してください。",
   "records.saved": "「{0}」に記録しました：{1} · {2} 件（潜水艦ごと）· 合計 {3}",

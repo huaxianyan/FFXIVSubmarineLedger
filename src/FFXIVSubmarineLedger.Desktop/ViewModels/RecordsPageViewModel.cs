@@ -789,7 +789,7 @@ public sealed partial class RecordsPageViewModel : ObservableObject
     {
         if (Characters.Rows.Count == 0)
         {
-            StatusMessage = Loc.Get("records.noCharacter");
+            StatusMessage = Loc.Get("status.noCharacterHint");
             return;
         }
 
