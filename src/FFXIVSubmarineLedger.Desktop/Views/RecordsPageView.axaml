@@ -45,12 +45,12 @@
                                IsVisible="{Binding HasImage}" Text="{loc:Tr records.dropTitleHasImage}" />
                     <StackPanel Margin="0,4,0,0" Orientation="Horizontal" Spacing="10"
                                 HorizontalAlignment="Center">
-                        <Button Classes="accent" Content="{loc:Tr records.readClipboard}"
+                        <Button Content="{loc:Tr records.readClipboard}"
                                 Command="{Binding ReadClipboardCommand}" />
                         <Button Content="{loc:Tr records.pickFile}" Command="{Binding PickFileCommand}" />
                         <Button Content="{loc:Tr records.readChat}" Command="{Binding ReadChatLogCommand}"
                                 ToolTip.Tip="{loc:Tr records.readChatTip}" />
-                        <Button Classes="accent" Content="{Binding WatchButtonLabel}"
+                        <Button Content="{Binding WatchButtonLabel}"
                                 Command="{Binding ToggleWatchCommand}"
                                 ToolTip.Tip="{loc:Tr records.watchTip}" />
                         <Button Content="{loc:Tr manual.open}" Command="{Binding OpenManualAddCommand}"
