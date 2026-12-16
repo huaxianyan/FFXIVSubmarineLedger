@@ -1,3 +1,5 @@
+using Avalonia.Headless.XUnit;
+using FFXIVSubmarineLedger.Desktop.Controls;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
 using Xunit;
 
@@ -28,5 +30,25 @@ public sealed class StatusMessageTests
         manager.StatusMessage = "已保存";
 
         Assert.Equal(2, notifications);
+    }
+
+    [AvaloniaFact]
+    public async Task RepeatedSameText_RaisesTheToastAgain()
+    {
+        CharacterManagerViewModel manager = new(
+            Sample.Characters, Sample.Roster, Sample.SubmarineRepository, Sample.RecordRepository, () => null);
+
+        await manager.LoadAsync();
+
+        ToastHost toast = new() { DataContext = manager };
+
+        manager.StatusMessage = "已保存";
+        Assert.Equal(1, toast.Opacity);
+
+        // Simulate the previous toast having faded out before the same action repeats.
+        toast.Opacity = 0;
+        manager.StatusMessage = "已保存";
+
+        Assert.Equal(1, toast.Opacity);
     }
 }

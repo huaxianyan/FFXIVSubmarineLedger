@@ -160,6 +160,6 @@
         <!-- Drag ghost and insertion line float above the page, outside the scroll content. -->
         <Canvas x:Name="DragLayer" IsHitTestVisible="False" />
 
-        <controls:ToastHost Message="{Binding StatusMessage}" />
+        <controls:ToastHost />
     </Grid>
 </UserControl>

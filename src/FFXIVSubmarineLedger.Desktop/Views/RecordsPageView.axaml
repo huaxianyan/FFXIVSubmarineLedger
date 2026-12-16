@@ -257,6 +257,6 @@
         </StackPanel>
         </ScrollViewer>
 
-        <controls:ToastHost Message="{Binding StatusMessage}" />
+        <controls:ToastHost />
     </Grid>
 </UserControl>

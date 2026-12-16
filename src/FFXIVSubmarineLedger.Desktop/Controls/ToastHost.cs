@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
@@ -9,11 +10,14 @@ namespace FFXIVSubmarineLedger.Desktop.Controls;
 /// <summary>
 /// Floating status message. Sits on top of the page instead of pushing it: an inline status row
 /// used to shift everything below it every time a save, a delete or a drag produced a message.
+///
+/// Listens to the DataContext's <c>StatusMessage</c> change event rather than binding the text:
+/// Avalonia skips a StyledProperty update when the new value equals the old one, so repeating the
+/// same action (drag twice, save twice) would never raise the toast a second time.
 /// </summary>
 public sealed class ToastHost : Border
 {
-    public static readonly StyledProperty<string?> MessageProperty =
-        AvaloniaProperty.Register<ToastHost, string?>(nameof(Message));
+    private const string StatusPropertyName = "StatusMessage";
 
     private readonly TextBlock _text = new()
     {
@@ -24,6 +28,8 @@ public sealed class ToastHost : Border
     };
 
     private readonly DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromSeconds(4) };
+
+    private INotifyPropertyChanged? _source;
 
     public ToastHost()
     {
@@ -55,24 +61,37 @@ public sealed class ToastHost : Border
         };
     }
 
-    public string? Message
-    {
-        get => GetValue(MessageProperty);
-        set => SetValue(MessageProperty, value);
-    }
-
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property != MessageProperty)
+        if (change.Property != DataContextProperty)
             return;
 
-        string? text = change.GetNewValue<string?>();
-        _text.Text = text;
+        if (_source is not null)
+            _source.PropertyChanged -= OnSourcePropertyChanged;
+
+        _source = change.GetNewValue<object?>() as INotifyPropertyChanged;
+
+        if (_source is not null)
+            _source.PropertyChanged += OnSourcePropertyChanged;
+    }
+
+    private void OnSourcePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != StatusPropertyName || sender is null)
+            return;
+
+        string? message = sender.GetType().GetProperty(StatusPropertyName)?.GetValue(sender) as string;
+        Show(message);
+    }
+
+    private void Show(string? message)
+    {
+        _text.Text = message;
         _hideTimer.Stop();
 
-        if (string.IsNullOrEmpty(text))
+        if (string.IsNullOrEmpty(message))
         {
             Opacity = 0;
             return;
