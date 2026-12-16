@@ -106,7 +106,12 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     /// Drag to reorder: move <paramref name="source" /> to <paramref name="target" />'s slot, then persist immediately.
     /// The log carries no "submarine #N", so order is user-defined and must be saved right away, not on the next save.
     /// </summary>
-    public Task MoveSubmarineAsync(SubmarineRowViewModel source, SubmarineRowViewModel target)
+    /// <summary>
+    /// Move <paramref name="source" /> next to <paramref name="target" />. The index after the
+    /// removal shifts when the source sits before the target, so the insertion point is worked out
+    /// from the pair rather than passed straight to <see cref="ObservableCollection{T}.Move" />.
+    /// </summary>
+    public Task MoveSubmarineAsync(SubmarineRowViewModel source, SubmarineRowViewModel target, bool after = false)
     {
         int from = Submarines.IndexOf(source);
         int to = Submarines.IndexOf(target);
@@ -114,7 +119,11 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         if (from < 0 || to < 0 || from == to)
             return Task.CompletedTask;
 
-        Submarines.Move(from, to);
+        int insert = after
+            ? (from < to ? to : to + 1)
+            : (from < to ? to - 1 : to);
+
+        Submarines.Move(from, insert);
         return owner.SaveSubmarineOrderAsync(this);
     }
 

@@ -98,6 +98,7 @@
 - **新建时就能填艇名**：添加区固定 4 个位置（游戏上限 4 艘），占位写「艇名 N（可留空）」。空着的跳过，填了就在建角色的同时把这艘登记下来——不用等第一次收艇才让名字从日志里冒出来。
 - **编辑态至少 4 个位置**：已有的艇按顺序占前几个（带当前名字），不足 4 个时补空位。空位填了名字保存时新建，空位继续空着就跳过。艇超过 4 艘时全部列出来——不能因为「游戏上限 4 艘」就把多出来的藏起来，那样用户既看不到也删不掉。
 - **趋势图是自绘的，交互也得自己画**（`TrendChart`）：控件本身没有 tooltip，只有坐标轴上的最大值。`OnPointerMoved` → `IndexAt(x)` 换算到最近的点 → 画虚线、圆点、一个写着「日期 + `GilFormat.Full` 精确金额」的小框（顶边翻转、左右夹紧）。`HoverAt(x)` 是给渲染探针用的同一入口，看图和真实操作走一条路。
+- **艇顺序靠自绘拖拽**：系统拖放（`DragDrop.DoDragDropAsync`）在本窗口内拖动时不画任何预览，用户按住胶囊没有任何反馈，以为没生效。现在改为在 `DragLayer`（覆盖在 ScrollViewer 之上的 Canvas）上画幽灵：按下即 `Pointer.Capture`，超过 4px 后把源胶囊 `RenderTargetBitmap` 截一张跟手的图，源胶囊降到 0.35，目标位置画 2px 蓝线，松手按左右半区决定插到目标之前还是之后，幽灵 140ms 淡出。`MoveSubmarineAsync` 的 `after` 参数要处理「源在目标之前时移除会改变目标索引」，不能直接 `Move(from, to)`。headless 测试里 `MouseMove` 不携带按键状态，所以拖动结束只认 `PointerReleased`。
 - **`CalendarDatePicker.SelectedDate` 是 `DateTime?`**，不是 `DatePicker` 的 `DateTimeOffset?`（v0.1.15 踩过）：绑错类型界面上直接出现 `InvalidCastException` 红字。`RecordFilter.RangeStart/RangeEnd` 因此用 `DateTime?`。`RecordFilterTests.CalendarPickerWritesStraightIntoTheFilter` 盯住这条绑定。
 - **日期筛选的入口是图标按钮**：`Classes="icon"` + `Classes.active="{Binding HasRange}"`，选中态是淡蓝底 + 蓝边；当前区间放在 `ToolTip.Tip="{Binding RangeLabel}"`，按钮上不再写字。
 - **日期范围筛选在 `RecordFilter`**（v0.1.14）：`RangeStart` / `RangeEnd`（`DateTimeOffset?`，空 = 不限），`Apply` 里按 `record.Date` 比较，只给一头就那一头不限，两头反了按区间理解（先交换再比）。界面是标题栏一个按钮 + `Flyout`（两个 `CalendarDatePicker`），按钮上显示 `2026-11-01 ~ 2026-11-29` 或「全部日期」；`RangeLabel` 依赖 `Loc`，`MainWindowViewModel.Relocalize` 要调 `Filter.Relocalize()`。

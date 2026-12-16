@@ -1,28 +1,30 @@
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
-using FFXIVSubmarineLedger.Platform.Windows;
 
 namespace FFXIVSubmarineLedger.Desktop.Views;
 
 public partial class CharacterManagerView : UserControl
 {
-    /// <summary>
-    /// Drag data format. In-process format instead of serialization: an object reference is all that
-    /// travels, and anything dragged in can only come from this window.
-    /// </summary>
-    private static readonly DataFormat<SubmarineRowViewModel> DragFormat =
-        DataFormat.CreateInProcessFormat<SubmarineRowViewModel>("ffxivsubledger/submarine");
-
     /// <summary>Minimum travel before a drag starts; any smaller and a click reads as a drag.</summary>
     private const double DragThreshold = 4;
 
-    private Point _dragOrigin;
+    private Point _pressPoint;
     private SubmarineRowViewModel? _dragging;
-    private PointerPressedEventArgs? _dragTrigger;
+    private Control? _dragSource;
+    private IPointer? _capturedPointer;
+    private Image? _ghost;
+    private Border? _indicator;
+    private SubmarineRowViewModel? _dropTarget;
+    private bool _dropAfter;
+    private double _grabX;
+    private double _grabY;
 
     public CharacterManagerView()
     {
@@ -30,93 +32,185 @@ public partial class CharacterManagerView : UserControl
 
         // No paste button on this page: Ctrl+V IS the entry for filling "name@world".
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
-
-        // Drag events are attached events; they cannot be wired in XAML, only in code.
-        AddHandler(DragDrop.DragOverEvent, OnSubmarineDragOver, RoutingStrategies.Bubble);
-        AddHandler(DragDrop.DropEvent, OnSubmarineDrop, RoutingStrategies.Bubble);
+        AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
+        AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
     }
 
     /// <summary>
-    /// Display-state drag reorder: dropping on another card inserts there and persists immediately.
-    /// Edit state is untouched — every slot is a TextBox there, and drags would steal text selection.
+    /// Display-state drag reorder. The chip itself follows the pointer: system drag-and-drop paints
+    /// no preview here, so a held chip looked like nothing was happening. Edit state is untouched —
+    /// every slot is a TextBox there, and drags would steal text selection.
     /// </summary>
     private void OnSubmarinePointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Control control || !e.GetCurrentPoint(control).Properties.IsLeftButtonPressed)
             return;
 
-        _dragOrigin = e.GetPosition(control);
+        _pressPoint = e.GetPosition(control);
         _dragging = control.DataContext as SubmarineRowViewModel;
-        _dragTrigger = e;
+        _dragSource = control;
+
+        // Capture right away so the pointer can leave the chip without dropping the gesture.
+        e.Pointer.Capture(this);
+        _capturedPointer = e.Pointer;
     }
 
-    private async void OnSubmarinePointerMoved(object? sender, PointerEventArgs e)
+    private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
-        if (_dragging is null || sender is not Control control)
+        if (_dragging is null || _dragSource is null)
             return;
 
-        if (!e.GetCurrentPoint(control).Properties.IsLeftButtonPressed)
+        if (_ghost is null)
         {
-            _dragging = null;
-            _dragTrigger = null;
+            Point current = e.GetPosition(_dragSource);
+            if (Math.Abs(current.X - _pressPoint.X) < DragThreshold
+                && Math.Abs(current.Y - _pressPoint.Y) < DragThreshold)
+            {
+                return;
+            }
+
+            BeginDrag(e);
+        }
+
+        UpdateDrag(e);
+    }
+
+    private void BeginDrag(PointerEventArgs e)
+    {
+        if (_dragSource is null)
+            return;
+
+        Size size = _dragSource.Bounds.Size;
+        if (size.Width <= 0 || size.Height <= 0)
+            return;
+
+        Point inSource = e.GetPosition(_dragSource);
+        _grabX = inSource.X;
+        _grabY = inSource.Y;
+
+        double scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        var bitmap = new RenderTargetBitmap(
+            new PixelSize(
+                Math.Max(1, (int)Math.Ceiling(size.Width * scaling)),
+                Math.Max(1, (int)Math.Ceiling(size.Height * scaling))),
+            new Vector(96 * scaling, 96 * scaling));
+        bitmap.Render(_dragSource);
+
+        _ghost = new Image
+        {
+            Source = bitmap,
+            Width = size.Width,
+            Height = size.Height,
+            Opacity = 0,
+            IsHitTestVisible = false,
+        };
+        _ghost.Transitions = [new DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(110) }];
+
+        DragLayer.Children.Add(_ghost);
+        _ghost.Opacity = 0.92;
+
+        _dragSource.Opacity = 0.35;
+
+        _indicator = new Border
+        {
+            Width = 2,
+            CornerRadius = new CornerRadius(1),
+            Background = new SolidColorBrush(Color.Parse("#2E7BE0")),
+            IsVisible = false,
+            IsHitTestVisible = false,
+        };
+        DragLayer.Children.Add(_indicator);
+    }
+
+    private void UpdateDrag(PointerEventArgs e)
+    {
+        if (_ghost is null)
+            return;
+
+        Point pointer = e.GetPosition(this);
+        Canvas.SetLeft(_ghost, pointer.X - _grabX);
+        Canvas.SetTop(_ghost, pointer.Y - _grabY);
+
+        if (_indicator is null)
+            return;
+
+        Control? card = FindCard(this.InputHitTest(pointer) as Visual);
+        SubmarineRowViewModel? target = card?.DataContext as SubmarineRowViewModel;
+
+        if (card is null || target is null || ReferenceEquals(target, _dragging)
+            || _dragging is null || !ReferenceEquals(target.Owner, _dragging.Owner))
+        {
+            _dropTarget = null;
+            _indicator.IsVisible = false;
             return;
         }
 
-        Point current = e.GetPosition(control);
-        if (Math.Abs(current.X - _dragOrigin.X) < DragThreshold
-            && Math.Abs(current.Y - _dragOrigin.Y) < DragThreshold)
-        {
+        Point origin = card.TranslatePoint(new Point(0, 0), this) ?? default;
+        bool after = pointer.X > origin.X + card.Bounds.Width / 2;
+
+        _dropTarget = target;
+        _dropAfter = after;
+
+        _indicator.Height = card.Bounds.Height;
+        Canvas.SetLeft(_indicator, after ? origin.X + card.Bounds.Width + 3 : origin.X - 5);
+        Canvas.SetTop(_indicator, origin.Y);
+        _indicator.IsVisible = true;
+    }
+
+    private async void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_dragging is null)
             return;
+
+        SubmarineRowViewModel? source = _dragging;
+        SubmarineRowViewModel? target = _dropTarget;
+        bool after = _dropAfter;
+
+        EndDrag();
+
+        if (target is not null && !ReferenceEquals(source, target))
+            await source.Owner.MoveSubmarineAsync(source, target, after);
+    }
+
+    private void EndDrag()
+    {
+        if (_dragSource is not null)
+            _dragSource.ClearValue(Visual.OpacityProperty);
+
+        if (_indicator is not null)
+        {
+            DragLayer.Children.Remove(_indicator);
+            _indicator = null;
         }
 
-        SubmarineRowViewModel source = _dragging;
-        PointerPressedEventArgs? trigger = _dragTrigger;
+        if (_ghost is not null)
+        {
+            Image ghost = _ghost;
+            _ghost = null;
+            ghost.Opacity = 0;
+            _ = RemoveGhostAsync(ghost);
+        }
+
+        _capturedPointer?.Capture(null);
+        _capturedPointer = null;
         _dragging = null;
-        _dragTrigger = null;
-
-        if (trigger is null)
-            return;
-
-        try
-        {
-            DataTransfer transfer = new();
-            transfer.Add(DataTransferItem.Create(DragFormat, source));
-            await DragDrop.DoDragDropAsync(trigger, transfer, DragDropEffects.Move);
-        }
-        catch (Exception exception) when (exception is not OutOfMemoryException)
-        {
-            // A failed drag (system drop handled by another program) must not crash the UI.
-            StartupDiagnostics.RecordException("拖动艇顺序", exception);
-        }
+        _dragSource = null;
+        _dropTarget = null;
     }
 
-    private void OnSubmarineDragOver(object? sender, DragEventArgs e)
+    private async Task RemoveGhostAsync(Image ghost)
     {
-        e.DragEffects = e.DataTransfer.Contains(DragFormat) ? DragDropEffects.Move : DragDropEffects.None;
-        e.Handled = true;
+        await Task.Delay(140);
+        DragLayer.Children.Remove(ghost);
     }
 
-    private void OnSubmarineDrop(object? sender, DragEventArgs e)
-    {
-        if (e.DataTransfer.TryGetValue(DragFormat) is not { } source)
-            return;
-
-        // The drop may land on text inside the card; walk up to the nearest submarine.
-        SubmarineRowViewModel? target = FindSubmarine(e.Source as Visual);
-        if (target is null || ReferenceEquals(source, target) || !ReferenceEquals(source.Owner, target.Owner))
-            return;
-
-        e.Handled = true;
-        _ = source.Owner.MoveSubmarineAsync(source, target);
-    }
-
-    /// <summary>Walk up from the hit control to the nearest submarine card.</summary>
-    private static SubmarineRowViewModel? FindSubmarine(Visual? visual)
+    /// <summary>Walk up from the hit control to the nearest submarine chip.</summary>
+    private static Control? FindCard(Visual? visual)
     {
         for (Visual? current = visual; current is not null; current = current.GetVisualParent())
         {
-            if (current is Control { DataContext: SubmarineRowViewModel row })
-                return row;
+            if (current is Control { DataContext: SubmarineRowViewModel } control)
+                return control;
         }
 
         return null;

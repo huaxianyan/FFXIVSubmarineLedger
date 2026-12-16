@@ -13,6 +13,8 @@ v0.1.20 已发布（2026-12-09）：界面说明精简、记入账按钮改强�
 - 口径提醒：关掉之后分子变小、分母（自然日跨度）不变，日均会下降，这个数字就是满级那几艘的真实水平。统计页没有加提示文字。
 - 写测试时揪出一个真缺陷：`FindByNameAsync` 的 SELECT 没带 `is_counted`，从这条路径拿到的艇一律报 `true`，导入备份后会把已关闭的艇重新算进去。
 - 新增 `StatisticsSubmarineScopeTests` 三条（关掉一艘、全关、全开），`PersistenceSmokeTests` 加一条备份往返。Domain 223、Desktop 73。
+- 同一轮把艇顺序拖动改成自绘：系统拖放没有跟手预览，按住胶囊看不出在拖。现在幽灵跟手、目标位置有蓝线、松手淡出；`MoveSubmarineAsync` 补 `after` 参数处理索引位移。新增 `SubmarineOrderTests` 四条（三条索引、一条 headless 真实拖拽）。Desktop 77。
+- 用户确认：关掉的艇不在别处加说明文字，开关本身就是全部提示。
 
 ## STATUS-033：三条说明改写成单句（2026-12-10）
 

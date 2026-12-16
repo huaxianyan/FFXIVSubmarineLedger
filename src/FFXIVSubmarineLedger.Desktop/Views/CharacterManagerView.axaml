@@ -10,8 +10,9 @@
         </Style>
     </UserControl.Styles>
 
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="28" Spacing="14">
+    <Grid>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="28" Spacing="14">
 
             <Border Padding="18" CornerRadius="10" BorderThickness="1"
                     BorderBrush="#40808080" Background="#0A808080">
@@ -126,9 +127,7 @@
                                             <Border CornerRadius="4" Padding="9,3" Margin="0,0,6,4"
                                                     Background="#14808080"
                                                     Classes.subOff="{Binding !IsCounted}"
-                                                    DragDrop.AllowDrop="True"
-                                                    PointerPressed="OnSubmarinePointerPressed"
-                                                    PointerMoved="OnSubmarinePointerMoved">
+                                                    PointerPressed="OnSubmarinePointerPressed">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <TextBlock FontSize="12" VerticalAlignment="Center" Text="{Binding Name}" />
                                                     <CheckBox MinWidth="0" Padding="0" Margin="0"
@@ -161,6 +160,10 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-        </StackPanel>
-    </ScrollViewer>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Drag ghost and insertion line float above the page, outside the scroll content. -->
+        <Canvas x:Name="DragLayer" IsHitTestVisible="False" />
+    </Grid>
 </UserControl>
