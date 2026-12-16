@@ -60,28 +60,35 @@ public sealed class SubmarineOrderTests
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
-        Control source = Chip(view, "Blackberry");
-        Control target = Chip(view, "Strawberry");
+        try
+        {
+            Control source = Chip(view, "Blackberry");
+            Control target = Chip(view, "Strawberry");
 
-        // Grab the name area, not the checkbox sitting at the right end of the chip.
-        Point from = source.TranslatePoint(new Point(6, source.Bounds.Height / 2), window) ?? default;
-        Point to = target.TranslatePoint(new Point(target.Bounds.Width - 2, target.Bounds.Height / 2), window) ?? default;
+            // Grab the name area, not the checkbox sitting at the right end of the chip.
+            Point from = source.TranslatePoint(new Point(6, source.Bounds.Height / 2), window) ?? default;
+            Point to = target.TranslatePoint(new Point(target.Bounds.Width - 2, target.Bounds.Height / 2), window) ?? default;
 
-        window.MouseDown(from, MouseButton.Left);
-        window.MouseMove(to);
-        Dispatcher.UIThread.RunJobs();
+            window.MouseDown(from, MouseButton.Left);
+            window.MouseMove(to);
+            Dispatcher.UIThread.RunJobs();
 
-        // The chip under the pointer is what makes the drag visible; without it a held chip looks stuck.
-        Canvas layer = view.FindControl<Canvas>("DragLayer")!;
-        Assert.NotEmpty(layer.Children);
+            // The chip under the pointer is what makes the drag visible; without it a held chip looks stuck.
+            Canvas layer = view.FindControl<Canvas>("DragLayer")!;
+            Assert.NotEmpty(layer.Children);
 
-        window.MouseUp(to, MouseButton.Left);
+            window.MouseUp(to, MouseButton.Left);
 
-        Dispatcher.UIThread.RunJobs();
-        await Task.Delay(150);
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(150);
 
-        Assert.Equal(["Blueberry", "Strawberry", "Blackberry", "Mulberry"], fixture.Names());
-        window.Close();
+            Assert.Equal(["Blueberry", "Strawberry", "Blackberry", "Mulberry"], fixture.Names());
+            Assert.Equal(fixture.Row.Submarines.Select(x => x.Id), fixture.SavedOrder);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private static Control Chip(Visual root, string name) =>
@@ -89,13 +96,14 @@ public sealed class SubmarineOrderTests
             .OfType<Border>()
             .First(x => x.DataContext is SubmarineRowViewModel row && row.Name == name);
 
-    private sealed class Fixture
+    private sealed class Fixture(CharacterManagerViewModel manager, Submarines subs)
     {
-        private Fixture(CharacterManagerViewModel manager) => Manager = manager;
-
-        public CharacterManagerViewModel Manager { get; }
+        public CharacterManagerViewModel Manager { get; } = manager;
 
         public CharacterRowViewModel Row => Manager.Rows[0];
+
+        /// <summary>Ids the fake repository last received, so a reorder that never persisted fails.</summary>
+        public IReadOnlyList<Guid> SavedOrder => subs.LastOrder;
 
         public static async Task<Fixture> LoadAsync()
         {
@@ -112,7 +120,7 @@ public sealed class SubmarineOrderTests
                 () => null);
 
             await manager.LoadAsync();
-            return new Fixture(manager);
+            return new Fixture(manager, subs);
         }
 
         public string[] Names() => [.. Row.Submarines.Select(x => x.Name)];
@@ -145,9 +153,12 @@ public sealed class SubmarineOrderTests
         public Task RenameAsync(IReadOnlyList<SubmarineRename> renames, CancellationToken ct = default) =>
             Task.CompletedTask;
 
+        public IReadOnlyList<Guid> LastOrder { get; private set; } = [];
+
         public Task SaveOrderAsync(IReadOnlyList<Guid> orderedIds, CancellationToken ct = default)
         {
             List<Guid> order = [.. orderedIds];
+            LastOrder = order;
             _items.Sort((left, right) => order.IndexOf(left.Id).CompareTo(order.IndexOf(right.Id)));
             return Task.CompletedTask;
         }

@@ -75,7 +75,7 @@
   "records.readClipboard": "クリップボードを読む",
   "records.pickFile": "画像ファイルを選ぶ",
   "records.readChat": "チャットを直接読む",
-  "records.readChatTip": "ゲームのチャットを直接読み、スクリーンショットも権限の追加も要りません。",
+  "records.readChatTip": "ゲームのチャットを直接読み、スクリーンショットは不要です。権限はゲームと同じで足ります。",
   "records.watchStart": "自動監視",
   "records.watchStop": "監視を停止",
   "records.watchTip": "有効にすると 3 秒ごとにチャットを読み、収集後は自動で記録します。直近 1000 件まで残るので、後から起動しても読み取れます。",
@@ -279,6 +279,6 @@
   "settings.proxyPortInHost": "ポートは右の欄に入力してください。アドレスとまとめて書く必要はありません。",
   "settings.proxyNoPath": "アドレスはホスト名か IP のみです。パスは入れられません。",
   "settings.proxyBadPort": "ポートは 1〜65535 の範囲で入力してください。",
-  "characters.counted": "集計",
-  "characters.countedTip": "オフにするとこの潜水艦の記録は集計に入りません"
+  "characters.countedTip": "オフにするとこの潜水艦の記録は集計に入りません",
+  "characters.countedName": "集計対象：{0}"
 }

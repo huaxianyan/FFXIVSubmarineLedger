@@ -19,8 +19,8 @@ namespace FFXIVSubmarineLedger.Desktop.ViewModels;
 /// Statistics page. All scope rules live in <see cref="LootStatistics"/> and <see cref="LootTrend"/>;
 /// this layer only puts numbers on screen.
 ///
-/// Details and filtering live in <see cref="LedgerPageViewModel" />: both pages share one filtered
-/// result, so "5 rows in the ledger, 7 in statistics" can never happen.
+/// Filtering mirrors <see cref="LedgerPageViewModel" /> but each page loads and filters on its own,
+/// so changing the filter on one page never affects the other.
 /// </summary>
 public sealed partial class StatisticsPageViewModel : ObservableObject
 {

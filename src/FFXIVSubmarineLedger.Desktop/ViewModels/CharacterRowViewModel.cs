@@ -103,13 +103,11 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     }
 
     /// <summary>
-    /// Drag to reorder: move <paramref name="source" /> to <paramref name="target" />'s slot, then persist immediately.
-    /// The log carries no "submarine #N", so order is user-defined and must be saved right away, not on the next save.
-    /// </summary>
-    /// <summary>
-    /// Move <paramref name="source" /> next to <paramref name="target" />. The index after the
-    /// removal shifts when the source sits before the target, so the insertion point is worked out
-    /// from the pair rather than passed straight to <see cref="ObservableCollection{T}.Move" />.
+    /// Drag to reorder: move <paramref name="source" /> next to <paramref name="target" /> and persist
+    /// immediately. The index after the removal shifts when the source sits before the target, so the
+    /// insertion point is worked out from the pair rather than passed straight to
+    /// <see cref="ObservableCollection{T}.Move" />. The log carries no "submarine #N", so order is
+    /// user-defined and must be saved right away, not on the next save.
     /// </summary>
     public Task MoveSubmarineAsync(SubmarineRowViewModel source, SubmarineRowViewModel target, bool after = false)
     {
@@ -159,6 +157,9 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     public Task SaveSubmarineCountedAsync(SubmarineRowViewModel submarine, bool counted) =>
         owner.SaveSubmarineCountedAsync(submarine, counted);
 
+    public void ReportSaveFailed(Exception exception) =>
+        owner.StatusMessage = Loc.Format("characters.saveFailed", exception.Message);
+
     [RelayCommand]
     private Task ToggleActive() => owner.ToggleActiveAsync(this);
 
@@ -173,6 +174,9 @@ public sealed partial class SubmarineRowViewModel(Submarine model, CharacterRowV
 
     public string Name => model.Name;
 
+    /// <summary>Accessible name: the checkbox alone would read as a bare "counted" for every chip.</summary>
+    public string CountedName => Loc.Format("characters.countedName", Name);
+
     /// <summary>
     /// Whether this submarine feeds the statistics. Off while it is still levelling: its loot is
     /// worth little and would pull the averages down. Records are kept either way.
@@ -183,7 +187,30 @@ public sealed partial class SubmarineRowViewModel(Submarine model, CharacterRowV
     /// <summary>Owning card; drag-reorder uses it to write the order back.</summary>
     public CharacterRowViewModel Owner { get; } = owner;
 
-    partial void OnIsCountedChanged(bool value) => Owner.SaveSubmarineCountedAsync(this, value);
+    private bool _reverting;
+
+    partial void OnIsCountedChanged(bool value)
+    {
+        if (_reverting)
+            return;
+
+        _ = SaveCountedAsync(value);
+    }
+
+    private async Task SaveCountedAsync(bool counted)
+    {
+        try
+        {
+            await Owner.SaveSubmarineCountedAsync(this, counted).ConfigureAwait(true);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            _reverting = true;
+            IsCounted = !counted;
+            _reverting = false;
+            Owner.ReportSaveFailed(exception);
+        }
+    }
 }
 
 /// <summary>

@@ -34,6 +34,7 @@ public partial class CharacterManagerView : UserControl
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
+        AddHandler(PointerCaptureLostEvent, OnPointerCaptureLost, RoutingStrategies.Direct);
     }
 
     /// <summary>
@@ -54,6 +55,8 @@ public partial class CharacterManagerView : UserControl
         e.Pointer.Capture(this);
         _capturedPointer = e.Pointer;
     }
+
+    private void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => EndDrag();
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
@@ -91,17 +94,24 @@ public partial class CharacterManagerView : UserControl
         // Rebuilt as vectors instead of RenderTargetBitmap: in Avalonia 12 Render(visual) still
         // misplaces content when the visual's Bounds sit away from the origin, which painted a
         // neighbouring chip's text over the ghost. A plain Border looks the same at every DPI.
+        // Background and text colour come from the source chip so dark themes stay readable.
+        IBrush background = (_dragSource as Border)?.Background
+            ?? new SolidColorBrush(Color.Parse("#14808080"));
+        IBrush foreground = _dragSource.GetVisualDescendants()
+            .OfType<TextBlock>()
+            .FirstOrDefault()?.Foreground ?? Brushes.Black;
+
         _ghost = new Border
         {
             Width = size.Width,
             Height = size.Height,
             CornerRadius = new CornerRadius(4),
-            Background = new SolidColorBrush(Color.Parse("#F0F0F0")),
+            Background = background,
             Padding = new Thickness(9, 3),
             BoxShadow = BoxShadows.Parse("0 2 6 0 #40000000"),
             Opacity = 0,
             IsHitTestVisible = false,
-            Child = BuildGhostContent(_dragging),
+            Child = BuildGhostContent(_dragging, foreground),
         };
         _ghost.Transitions = [new DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(110) }];
 
@@ -161,6 +171,10 @@ public partial class CharacterManagerView : UserControl
         if (_dragging is null)
             return;
 
+        // A right-button release during a drag must not count as a drop.
+        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonReleased)
+            return;
+
         SubmarineRowViewModel? source = _dragging;
         SubmarineRowViewModel? target = _dropTarget;
         bool after = _dropAfter;
@@ -173,6 +187,9 @@ public partial class CharacterManagerView : UserControl
 
     private void EndDrag()
     {
+        if (_dragging is null && _ghost is null)
+            return;
+
         if (_dragSource is not null)
             _dragSource.ClearValue(Visual.OpacityProperty);
 
@@ -204,12 +221,12 @@ public partial class CharacterManagerView : UserControl
     }
 
     /// <summary>Same chip look as the XAML template, so the ghost matches what is under the pointer.</summary>
-    private static Control BuildGhostContent(SubmarineRowViewModel row)
+    private static Control BuildGhostContent(SubmarineRowViewModel row, IBrush foreground)
     {
         var check = new Border
         {
-            Width = 18,
-            Height = 18,
+            Width = 20,
+            Height = 20,
             CornerRadius = new CornerRadius(4),
             BorderBrush = new SolidColorBrush(Color.Parse("#8A8A8A")),
             BorderThickness = new Thickness(1),
@@ -239,6 +256,7 @@ public partial class CharacterManagerView : UserControl
                 {
                     Text = row.Name,
                     FontSize = 12,
+                    Foreground = foreground,
                     VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
                 },
                 check,
@@ -246,13 +264,17 @@ public partial class CharacterManagerView : UserControl
         };
     }
 
-    /// <summary>Walk up from the hit control to the nearest submarine chip.</summary>
+    /// <summary>
+    /// Walk up from the hit control to the chip Border itself. Matching any control with a
+    /// submarine DataContext would stop at the name TextBlock or the CheckBox inside the chip,
+    /// shrinking the indicator and moving the before/after midpoint onto that inner control.
+    /// </summary>
     private static Control? FindCard(Visual? visual)
     {
         for (Visual? current = visual; current is not null; current = current.GetVisualParent())
         {
-            if (current is Control { DataContext: SubmarineRowViewModel } control)
-                return control;
+            if (current is Border { DataContext: SubmarineRowViewModel } border && border.Classes.Contains("chip"))
+                return border;
         }
 
         return null;

@@ -63,7 +63,7 @@
 ## 界面与交互
 
 - **操作反馈走浮层，不占布局**：六个页面的状态消息统一由 `Controls/ToastHost` 显示——页面底部居中、4 秒淡出、不挡鼠标。原来每个页面都有一行内联状态文字，出现时会把下面的内容整体推下去。浮层直接订阅 `DataContext` 的 `PropertyChanged`（属性名 `StatusMessage`），**不绑文字**：ViewModel 连续两次赋同一段文字时，Avalonia 的 `StyledProperty` 会因值相等跳过更新，只有走事件才能让「连拖两次」「连存两次」每次都重新弹出。各 ViewModel 的 `StatusMessage` 因此也改成手写属性，每次赋值都 `OnPropertyChanged`，不用 `[ObservableProperty]`（生成 setter 同样会跳过相等的值）。主窗口侧栏底部那张状态卡是应用级状态（无角色提示、有可用更新），不是操作反馈，保留。
-- 界面框架沿用同作者的 FFXIVConfigManager：`App.axaml` 只放 `FluentTheme` 与 `ViewLocator`，样式写在视图内；左侧 220 px 侧栏 + 「页头/内容/底部说明」；叠加色 `#0A808080` / `#40808080` / `#0E808080`。导航按 `Classes.nav="True"` 加 `Classes.active` 绑定当前页，页面切换靠 `IsVisible`，不用单独的导航控件。
+- 界面框架沿用同作者的 FFXIVConfigManager：`App.axaml` 只放 `FluentTheme` 与 `ViewLocator`，样式写在视图内；左侧 220 px 侧栏 + 「页头/内容」；叠加色 `#0A808080` / `#40808080` / `#0E808080`。导航按 `Classes.nav="True"` 加 `Classes.active` 绑定当前页，页面切换靠 `IsVisible`，不用单独的导航控件。
 - **明细在「收艇记录」页，不在统计页**。**角色/艇筛选固定在标题栏**（`MainWindow` 那块，绑 `ActiveFilter`），收艇记录页与收益统计页各持一份 `RecordFilter`，样式一致、互不影响。别再往正文里塞筛选块。`ShellLayoutTests` 会断言筛选在标题栏、其他页没有筛选、导航顺序是「收艇记账 → 收益统计 → 收艇记录 → 角色管理 → 设置」（统计在明细之上）。
 - **两页各自加载数据**：`LedgerPageViewModel` 与 `StatisticsPageViewModel` 都从仓储自己读，不共享筛选结果——用户要求筛选互不牵连。
 - **收艇记录页每行的排版**：左起日期 → 两行块（上行艇名加粗、下行「角色 @ 服务器」）→ 物品明细 → 右端金额两行 → 删除按钮。角色行必须放得下完整名字，别用固定窄列（`LedgerLayoutTests` 会量宽度断言）。
@@ -99,7 +99,7 @@
 - **新建时就能填艇名**：添加区固定 4 个位置（游戏上限 4 艘），占位写「艇名 N（可留空）」。空着的跳过，填了就在建角色的同时把这艘登记下来——不用等第一次收艇才让名字从日志里冒出来。
 - **编辑态至少 4 个位置**：已有的艇按顺序占前几个（带当前名字），不足 4 个时补空位。空位填了名字保存时新建，空位继续空着就跳过。艇超过 4 艘时全部列出来——不能因为「游戏上限 4 艘」就把多出来的藏起来，那样用户既看不到也删不掉。
 - **趋势图是自绘的，交互也得自己画**（`TrendChart`）：控件本身没有 tooltip，只有坐标轴上的最大值。`OnPointerMoved` → `IndexAt(x)` 换算到最近的点 → 画虚线、圆点、一个写着「日期 + `GilFormat.Full` 精确金额」的小框（顶边翻转、左右夹紧）。`HoverAt(x)` 是给渲染探针用的同一入口，看图和真实操作走一条路。
-- **艇顺序靠自绘拖拽**：系统拖放（`DragDrop.DoDragDropAsync`）在本窗口内拖动时不画任何预览，用户按住胶囊没有任何反馈，以为没生效。现在改为在 `DragLayer`（覆盖在 ScrollViewer 之上的 Canvas）上画幽灵：按下即 `Pointer.Capture`，超过 4px 后把源胶囊 `RenderTargetBitmap` 截一张跟手的图，源胶囊降到 0.35，目标位置画 2px 蓝线，松手按左右半区决定插到目标之前还是之后，幽灵 140ms 淡出。`MoveSubmarineAsync` 的 `after` 参数要处理「源在目标之前时移除会改变目标索引」，不能直接 `Move(from, to)`。headless 测试里 `MouseMove` 不携带按键状态，所以拖动结束只认 `PointerReleased`。
+- **艇顺序靠自绘拖拽**：系统拖放（`DragDrop.DoDragDropAsync`）在本窗口内拖动时不画任何预览，用户按住胶囊没有任何反馈，以为没生效。现在改为在 `DragLayer`（覆盖在 ScrollViewer 之上的 Canvas）上画幽灵：按下即 `Pointer.Capture`，超过 4px 后画一个与胶囊同尺寸的 `Border`（背景与文字前景取自源胶囊，深色主题下也读得清），源胶囊降到 0.35，目标位置画 2px 蓝线，松手按左右半区决定插到目标之前还是之后，幽灵 140ms 淡出。幽灵不用 `RenderTargetBitmap` 截图：Avalonia 12 在 `Bounds` 非零或 Dpi 非 96 时截出的内容会错位，把相邻胶囊的文字画进来。命中判定用 `Classes="chip"` 定位外层 `Border`，不能用「DataContext 是艇」判断，否则会命中胶囊内部的文字或勾选框。`PointerCaptureLost` 要调 `EndDrag`，否则捕获丢失后残留的 `_dropTarget` 会在下一次普通松手时被写进库。`MoveSubmarineAsync` 的 `after` 参数要处理「源在目标之前时移除会改变目标索引」，不能直接 `Move(from, to)`。headless 测试里 `MouseMove` 不携带按键状态，所以拖动结束只认 `PointerReleased` 与 `PointerUpdateKind.LeftButtonReleased`。
 - **`CalendarDatePicker.SelectedDate` 是 `DateTime?`**，不是 `DatePicker` 的 `DateTimeOffset?`（v0.1.15 踩过）：绑错类型界面上直接出现 `InvalidCastException` 红字。`RecordFilter.RangeStart/RangeEnd` 因此用 `DateTime?`。`RecordFilterTests.CalendarPickerWritesStraightIntoTheFilter` 盯住这条绑定。
 - **日期筛选的入口是图标按钮**：`Classes="icon"` + `Classes.active="{Binding HasRange}"`，选中态是淡蓝底 + 蓝边；当前区间放在 `ToolTip.Tip="{Binding RangeLabel}"`，按钮上不再写字。
 - **日期范围筛选在 `RecordFilter`**（v0.1.14）：`RangeStart` / `RangeEnd`（`DateTimeOffset?`，空 = 不限），`Apply` 里按 `record.Date` 比较，只给一头就那一头不限，两头反了按区间理解（先交换再比）。界面是标题栏一个按钮 + `Flyout`（两个 `CalendarDatePicker`），按钮上显示 `2026-11-01 ~ 2026-11-29` 或「全部日期」；`RangeLabel` 依赖 `Loc`，`MainWindowViewModel.Relocalize` 要调 `Filter.Relocalize()`。

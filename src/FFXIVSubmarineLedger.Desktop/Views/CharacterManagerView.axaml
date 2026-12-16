@@ -120,14 +120,15 @@
                                         <DataTemplate x:DataType="vm:SubmarineRowViewModel">
                                             <Border CornerRadius="4" Padding="9,3" Margin="0,0,6,4"
                                                     Background="#14808080"
+                                                    Classes="chip"
                                                     Classes.subOff="{Binding !IsCounted}"
+                                                    ToolTip.Tip="{loc:Tr characters.countedTip}"
                                                     PointerPressed="OnSubmarinePointerPressed">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <TextBlock FontSize="12" VerticalAlignment="Center" Text="{Binding Name}" />
-                                                    <CheckBox MinWidth="0" Padding="0" Margin="0"
+                                                    <CheckBox MinWidth="24" MinHeight="24" Padding="0" Margin="0"
                                                               IsChecked="{Binding IsCounted}"
-                                                              AutomationProperties.Name="{loc:Tr characters.counted}"
-                                                              ToolTip.Tip="{loc:Tr characters.countedTip}" />
+                                                              AutomationProperties.Name="{Binding CountedName}" />
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>

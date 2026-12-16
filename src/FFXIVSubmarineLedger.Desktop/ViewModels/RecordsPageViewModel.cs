@@ -589,9 +589,10 @@ public sealed partial class RecordsPageViewModel : ObservableObject
             _watchCancellation?.Dispose();
             _watchCancellation = null;
             IsWatching = false;
-            StatusMessage = StatusMessage.StartsWith(Loc.Get("records.watching"), StringComparison.Ordinal)
-                ? Loc.Get("records.watchStopped")
-                : StatusMessage;
+            // Only replace the "watching" line: a plain self-assignment now raises PropertyChanged too
+            // and would pop the last unrelated toast again when watching stops.
+            if (StatusMessage.StartsWith(Loc.Get("records.watching"), StringComparison.Ordinal))
+                StatusMessage = Loc.Get("records.watchStopped");
         }
     }
 

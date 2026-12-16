@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -34,6 +35,7 @@ public sealed class ToastHost : Border
     public ToastHost()
     {
         Child = _text;
+        AutomationProperties.SetLiveSetting(this, AutomationLiveSetting.Polite);
 
         HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
         VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom;
@@ -97,6 +99,8 @@ public sealed class ToastHost : Border
             return;
         }
 
+        // Longer text (error details, confirmations) needs longer on screen; cap at 10 seconds.
+        _hideTimer.Interval = TimeSpan.FromSeconds(Math.Min(10, 4 + message.Length * 0.06));
         Opacity = 1;
         _hideTimer.Start();
     }

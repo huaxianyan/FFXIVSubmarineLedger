@@ -6,6 +6,14 @@ v0.1.20 已发布（2026-12-09）：界面说明精简、记入账按钮改强�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-036：v0.1.20 之后三路 review（2026-12-10）
+
+- 三路并行：reviewer 审代码正确性、reviewer 审测试与文档、uiux 审界面交互与文案。
+- **阻塞三项已修**：`FindCard` 按「DataContext 是艇」会命中胶囊内的文字或勾选框，蓝线和左右半场算错，改为只认 `Classes="chip"` 的外层 Border；`PointerCaptureLost` 不清理会让残留的 `_dropTarget` 在下一次普通松手时写库，补 `EndDrag` 和左键判断；幽灵底色写死 `#F0F0F0` 在深色主题下白字看不见，改为从源胶囊取背景与前景。
+- 应修已修：勾选写库失败回滚并提示（`SaveSubmarineCountedAsync` 抛异常由 `SubmarineRowViewModel` 捕获）；`RecordsPageViewModel` 停止监听不再自赋值导致重复弹窗；`v0.1.20.md` 的 `待填` 补成 `1543c06`；日文 `readChatTip` 恢复提权条件；Toast 时长按字数计算、补 `LiveSetting`、手动添加页浮层抬到底栏之上；勾选框命中区 24、ToolTip 移到整块胶囊、可访问名带艇名（新增 `characters.countedName`，删掉无引用的 `characters.counted`）；拖拽测试补断言 `SaveOrderAsync` 入参并把 `window.Close()` 放进 `finally`；清三处过时注释与 `ENGINEERING.md` 的旧描述。
+- 未修留档：全艇关闭且无未归属记录时统计页仍显示「还没有记录」空态（用户确认不加说明）；六个 `HasStatus` 已无引用，暂留；拖拽只有指针路径，键盘替代记为待办；统计测试断言偏弱、`StatusMessageTests` 复用共享 `Sample`。
+- Domain 223、Desktop 79。
+
 ## STATUS-035：状态提示改浮层，拖拽幽灵改矢量（2026-12-10）
 
 - 六个页面的内联状态行全部删除，换成 `Controls/ToastHost` 浮层：页面底部居中、4 秒淡出、不占文档流。主窗口侧栏底部状态卡保留（应用级状态）。
