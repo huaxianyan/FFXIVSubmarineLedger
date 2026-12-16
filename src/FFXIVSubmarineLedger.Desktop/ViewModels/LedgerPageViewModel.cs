@@ -49,9 +49,22 @@ public sealed partial class LedgerPageViewModel : ObservableObject
     public ObservableCollection<RecordRowViewModel> Records { get; } = [];
 
     /// <summary>Load-failure message. Fire-and-forget calls have nobody observing exceptions, so this must surface it.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasStatus))]
     private string _statusMessage = string.Empty;
+
+    /// <summary>
+    /// Notifies on every assignment, equal text included. The generated setter skips a repeated
+    /// value, so saving or dragging twice in a row would raise the toast only the first time.
+    /// </summary>
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        set
+        {
+            _statusMessage = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasStatus));
+        }
+    }
 
     public bool HasStatus => StatusMessage.Length > 0;
 

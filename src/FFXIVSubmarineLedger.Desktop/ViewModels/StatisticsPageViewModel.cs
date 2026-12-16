@@ -136,9 +136,22 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private bool _isLoaded;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasStatus))]
     private string _statusMessage = string.Empty;
+
+    /// <summary>
+    /// Notifies on every assignment, equal text included. The generated setter skips a repeated
+    /// value, so saving or dragging twice in a row would raise the toast only the first time.
+    /// </summary>
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        set
+        {
+            _statusMessage = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasStatus));
+        }
+    }
 
     public string TrendTitle => IsMonthly ? Loc.Get("stats.trendMonth") : Loc.Get("stats.trendDay");
 
