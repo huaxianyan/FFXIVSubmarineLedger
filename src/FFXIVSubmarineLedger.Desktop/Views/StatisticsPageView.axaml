@@ -1,13 +1,14 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FFXIVSubmarineLedger.Desktop.Controls"
              xmlns:loc="clr-namespace:FFXIVSubmarineLedger.Desktop.Localization"
              xmlns:vm="clr-namespace:FFXIVSubmarineLedger.Desktop.ViewModels"
-             xmlns:controls="clr-namespace:FFXIVSubmarineLedger.Desktop.Controls"
              x:Class="FFXIVSubmarineLedger.Desktop.Views.StatisticsPageView"
              x:DataType="vm:StatisticsPageViewModel"
              x:CompileBindings="True">
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="28" Spacing="14">
+    <Grid>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="28" Spacing="14">
 
             <!-- Estimates extrapolate from the current pace; actuals only count complete natural months. -->
             <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Right">
@@ -180,12 +181,6 @@
                 </StackPanel>
             </Border>
 
-            <Border Padding="14" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080"
-                    IsVisible="{Binding HasStatus}">
-                <TextBlock FontSize="12" TextWrapping="Wrap" Text="{Binding StatusMessage}" />
-            </Border>
-
             <Border Padding="18" CornerRadius="10" BorderThickness="1"
                     BorderBrush="#40808080" Background="#07808080"
                     IsVisible="{Binding IsEmpty}">
@@ -193,5 +188,8 @@
                            Text="{loc:Tr stats.noData}" />
             </Border>
         </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+
+        <controls:ToastHost Message="{Binding StatusMessage}" />
+    </Grid>
 </UserControl>

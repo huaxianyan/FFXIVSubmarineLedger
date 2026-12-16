@@ -19,7 +19,7 @@ public partial class CharacterManagerView : UserControl
     private SubmarineRowViewModel? _dragging;
     private Control? _dragSource;
     private IPointer? _capturedPointer;
-    private Image? _ghost;
+    private Control? _ghost;
     private Border? _indicator;
     private SubmarineRowViewModel? _dropTarget;
     private bool _dropAfter;
@@ -77,7 +77,7 @@ public partial class CharacterManagerView : UserControl
 
     private void BeginDrag(PointerEventArgs e)
     {
-        if (_dragSource is null)
+        if (_dragSource is null || _dragging is null)
             return;
 
         Size size = _dragSource.Bounds.Size;
@@ -88,21 +88,20 @@ public partial class CharacterManagerView : UserControl
         _grabX = inSource.X;
         _grabY = inSource.Y;
 
-        double scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
-        var bitmap = new RenderTargetBitmap(
-            new PixelSize(
-                Math.Max(1, (int)Math.Ceiling(size.Width * scaling)),
-                Math.Max(1, (int)Math.Ceiling(size.Height * scaling))),
-            new Vector(96 * scaling, 96 * scaling));
-        bitmap.Render(_dragSource);
-
-        _ghost = new Image
+        // Rebuilt as vectors instead of RenderTargetBitmap: in Avalonia 12 Render(visual) still
+        // misplaces content when the visual's Bounds sit away from the origin, which painted a
+        // neighbouring chip's text over the ghost. A plain Border looks the same at every DPI.
+        _ghost = new Border
         {
-            Source = bitmap,
             Width = size.Width,
             Height = size.Height,
+            CornerRadius = new CornerRadius(4),
+            Background = new SolidColorBrush(Color.Parse("#F0F0F0")),
+            Padding = new Thickness(9, 3),
+            BoxShadow = BoxShadows.Parse("0 2 6 0 #40000000"),
             Opacity = 0,
             IsHitTestVisible = false,
+            Child = BuildGhostContent(_dragging),
         };
         _ghost.Transitions = [new DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(110) }];
 
@@ -185,7 +184,7 @@ public partial class CharacterManagerView : UserControl
 
         if (_ghost is not null)
         {
-            Image ghost = _ghost;
+            Control ghost = _ghost;
             _ghost = null;
             ghost.Opacity = 0;
             _ = RemoveGhostAsync(ghost);
@@ -198,10 +197,53 @@ public partial class CharacterManagerView : UserControl
         _dropTarget = null;
     }
 
-    private async Task RemoveGhostAsync(Image ghost)
+    private async Task RemoveGhostAsync(Control ghost)
     {
         await Task.Delay(140);
         DragLayer.Children.Remove(ghost);
+    }
+
+    /// <summary>Same chip look as the XAML template, so the ghost matches what is under the pointer.</summary>
+    private static Control BuildGhostContent(SubmarineRowViewModel row)
+    {
+        var check = new Border
+        {
+            Width = 18,
+            Height = 18,
+            CornerRadius = new CornerRadius(4),
+            BorderBrush = new SolidColorBrush(Color.Parse("#8A8A8A")),
+            BorderThickness = new Thickness(1),
+            Background = row.IsCounted ? new SolidColorBrush(Color.Parse("#0078D4")) : Brushes.Transparent,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+        };
+
+        if (row.IsCounted)
+        {
+            check.Child = new TextBlock
+            {
+                Text = "✓",
+                FontSize = 11,
+                Foreground = Brushes.White,
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            };
+        }
+
+        return new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Spacing = 6,
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = row.Name,
+                    FontSize = 12,
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                },
+                check,
+            },
+        };
     }
 
     /// <summary>Walk up from the hit control to the nearest submarine chip.</summary>

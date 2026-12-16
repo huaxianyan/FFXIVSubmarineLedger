@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FFXIVSubmarineLedger.Desktop.Controls"
              xmlns:loc="clr-namespace:FFXIVSubmarineLedger.Desktop.Localization"
              xmlns:vm="clr-namespace:FFXIVSubmarineLedger.Desktop.ViewModels"
              xmlns:domain="clr-namespace:FFXIVSubmarineLedger.Domain.Catalog;assembly=FFXIVSubmarineLedger.Domain"
@@ -20,8 +21,9 @@
         </Style>
     </UserControl.Styles>
 
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled" Background="Transparent">
-        <StackPanel Margin="28" Spacing="14" Background="Transparent">
+    <Grid>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" Background="Transparent">
+            <StackPanel Margin="28" Spacing="14" Background="Transparent">
 
             <!-- The whole page accepts drops; this grid only draws the target area. -->
             <Grid Classes="dropzone" Classes.compact="{Binding HasImage}">
@@ -71,9 +73,6 @@
                                Text="{Binding OwnershipSummary}" />
                 </Grid>
             </Border>
-
-            <TextBlock FontSize="12" Opacity="0.72" TextWrapping="Wrap"
-                       IsVisible="{Binding HasStatus}" Text="{Binding StatusMessage}" />
 
             <Border Padding="14" CornerRadius="8" BorderThickness="1"
                     BorderBrush="#40808080" Background="#07808080"
@@ -256,5 +255,8 @@
             </Grid>
 
         </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+
+        <controls:ToastHost Message="{Binding StatusMessage}" />
+    </Grid>
 </UserControl>

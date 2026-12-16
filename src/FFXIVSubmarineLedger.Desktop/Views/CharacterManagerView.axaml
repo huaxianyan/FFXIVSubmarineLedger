@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FFXIVSubmarineLedger.Desktop.Controls"
              xmlns:loc="clr-namespace:FFXIVSubmarineLedger.Desktop.Localization"
              xmlns:vm="clr-namespace:FFXIVSubmarineLedger.Desktop.ViewModels"
              x:Class="FFXIVSubmarineLedger.Desktop.Views.CharacterManagerView"
@@ -44,13 +45,6 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
-            </Border>
-
-            <Border Padding="14" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080"
-                    IsVisible="{Binding HasStatus}">
-                <TextBlock FontSize="12" Opacity="0.75" TextWrapping="Wrap"
-                           Text="{Binding StatusMessage}" />
             </Border>
 
             <Grid Margin="0,4,0,0" ColumnDefinitions="*,Auto">
@@ -165,5 +159,7 @@
 
         <!-- Drag ghost and insertion line float above the page, outside the scroll content. -->
         <Canvas x:Name="DragLayer" IsHitTestVisible="False" />
+
+        <controls:ToastHost Message="{Binding StatusMessage}" />
     </Grid>
 </UserControl>

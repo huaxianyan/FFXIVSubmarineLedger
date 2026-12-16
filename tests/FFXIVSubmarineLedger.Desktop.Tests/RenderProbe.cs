@@ -126,6 +126,11 @@ public sealed class RenderProbe
         Render(new Views.CharacterManagerView { DataContext = roster }, 1100, 700,
             Path.Combine(directory, $"{stem}-characters-edit.png"));
 
+        // Status feedback floats over the page instead of shifting it.
+        roster.StatusMessage = "已保存";
+        Render(new Views.CharacterManagerView { DataContext = roster }, 1100, 700,
+            Path.Combine(directory, $"{stem}-characters-status.png"));
+
         // Bookkeeping confirm rows: attribution dropdowns and name hints must fit without being squeezed out.
         ItemCatalog catalog = ItemCatalog.Load();
         CharacterManagerViewModel characters = new(

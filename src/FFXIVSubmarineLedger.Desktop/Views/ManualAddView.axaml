@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FFXIVSubmarineLedger.Desktop.Controls"
              xmlns:loc="clr-namespace:FFXIVSubmarineLedger.Desktop.Localization"
              xmlns:vm="clr-namespace:FFXIVSubmarineLedger.Desktop.ViewModels"
              xmlns:domain="clr-namespace:FFXIVSubmarineLedger.Domain.Catalog;assembly=FFXIVSubmarineLedger.Domain"
@@ -8,7 +9,8 @@
              x:CompileBindings="True"
              Background="Transparent">
 
-    <DockPanel LastChildFill="True">
+    <Grid>
+        <DockPanel LastChildFill="True">
 
         <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="#22000000"
                 Padding="24,14">
@@ -50,10 +52,6 @@
                         <CalendarDatePicker Width="180" SelectedDate="{Binding Date}" />
                     </StackPanel>
                 </StackPanel>
-
-                <TextBlock FontSize="12" Foreground="#C04030" TextWrapping="Wrap"
-                           IsVisible="{Binding HasStatus}"
-                           Text="{Binding StatusMessage}" />
 
                 <ItemsControl ItemsSource="{Binding Sections}">
                     <ItemsControl.ItemTemplate>
@@ -138,5 +136,8 @@
                            Text="{loc:Tr manual.noCharacters}" />
             </StackPanel>
         </ScrollViewer>
-    </DockPanel>
+        </DockPanel>
+
+        <controls:ToastHost Message="{Binding StatusMessage}" />
+    </Grid>
 </UserControl>
