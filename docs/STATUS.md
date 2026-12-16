@@ -6,6 +6,13 @@ v0.1.20 已发布（2026-12-09）：界面说明精简、记入账按钮改强�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-035：状态提示改浮层，拖拽幽灵改矢量（2026-12-10）
+
+- 六个页面的内联状态行全部删除，换成 `Controls/ToastHost` 浮层：页面底部居中、4 秒淡出、不占文档流。主窗口侧栏底部状态卡保留（应用级状态）。
+- 连续同一操作不弹第二次：根因有两层，ViewModel 的 `[ObservableProperty]` setter 跳过相等值，Avalonia 的 `StyledProperty` 绑定也跳过相等值。两层都改掉——六处 `StatusMessage` 改手写属性，`ToastHost` 直接订阅 `DataContext.PropertyChanged`，XAML 不再绑文字。
+- 拖拽幽灵两次修复：先 150% DPI 的 `RenderTargetBitmap`（Avalonia #20693，Dpi 非 96 时 PushTransform 被放大），再 1:1 像素（Avalonia 12 的 `Render(visual)` 对非零 Bounds 仍错位）。最终放弃截图，幽灵用 Border 矢量重建（胶囊底色、名字、勾选框状态），任何 DPI 下都清晰。
+- 新增 `StatusMessageTests` 两条：连续赋同一段文字通知两次；浮层淡出后同消息重新点亮。Domain 223、Desktop 79。
+
 ## STATUS-034：练级中的艇可退出统计（2026-12-10）
 
 - 需求：潜艇位置逐级解锁，早期艇已经开始赚，后面几艘还在练级，带回的低价值收益会把日均和期望压低。

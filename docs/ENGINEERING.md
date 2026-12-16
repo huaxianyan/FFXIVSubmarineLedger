@@ -62,6 +62,7 @@
 
 ## 界面与交互
 
+- **操作反馈走浮层，不占布局**：六个页面的状态消息统一由 `Controls/ToastHost` 显示——页面底部居中、4 秒淡出、不挡鼠标。原来每个页面都有一行内联状态文字，出现时会把下面的内容整体推下去。浮层直接订阅 `DataContext` 的 `PropertyChanged`（属性名 `StatusMessage`），**不绑文字**：ViewModel 连续两次赋同一段文字时，Avalonia 的 `StyledProperty` 会因值相等跳过更新，只有走事件才能让「连拖两次」「连存两次」每次都重新弹出。各 ViewModel 的 `StatusMessage` 因此也改成手写属性，每次赋值都 `OnPropertyChanged`，不用 `[ObservableProperty]`（生成 setter 同样会跳过相等的值）。主窗口侧栏底部那张状态卡是应用级状态（无角色提示、有可用更新），不是操作反馈，保留。
 - 界面框架沿用同作者的 FFXIVConfigManager：`App.axaml` 只放 `FluentTheme` 与 `ViewLocator`，样式写在视图内；左侧 220 px 侧栏 + 「页头/内容/底部说明」；叠加色 `#0A808080` / `#40808080` / `#0E808080`。导航按 `Classes.nav="True"` 加 `Classes.active` 绑定当前页，页面切换靠 `IsVisible`，不用单独的导航控件。
 - **明细在「收艇记录」页，不在统计页**。**角色/艇筛选固定在标题栏**（`MainWindow` 那块，绑 `ActiveFilter`），收艇记录页与收益统计页各持一份 `RecordFilter`，样式一致、互不影响。别再往正文里塞筛选块。`ShellLayoutTests` 会断言筛选在标题栏、其他页没有筛选、导航顺序是「收艇记账 → 收益统计 → 收艇记录 → 角色管理 → 设置」（统计在明细之上）。
 - **两页各自加载数据**：`LedgerPageViewModel` 与 `StatisticsPageViewModel` 都从仓储自己读，不共享筛选结果——用户要求筛选互不牵连。
