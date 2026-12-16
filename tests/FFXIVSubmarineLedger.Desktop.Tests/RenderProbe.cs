@@ -111,8 +111,12 @@ public sealed class RenderProbe
             Path.Combine(directory, $"{stem}-settings.png"));
 
         // Character page: submarine names in a row; editing changes and saves character and submarines together.
+        // One submarine is switched off so the dimmed state shows up next to the counting ones.
+        var rosterSubmarines = new FourSubmarines(Sample.Character.Id);
+        await rosterSubmarines.SetCountedAsync(rosterSubmarines.All[1].Id, counted: false);
+
         CharacterManagerViewModel roster = new(
-            Sample.Characters, Sample.Roster, Sample.SubmarineRepository, Sample.RecordRepository, () => null);
+            Sample.Characters, Sample.Roster, rosterSubmarines, Sample.RecordRepository, () => null);
         await roster.LoadAsync();
 
         Render(new Views.CharacterManagerView { DataContext = roster }, 1100, 700,
@@ -321,6 +325,17 @@ public sealed class RenderProbe
             new() { Id = Guid.NewGuid(), CharacterId = characterId, Name = "Strawberry", SortOrder = 2 },
             new() { Id = Guid.NewGuid(), CharacterId = characterId, Name = "Mulberry", SortOrder = 3 },
         ];
+
+        public IReadOnlyList<Domain.Characters.Submarine> All => _all;
+
+        public Task SetCountedAsync(Guid id, bool counted, CancellationToken ct = default)
+        {
+            Domain.Characters.Submarine? found = _all.FirstOrDefault(x => x.Id == id);
+            if (found is not null)
+                found.IsCounted = counted;
+
+            return Task.CompletedTask;
+        }
 
         public Task<IReadOnlyList<Domain.Characters.Submarine>> ListAsync(
             Guid? owner = null, CancellationToken ct = default) =>

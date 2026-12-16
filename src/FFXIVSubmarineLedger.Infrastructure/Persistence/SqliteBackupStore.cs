@@ -123,7 +123,7 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
             """
-            SELECT id, character_id, name, created_at, sort_order
+            SELECT id, character_id, name, created_at, sort_order, is_counted
               FROM submarines
              ORDER BY sort_order, name;
             """;
@@ -137,7 +137,8 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
                 Guid.Parse(reader.GetString(1)),
                 reader.GetString(2),
                 DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
-                reader.GetInt32(4)));
+                reader.GetInt32(4),
+                reader.GetInt32(5) != 0));
         }
 
         return result;
@@ -241,8 +242,8 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         command.Transaction = transaction;
         command.CommandText =
             """
-            INSERT INTO submarines (id, character_id, name, created_at, sort_order)
-            VALUES ($id, $character, $name, $created, $sort);
+            INSERT INTO submarines (id, character_id, name, created_at, sort_order, is_counted)
+            VALUES ($id, $character, $name, $created, $sort, $counted);
             """;
         command.Parameters.AddWithValue("$id", submarine.Id.ToString());
         command.Parameters.AddWithValue("$character", submarine.CharacterId.ToString());
@@ -250,6 +251,7 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         command.Parameters.AddWithValue("$created", submarine.CreatedAt.ToString("o", CultureInfo.InvariantCulture));
         // Old backups lack the order field: -1 keeps the legacy ordering (the read query sorts by sort_order, name).
         command.Parameters.AddWithValue("$sort", submarine.SortOrder ?? -1);
+        command.Parameters.AddWithValue("$counted", submarine.IsCounted == false ? 0 : 1);
         command.ExecuteNonQuery();
     }
 

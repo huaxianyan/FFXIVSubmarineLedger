@@ -306,6 +306,8 @@ public sealed class RosterEditorTests
 
     private sealed class FakeSubmarines : ISubmarineRepository
     {
+        public Task SetCountedAsync(Guid id, bool counted, CancellationToken ct = default) => Task.CompletedTask;
+
         public List<Submarine> Items { get; } = [];
 
         /// <summary>Whole-card saves land the character row changes here (the Editor helper wires it up).</summary>

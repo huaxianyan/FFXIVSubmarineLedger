@@ -63,6 +63,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             await Statistics.LoadAsync().ConfigureAwait(true);
         };
 
+        // A submarine joining or leaving the statistics changes every total on that page.
+        Characters.SubmarinesCountedChanged += async (_, _) =>
+            await Statistics.LoadAsync().ConfigureAwait(true);
+
         // After a language switch, page headers, tab labels and statistics strings must follow.
         _ = CheckForUpdatesOnStartupAsync();
 

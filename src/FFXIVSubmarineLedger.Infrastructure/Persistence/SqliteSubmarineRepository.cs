@@ -14,7 +14,7 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
 
         command.CommandText =
             """
-            SELECT id, character_id, name, created_at, sort_order
+            SELECT id, character_id, name, created_at, sort_order, is_counted
               FROM submarines
              WHERE $character IS NULL OR character_id = $character
              ORDER BY sort_order, name;
@@ -32,6 +32,7 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
                 Name = reader.GetString(2),
                 CreatedAt = DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
                 SortOrder = reader.GetInt32(4),
+                IsCounted = reader.GetInt32(5) != 0,
             });
         }
 
@@ -45,7 +46,7 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
 
         command.CommandText =
             """
-            SELECT id, character_id, name, created_at
+            SELECT id, character_id, name, created_at, sort_order, is_counted
               FROM submarines
              WHERE character_id = $character AND name = $name;
             """;
@@ -62,7 +63,22 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
             CharacterId = Guid.Parse(reader.GetString(1)),
             Name = reader.GetString(2),
             CreatedAt = DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
+            SortOrder = reader.GetInt32(4),
+            IsCounted = reader.GetInt32(5) != 0,
         });
+    }
+
+    public Task SetCountedAsync(Guid id, bool counted, CancellationToken ct = default)
+    {
+        using SqliteConnection connection = database.Open();
+        using SqliteCommand command = connection.CreateCommand();
+
+        command.CommandText = "UPDATE submarines SET is_counted = $counted WHERE id = $id;";
+        command.Parameters.AddWithValue("$counted", counted ? 1 : 0);
+        command.Parameters.AddWithValue("$id", id.ToString());
+        command.ExecuteNonQuery();
+
+        return Task.CompletedTask;
     }
 
     public Task SaveOrderAsync(IReadOnlyList<Guid> orderedIds, CancellationToken ct = default)

@@ -226,6 +226,15 @@ public sealed partial class CharacterManagerViewModel(
         }
     }
 
+    /// <summary>Raised when a submarine joins or leaves the statistics; the statistics page reloads.</summary>
+    public event EventHandler? SubmarinesCountedChanged;
+
+    public async Task SaveSubmarineCountedAsync(SubmarineRowViewModel submarine, bool counted)
+    {
+        await submarines.SetCountedAsync(submarine.Id, counted).ConfigureAwait(true);
+        SubmarinesCountedChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public async Task ToggleActiveAsync(CharacterRowViewModel row)
     {
         bool target = !row.IsActive;

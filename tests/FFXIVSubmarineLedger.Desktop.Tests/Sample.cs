@@ -82,6 +82,8 @@ internal static class Sample
 
     private sealed class FakeSubmarines : ISubmarineRepository
     {
+        public Task SetCountedAsync(Guid id, bool counted, CancellationToken ct = default) => Task.CompletedTask;
+
         public Task<IReadOnlyList<Submarine>> ListAsync(Guid? characterId = null, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<Submarine>>([Submarine]);
 

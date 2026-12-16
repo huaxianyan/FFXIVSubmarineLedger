@@ -47,6 +47,7 @@ public sealed class SqliteDatabase
         // Old-database upgrade: CREATE TABLE IF NOT EXISTS cannot add columns, so patch them here.
         EnsureColumn(connection, "loot_records", "submarine_id", "TEXT NULL");
         EnsureColumn(connection, "submarines", "sort_order", "INTEGER NOT NULL DEFAULT 0");
+        EnsureColumn(connection, "submarines", "is_counted", "INTEGER NOT NULL DEFAULT 1");
     }
 
     private static void EnsureColumn(SqliteConnection connection, string table, string column, string definition)
@@ -88,7 +89,8 @@ public sealed class SqliteDatabase
             character_id  TEXT NOT NULL,
             name          TEXT NOT NULL,
             created_at    TEXT NOT NULL,
-            sort_order    INTEGER NOT NULL DEFAULT 0
+            sort_order    INTEGER NOT NULL DEFAULT 0,
+            is_counted    INTEGER NOT NULL DEFAULT 1
         );
 
         CREATE UNIQUE INDEX IF NOT EXISTS idx_submarines_character_name ON submarines (character_id, name);

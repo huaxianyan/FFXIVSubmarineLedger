@@ -32,6 +32,39 @@ public sealed class PersistenceSmokeTests : IDisposable
     }
 
     [Fact]
+    public async Task SubmarineCountedFlagSurvivesBackupRoundTrip()
+    {
+        CharacterService characters = new(new SqliteCharacterRepository(_database));
+        SqliteSubmarineRepository submarines = new(_database);
+        SqliteBackupStore store = new(_database);
+
+        Character owner = await characters.AddAsync("Alice", "Red Sea");
+
+        await submarines.AddAsync(new Submarine { CharacterId = owner.Id, Name = "Blackberry" });
+        await submarines.AddAsync(new Submarine { CharacterId = owner.Id, Name = "Blueberry" });
+
+        Submarine? counting = await submarines.FindByNameAsync(owner.Id, "Blackberry");
+        Submarine? levelling = await submarines.FindByNameAsync(owner.Id, "Blueberry");
+        Assert.NotNull(counting);
+        Assert.NotNull(levelling);
+
+        await submarines.SetCountedAsync(levelling.Id, counted: false);
+
+        Submarine afterUpdate = (await submarines.ListAsync(owner.Id)).Single(x => x.Name == "Blueberry");
+        Assert.False(afterUpdate.IsCounted);
+
+        BackupDocument document = await store.ExportAsync();
+        Assert.False(document.Submarines.Single(x => x.Name == "Blueberry").IsCounted);
+
+        await store.ImportAsync(document);
+
+        Submarine? restored = await new SqliteSubmarineRepository(_database)
+            .FindByNameAsync(owner.Id, "Blueberry");
+        Assert.NotNull(restored);
+        Assert.False(restored.IsCounted);
+    }
+
+    [Fact]
     public async Task CharacterRoundTripsThroughSqlite()
     {
         CharacterService service = new(new SqliteCharacterRepository(_database));

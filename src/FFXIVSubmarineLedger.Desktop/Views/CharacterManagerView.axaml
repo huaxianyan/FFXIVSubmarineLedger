@@ -4,6 +4,12 @@
              xmlns:vm="clr-namespace:FFXIVSubmarineLedger.Desktop.ViewModels"
              x:Class="FFXIVSubmarineLedger.Desktop.Views.CharacterManagerView"
              x:DataType="vm:CharacterManagerViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.subOff">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </UserControl.Styles>
+
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="28" Spacing="14">
 
@@ -119,10 +125,17 @@
                                         <DataTemplate x:DataType="vm:SubmarineRowViewModel">
                                             <Border CornerRadius="4" Padding="9,3" Margin="0,0,6,4"
                                                     Background="#14808080"
+                                                    Classes.subOff="{Binding !IsCounted}"
                                                     DragDrop.AllowDrop="True"
                                                     PointerPressed="OnSubmarinePointerPressed"
                                                     PointerMoved="OnSubmarinePointerMoved">
-                                                <TextBlock FontSize="12" Text="{Binding Name}" />
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <TextBlock FontSize="12" VerticalAlignment="Center" Text="{Binding Name}" />
+                                                    <CheckBox MinWidth="0" Padding="0" Margin="0"
+                                                              IsChecked="{Binding IsCounted}"
+                                                              AutomationProperties.Name="{loc:Tr characters.counted}"
+                                                              ToolTip.Tip="{loc:Tr characters.countedTip}" />
+                                                </StackPanel>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>

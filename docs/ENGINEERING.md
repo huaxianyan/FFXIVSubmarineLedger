@@ -83,8 +83,10 @@
 
 - 数据库在 `%LocalAppData%\FFXIVSubmarineLedger\subledger.db`。
 - 老库升级：`Initialize()` 会用 `pragma_table_info` 检查缺列并 `ALTER TABLE ADD COLUMN`，不要求用户重建库。备份格式已升到 `Version` 2（含艇），导入只认当前版本。
+- `submarines.is_counted` 走的是同一条加列路径，旧库默认 1。`BackupSubmarine.IsCounted` 可空，旧备份缺这个字段按计入处理。
 - **备份（设置页）**：导出是明文本 JSON（当前 `Version` 2 = 导出时间 + 角色 + 部队 + 艇 + 记录 + 明细）；导入是**整体替换**，单事务删空再写入，导入前自动存 `<数据目录>/backups/before-import-<时间>.json`。版本不认识就拒绝，不猜迁。设置表暂不在备份里（补时要升版本号）。
 - 统计口径在 `Application/Records/LootStatistics`：日均 = 总收益 ÷ 自然日跨度（含首尾），不剔除无记录日；另有按道具与按角色的占比。
+- **每艘艇可以退出统计**（`Submarine.IsCounted`，角色页艇胶囊里的勾选框）：关掉的艇，它的记录不进任何总数、占比与趋势，收艇记录页和导出照旧全量。艇还在练级时带回的东西值不了几个钱，混进来会把日均和期望压低；等它能正常产出再打开，不追溯、不改任何一条记录。`SubmarineId` 为空的记录不受影响——日志没写艇名，跟用户主动关掉不是一回事。过滤在 `StatisticsPageViewModel.Scope` 里做，开关变化经 `SubmarinesCountedChanged` 让统计页重算。
 - **月均、年均有两套口径，界面右上角切换**（v0.1.19）：
   - **期望**（默认，`AveragePerMonthExpected` / `AveragePerYearExpected`）：按当前速度外推，等于日均 × 30.44 或 × 365。分母是折算月数/年数，不完整的月按覆盖天数占该月天数的比例计（`FractionalMonths` / `FractionalYears`）。把只有 4 天的 10 月当成整月会把期望压低三倍，这是这套口径存在的原因。月均门槛是满一个自然月，年均门槛是**满 45 天**（`MinDaysForYearEstimate`），不再等一整年。
   - **实际**（`AveragePerMonthActual` / `AveragePerYearActual`）：只统计完整落在区间内的自然月/年，分子也只取那些月份/年份自己的收益（`CompleteMonths` / `CompleteYears`）。没有任何完整月/年时为 null，卡片显示「—」加原因。

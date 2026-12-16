@@ -134,6 +134,8 @@ public sealed class ManualAddTests
 
     private sealed class TwoSubmarines(Guid characterId) : ISubmarineRepository
     {
+        public Task SetCountedAsync(Guid id, bool counted, CancellationToken ct = default) => Task.CompletedTask;
+
         public Submarine First { get; } = new()
         {
             Id = Guid.NewGuid(), CharacterId = characterId, Name = "Blackberry", SortOrder = 0,

@@ -278,5 +278,7 @@
   "settings.proxyNoScheme": "アドレスに http:// などの接頭辞は不要です。プロトコルは上で選んでください。",
   "settings.proxyPortInHost": "ポートは右の欄に入力してください。アドレスとまとめて書く必要はありません。",
   "settings.proxyNoPath": "アドレスはホスト名か IP のみです。パスは入れられません。",
-  "settings.proxyBadPort": "ポートは 1〜65535 の範囲で入力してください。"
+  "settings.proxyBadPort": "ポートは 1〜65535 の範囲で入力してください。",
+  "characters.counted": "集計",
+  "characters.countedTip": "オフにするとこの潜水艦の記録は集計に入りません"
 }

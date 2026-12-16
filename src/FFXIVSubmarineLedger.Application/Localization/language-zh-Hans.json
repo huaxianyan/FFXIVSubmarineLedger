@@ -278,5 +278,7 @@
   "settings.proxyNoScheme": "地址里不用写 http:// 这类前缀，协议在上面选。",
   "settings.proxyPortInHost": "端口请填在右边的端口栏，不要和地址写在一起。",
   "settings.proxyNoPath": "地址只填主机名或 IP，不要带路径。",
-  "settings.proxyBadPort": "端口要在 1 到 65535 之间。"
+  "settings.proxyBadPort": "端口要在 1 到 65535 之间。",
+  "characters.counted": "计入",
+  "characters.countedTip": "关闭后这艘艇的记录不计入统计"
 }

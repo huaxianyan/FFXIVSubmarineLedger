@@ -21,4 +21,11 @@ public sealed class Submarine
     /// carries no "which voyage number" info, so ordering is user-defined.
     /// </summary>
     public int SortOrder { get; set; }
+
+    /// <summary>
+    /// Whether this submarine's records count toward statistics. A submarine still levelling
+    /// returns low-value loot that drags the average down, so the player switches it off until
+    /// it pays; records are kept either way, only the totals ignore them.
+    /// </summary>
+    public bool IsCounted { get; set; } = true;
 }

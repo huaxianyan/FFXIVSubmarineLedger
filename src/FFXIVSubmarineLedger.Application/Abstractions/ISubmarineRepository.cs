@@ -13,6 +13,12 @@ public interface ISubmarineRepository
     /// <summary>Rename an existing submarine (synced after the player renames it in game).</summary>
     Task UpdateAsync(Submarine submarine, CancellationToken ct = default);
 
+    /// <summary>
+    /// Include or exclude this submarine's records in statistics. Records are untouched: the flag
+    /// only decides whether the aggregation reads them.
+    /// </summary>
+    Task SetCountedAsync(Guid id, bool counted, CancellationToken ct = default);
+
     /// <summary>Reorder by the given sequence; index order becomes display order.</summary>
     Task SaveOrderAsync(IReadOnlyList<Guid> orderedIds, CancellationToken ct = default);
 

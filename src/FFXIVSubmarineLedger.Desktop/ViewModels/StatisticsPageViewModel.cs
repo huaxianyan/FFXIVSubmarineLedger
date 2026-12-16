@@ -32,6 +32,15 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
 
     private IReadOnlyList<LootRecord> _all = [];
     private IReadOnlyList<LootRecord> _filtered = [];
+
+    /// <summary>
+    /// Submarines the player switched off. Their records stay in the database and in the ledger page,
+    /// they just do not reach any total, share or chart here.
+    /// </summary>
+    private HashSet<Guid> _excludedSubmarines = [];
+
+    /// <summary>Filtered records minus the switched-off submarines; what this page computes from.</summary>
+    private IReadOnlyList<LootRecord> _scoped = [];
     private IReadOnlyDictionary<Guid, string> _names = new Dictionary<Guid, string>();
     private IReadOnlyDictionary<Guid, string> _submarineNames = new Dictionary<Guid, string>();
 
@@ -140,9 +149,9 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
 
     public bool HasStatus => StatusMessage.Length > 0;
 
-    public bool HasRecords => _filtered.Count > 0;
+    public bool HasRecords => _scoped.Count > 0;
 
-    public bool IsEmpty => IsLoaded && _filtered.Count == 0;
+    public bool IsEmpty => IsLoaded && _scoped.Count == 0;
 
     /// <summary>Daily value trend.</summary>
     [ObservableProperty]
@@ -174,6 +183,7 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
 
             _names = owners.ToDictionary(x => x.Id, x => x.DisplayName);
             _submarineNames = allSubmarines.ToDictionary(x => x.Id, x => x.Name);
+            _excludedSubmarines = [.. allSubmarines.Where(x => !x.IsCounted).Select(x => x.Id)];
 
             Filter.Reset(owners, _all, id => SubmarineNameOf(id));
             Load();
@@ -232,8 +242,9 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     private void ApplyFilter()
     {
         _filtered = Filter.Apply(_all);
+        _scoped = Scope(_filtered);
 
-        LootStatisticsSnapshot stats = LootStatistics.Compute(_filtered);
+        LootStatisticsSnapshot stats = LootStatistics.Compute(_scoped);
 
         TotalLabel = GilCompact(stats.TotalValue);
         TotalDetailLabel = GilDetail(stats.TotalValue);
@@ -325,9 +336,18 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Records from a switched-off submarine drop out. Records with no submarine stay: the log line
+    /// carried no name, which is not the same as the player excluding it.
+    /// </summary>
+    private IReadOnlyList<LootRecord> Scope(IReadOnlyList<LootRecord> records) =>
+        _excludedSubmarines.Count == 0
+            ? records
+            : [.. records.Where(x => x.SubmarineId is not { } id || !_excludedSubmarines.Contains(id))];
+
     private void RefreshTrend() =>
         Trend = LootTrend.Compute(
-            _filtered,
+            _scoped,
             IsMonthly ? TrendGranularity.Month : TrendGranularity.Day,
             IsMonthly ? MonthlyTrendWindow : DailyTrendWindow);
 

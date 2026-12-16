@@ -19,7 +19,9 @@ public sealed record BackupSubmarine(
     string Name,
     DateTimeOffset CreatedAt,
     /// <remarks>v2 backups predate this field; import treats a missing value as null.</remarks>
-    int? SortOrder = null);
+    int? SortOrder = null,
+    /// <remarks>Backups predating v0.1.21 lack this; a missing value counts the submarine in.</remarks>
+    bool? IsCounted = null);
 
 public sealed record BackupLootItem(
     uint ItemId,

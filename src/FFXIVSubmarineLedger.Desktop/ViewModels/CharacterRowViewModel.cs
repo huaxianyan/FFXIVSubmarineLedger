@@ -147,6 +147,9 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [RelayCommand]
     private Task SaveEdit() => owner.SaveAsync(this);
 
+    public Task SaveSubmarineCountedAsync(SubmarineRowViewModel submarine, bool counted) =>
+        owner.SaveSubmarineCountedAsync(submarine, counted);
+
     [RelayCommand]
     private Task ToggleActive() => owner.ToggleActiveAsync(this);
 
@@ -161,8 +164,17 @@ public sealed partial class SubmarineRowViewModel(Submarine model, CharacterRowV
 
     public string Name => model.Name;
 
+    /// <summary>
+    /// Whether this submarine feeds the statistics. Off while it is still levelling: its loot is
+    /// worth little and would pull the averages down. Records are kept either way.
+    /// </summary>
+    [ObservableProperty]
+    private bool _isCounted = model.IsCounted;
+
     /// <summary>Owning card; drag-reorder uses it to write the order back.</summary>
     public CharacterRowViewModel Owner { get; } = owner;
+
+    partial void OnIsCountedChanged(bool value) => Owner.SaveSubmarineCountedAsync(this, value);
 }
 
 /// <summary>
