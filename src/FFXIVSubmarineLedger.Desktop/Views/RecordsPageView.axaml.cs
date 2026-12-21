@@ -72,11 +72,16 @@ public partial class RecordsPageView : UserControl
 
     private async void OnTopLevelKeyDown(object? sender, KeyEventArgs e)
     {
-        // This page has no text inputs, so taking over Ctrl+V while visible affects nothing else.
-        if (!IsVisible || e.Handled)
+        // IsVisible is the local flag and stays true while a parent Panel hides this page, so the hook
+        // used to swallow Ctrl+V in every text box of every other page.
+        if (!IsEffectivelyVisible || e.Handled)
             return;
 
         if (e.Key != Key.V || !e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            return;
+
+        // Text boxes (the title-bar date picker, other pages' inputs) keep their own paste.
+        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox)
             return;
 
         e.Handled = true;

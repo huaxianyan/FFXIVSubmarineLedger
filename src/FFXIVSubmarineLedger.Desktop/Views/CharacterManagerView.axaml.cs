@@ -288,8 +288,12 @@ public partial class CharacterManagerView : UserControl
         if (e.Key != Key.V || !e.KeyModifiers.HasFlag(KeyModifiers.Control))
             return;
 
-        // The add-area fields split "name@world", so they are handled too; rename boxes keep the TextBox default paste.
-        if (e.Source is TextBox box && !ReferenceEquals(box, NewNameBox) && !ReferenceEquals(box, NewWorldBox))
+        // Only the two add-area fields split "name@world" on paste. Everything else keeps the box's
+        // own paste: judging by e.Source is unreliable in a tunnel handler (it can be the page, not
+        // the focused box), and swallowing it here left Ctrl+V doing nothing in rename fields.
+        IInputElement? focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+
+        if (focused is not null && !ReferenceEquals(focused, NewNameBox) && !ReferenceEquals(focused, NewWorldBox))
             return;
 
         e.Handled = true;
