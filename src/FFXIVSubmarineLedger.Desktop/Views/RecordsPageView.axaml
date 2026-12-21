@@ -48,7 +48,8 @@
                     <StackPanel Margin="0,4,0,0" Orientation="Horizontal" Spacing="10"
                                 HorizontalAlignment="Center">
                         <Button Content="{loc:Tr records.readClipboard}"
-                                Command="{Binding ReadClipboardCommand}" />
+                                Command="{Binding ReadClipboardCommand}"
+                                ToolTip.Tip="{loc:Tr records.guidePasteText}" />
                         <Button Content="{loc:Tr records.pickFile}" Command="{Binding PickFileCommand}" />
                         <Button Content="{loc:Tr records.readChat}" Command="{Binding ReadChatLogCommand}"
                                 ToolTip.Tip="{loc:Tr records.readChatTip}" />

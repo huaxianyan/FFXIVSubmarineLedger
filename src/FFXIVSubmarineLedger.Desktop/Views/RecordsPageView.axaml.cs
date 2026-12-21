@@ -77,17 +77,18 @@ public partial class RecordsPageView : UserControl
         if (!IsEffectivelyVisible || e.Handled)
             return;
 
-        if (e.Key != Key.V || !e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (e.Key != Key.V || e.KeyModifiers != KeyModifiers.Control)
             return;
 
-        // Text boxes (the title-bar date picker, other pages' inputs) keep their own paste.
-        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox)
+        // Text boxes and numeric inputs keep their own paste.
+        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox or NumericUpDown)
+            return;
+
+        if (ViewModel is not { } viewModel)
             return;
 
         e.Handled = true;
-
-        if (ViewModel is { } viewModel)
-            await viewModel.ReadFromClipboardAsync().ConfigureAwait(true);
+        await viewModel.ReadFromClipboardAsync().ConfigureAwait(true);
     }
 
     private void OnDragOver(object? sender, DragEventArgs e)

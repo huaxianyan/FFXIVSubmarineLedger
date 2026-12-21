@@ -127,11 +127,12 @@ public sealed partial class CharacterManagerViewModel(
     }
 
     /// <summary>
-    /// Fill name and world from the clipboard. In-game copies usually come as "name@world";
-    /// splitting the two parts saves the user from typing them separately.
+    /// Fill name and world from the clipboard. In-game copies usually come as "name@world", which
+    /// fills both fields; plain text goes only into <paramref name="target" /> ("world" or "name"),
+    /// so pasting a world into the world box no longer overwrites an already-typed name.
     /// </summary>
     [RelayCommand]
-    private async Task PasteAsync()
+    private async Task PasteAsync(string? target)
     {
         if (topLevelProvider()?.Clipboard is not { } clipboard)
             return;
@@ -151,8 +152,19 @@ public sealed partial class CharacterManagerViewModel(
             return;
         }
 
-        NewName = name;
-        NewWorld = world;
+        if (world.Length == 0)
+        {
+            if (target == "world")
+                NewWorld = name;
+            else
+                NewName = name;
+        }
+        else
+        {
+            NewName = name;
+            NewWorld = world;
+        }
+
         StatusMessage = Loc.Format("characters.pasted", world.Length == 0 ? name : $"{name} @ {world}");
     }
 

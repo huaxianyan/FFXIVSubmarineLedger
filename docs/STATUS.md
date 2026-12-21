@@ -6,6 +6,14 @@ v0.2.0 已发布（2026-12-10）：每艘艇可退出统计、艇顺序拖动跟
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-038：Ctrl+V 修复与三路 review（2026-12-10）
+
+- 根因：`RecordsPageView` 在 `TopLevel` 上挂 Ctrl+V 钩子抓图，可见性判断用 `IsVisible`，子页藏在父 `Panel` 里时恒为 true，导致任何页面、任何输入框的 Ctrl+V 都被吞掉。
+- 修：`RecordsPageView` 改 `IsEffectivelyVisible`、焦点在 `TextBox`/`NumericUpDown` 时放行、修饰键改 `== KeyModifiers.Control`、先确认 ViewModel 再设 `Handled`；`CharacterManagerView` 焦点判断改 `FocusManager.GetFocusedElement()`，只对非添加区 `TextBox` 放行，焦点在按钮或空处仍走添加区粘贴；`PasteAsync` 带目标字段，含 `@` 才拆两栏，否则只写焦点所在栏。
+- 三路 review（代码、测试文档、uiux）发现的阻塞两项均修：焦点在按钮/空处 Ctrl+V 无响应、服务器框粘贴覆盖角色名。应修：`ENGINEERING.md` 补页面级 Ctrl+V 钩子三条规则，记录页「读取剪贴板」按钮补 tooltip 复用 `records.guidePasteText`。
+- `PasteShortcutTests` 6 条：隐藏记录页不吞、可见记录页放行文本框、可见记录页非文本焦点接管、角色页艇名框放行、添加区角色名框接管、角色页按钮焦点接管；探测挂在事件源 Tunnel 上，不依赖 handler 注册顺序。
+- Desktop 81 → 85，Domain 223 不变。
+
 ## STATUS-037：v0.2.0 发布（2026-12-10）
 
 - 版本号 0.1.20 → 0.2.0，发布说明 `docs/release-notes/v0.2.0.md`（新功能三条、问题修复六条、构建信息四项）。

@@ -282,23 +282,26 @@ public partial class CharacterManagerView : UserControl
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (!IsVisible || e.Handled)
+        // A page hidden behind its parent Panel still reports IsVisible = true.
+        if (!IsEffectivelyVisible || e.Handled)
             return;
 
-        if (e.Key != Key.V || !e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (e.Key != Key.V || e.KeyModifiers != KeyModifiers.Control)
             return;
 
-        // Only the two add-area fields split "name@world" on paste. Everything else keeps the box's
-        // own paste: judging by e.Source is unreliable in a tunnel handler (it can be the page, not
-        // the focused box), and swallowing it here left Ctrl+V doing nothing in rename fields.
+        // Only the two add-area fields split "name@world" on paste. Every other box keeps its own
+        // paste: judging by e.Source is unreliable in a tunnel handler (it can be the page, not the
+        // focused box), and swallowing it here left Ctrl+V doing nothing in rename fields. With
+        // focus off any box, Ctrl+V still fills the add area.
         IInputElement? focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
 
-        if (focused is not null && !ReferenceEquals(focused, NewNameBox) && !ReferenceEquals(focused, NewWorldBox))
+        if (focused is TextBox box && !ReferenceEquals(box, NewNameBox) && !ReferenceEquals(box, NewWorldBox))
+            return;
+
+        if (DataContext is not CharacterManagerViewModel viewModel)
             return;
 
         e.Handled = true;
-
-        if (DataContext is CharacterManagerViewModel viewModel)
-            viewModel.PasteCommand.Execute(null);
+        viewModel.PasteCommand.Execute(ReferenceEquals(focused, NewWorldBox) ? "world" : "name");
     }
 }

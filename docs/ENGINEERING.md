@@ -63,7 +63,7 @@
 ## 界面与交互
 
 - **操作反馈走浮层，不占布局**：六个页面的状态消息统一由 `Controls/ToastHost` 显示——页面底部居中、4 秒淡出、不挡鼠标。原来每个页面都有一行内联状态文字，出现时会把下面的内容整体推下去。浮层直接订阅 `DataContext` 的 `PropertyChanged`（属性名 `StatusMessage`），**不绑文字**：ViewModel 连续两次赋同一段文字时，Avalonia 的 `StyledProperty` 会因值相等跳过更新，只有走事件才能让「连拖两次」「连存两次」每次都重新弹出。各 ViewModel 的 `StatusMessage` 因此也改成手写属性，每次赋值都 `OnPropertyChanged`，不用 `[ObservableProperty]`（生成 setter 同样会跳过相等的值）。主窗口侧栏底部那张状态卡是应用级状态（无角色提示、有可用更新），不是操作反馈，保留。
-- 界面框架沿用同作者的 FFXIVConfigManager：`App.axaml` 只放 `FluentTheme` 与 `ViewLocator`，样式写在视图内；左侧 220 px 侧栏 + 「页头/内容」；叠加色 `#0A808080` / `#40808080` / `#0E808080`。导航按 `Classes.nav="True"` 加 `Classes.active` 绑定当前页，页面切换靠 `IsVisible`，不用单独的导航控件。
+- 界面框架沿用同作者的 FFXIVConfigManager：`App.axaml` 只放 `FluentTheme` 与 `ViewLocator`，样式写在视图内；左侧 220 px 侧栏 + 「页头/内容」；叠加色 `#0A808080` / `#40808080` / `#0E808080`。导航按 `Classes.nav="True"` 加 `Classes.active` 绑定当前页，页面切换靠父 `Panel` 的 `IsVisible`，不用单独的导航控件；判断子页当前是否可见要用 `IsEffectivelyVisible`。
 - **明细在「收艇记录」页，不在统计页**。**角色/艇筛选固定在标题栏**（`MainWindow` 那块，绑 `ActiveFilter`），收艇记录页与收益统计页各持一份 `RecordFilter`，样式一致、互不影响。别再往正文里塞筛选块。`ShellLayoutTests` 会断言筛选在标题栏、其他页没有筛选、导航顺序是「收艇记账 → 收益统计 → 收艇记录 → 角色管理 → 设置」（统计在明细之上）。
 - **两页各自加载数据**：`LedgerPageViewModel` 与 `StatisticsPageViewModel` 都从仓储自己读，不共享筛选结果——用户要求筛选互不牵连。
 - **收艇记录页每行的排版**：左起日期 → 两行块（上行艇名加粗、下行「角色 @ 服务器」）→ 物品明细 → 右端金额两行 → 删除按钮。角色行必须放得下完整名字，别用固定窄列（`LedgerLayoutTests` 会量宽度断言）。
@@ -127,6 +127,7 @@
 - **艇名横排没有标签**：位置就在角色下面，靠上下文认，不额外写词。
 - **改名改的是同一行，ID 不变**：历史记录还挂在同一艘艇上；游戏里改过名之后在这里同步一次，之后日志里出现新名字还是同一艘，不会分裂成两艘新艇。
 - 角色页**只有 Ctrl+V 没有粘贴按钮**（用户要求）：添加区那两个输入框里接管并拆「名字@服务器」，改角色名/艇名的输入框里放过让 TextBox 自己粘。
+- **页面级 Ctrl+V 钩子**：记录页的抓图挂在 `TopLevel` 的 `KeyDown` Tunnel 上，离开视觉树时移除。三条规则缺一条就会吞掉全程序输入框的 Ctrl+V：可见性用 `IsEffectivelyVisible`（页面藏在父 `Panel` 里时子页自己的 `IsVisible` 仍是 true）；判断焦点用 `FocusManager.GetFocusedElement()`（`e.Source` 在 tunnel 阶段可能是页面而不是命中的控件）；只处理焦点不在 `TextBox` / `NumericUpDown` 的情况，修饰键写 `== KeyModifiers.Control`（`HasFlag` 会把 Ctrl+Shift+V 一起接住）。
 
 ## 自动更新
 
