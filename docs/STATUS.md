@@ -14,7 +14,7 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 - 备份导入在交给存储前逐条用 `CharacterProfile.Normalized` 校验角色资料，非法房区或越界区号/号数整份拒绝，旧备份缺省字段仍按空值接受。
 - 新建角色与首批艇改为单事务：`RosterEditor.AddAsync` 调 `ISubmarineRepository.AddRosterAsync`，`SqliteSubmarineRepository` 同事务插入角色与按顺序编号的艇；实库触发器测试验证艇插入失败时角色回滚。
 - 启动显形失败处理：cloak 解除失败且确已 cloak 时重试一次；未 cloak 或解除成功才置 `Program.MainWindowVisible` 并发起启动更新检查，失败单独写日志。
-- 测试：Domain 231、Desktop 106 全过（补备份非法资料/旧备份、设置页切语言保留选择、新增事务回滚与顺序、确认文案通知断言）。
+- 测试：Domain 231、Desktop 106 全过（补备份非法资料/旧备份、设置页切语言保留选择、新增事务回滚与顺序、确认文案通知断言）；README 界面截图按当前默认配色重出为收艇记账 / 角色管理 / 收益统计三张，移除旧网格识别预览图。
 
 ## STATUS-055：DWM cloak 修启动闪烁，首帧后再显形（2026-12-27）
 

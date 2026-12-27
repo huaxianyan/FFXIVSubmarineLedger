@@ -85,7 +85,7 @@ powershell -File tools/publish.ps1
 
 窗口框架沿用同作者的 [FFXIVConfigManager](https://github.com/huaxianyan/FFXIVConfigManager)，左侧为侧栏，右侧依次为页头、内容与底部说明。样式实现细节见 [docs/ENGINEERING.md](docs/ENGINEERING.md) 的「界面与交互」。
 
-界面截图见 [docs/ui-characters.png](docs/ui-characters.png)、[docs/ui-records.png](docs/ui-records.png) 与 [docs/ui-records-preview.png](docs/ui-records-preview.png)，由 `tools/capture_window.py` 抓取。
+界面截图见 [docs/ui-characters.png](docs/ui-characters.png)、[docs/ui-records.png](docs/ui-records.png) 与 [docs/ui-statistics.png](docs/ui-statistics.png)，由测试里的无界面渲染探针生成。
 
 ## 把截图交给程序
 
