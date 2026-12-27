@@ -52,6 +52,23 @@ public sealed class StatisticsShareTabTests
     }
 
     [Fact]
+    public async Task TrendGranularityButtons_ShowWhichOneIsActive()
+    {
+        StatisticsPageViewModel viewModel = await LoadedAsync();
+
+        Assert.True(viewModel.IsDaily);
+        Assert.False(viewModel.IsMonthly);
+
+        viewModel.ShowMonthlyCommand.Execute(null);
+        Assert.False(viewModel.IsDaily);
+        Assert.True(viewModel.IsMonthly);
+
+        viewModel.ShowDailyCommand.Execute(null);
+        Assert.True(viewModel.IsDaily);
+        Assert.False(viewModel.IsMonthly);
+    }
+
+    [Fact]
     public async Task ModeButtons_ToggleExpectedAndActual()
     {
         StatisticsPageViewModel viewModel = await LoadedAsync();

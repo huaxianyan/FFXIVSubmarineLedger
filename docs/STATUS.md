@@ -6,6 +6,13 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-043：统一控件尺寸、 暖纸化与自绘标题栏（2026-12-27）
+
+- 调色板换成整套 Fluent Light 暖纸色（`RegionColor`、`AltHigh`、`BaseHigh`、`Chrome*`、`ListLow/Medium` 等），日期选择弹层、日历、下拉、菜单的底/边/悬停/选中都不再是系统灰与蓝色；`FlyoutPresenter` 也改纸面。
+- 按钮与字段统一 28 高（普通按钮、`Button.seg`、四个字段控件）；导航项 30 高；分段按钮「按日 / 按月」改成与「期望 / 实际」同款 `seg` 样式，当前项绿底白字（新增 `StatisticsPageViewModel.IsDaily`，有测试断言切换）。
+- 标题栏：Windows 10 系统标题栏不能设置颜色，两个窗口改用 Avalonia 12 内建自绘装饰（`ExtendClientAreaToDecorationsHint` + 36 高提示），标题栏随窗口纸面颜色、按钮随调色板。
+- 测试：Domain 227、Desktop 95 全过。
+
 ## STATUS-042：按原型 11 返工界面细节（2026-12-27）
 
 - 上一版（`bfe85a3`）只换了配色，控件仍是 Fluent 默认外观，与原型差得远，用户打回重做。

@@ -9,7 +9,7 @@
              x:CompileBindings="True">
     <UserControl.Styles>
         <Style Selector="Button.seg">
-            <Setter Property="Height" Value="26" />
+            <Setter Property="Height" Value="28" />
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Background" Value="Transparent" />
@@ -115,8 +115,10 @@
                                            VerticalAlignment="Center" Text="{Binding TrendWindowLabel}" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                <Button Content="{loc:Tr stats.byDay}" Command="{Binding ShowDailyCommand}" />
-                                <Button Content="{loc:Tr stats.byMonth}" Command="{Binding ShowMonthlyCommand}" />
+                                <Button Classes="seg" Classes.active="{Binding IsDaily}"
+                                        Command="{Binding ShowDailyCommand}" Content="{loc:Tr stats.byDay}" />
+                                <Button Classes="seg" Classes.active="{Binding IsMonthly}"
+                                        Command="{Binding ShowMonthlyCommand}" Content="{loc:Tr stats.byMonth}" />
                             </StackPanel>
                         </Grid>
                         <controls:TrendChart Height="170" Series="{Binding Trend}" />

@@ -13,7 +13,9 @@
         Width="1200"
         Height="800"
         MinWidth="1040"
-        MinHeight="640">
+        MinHeight="640"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="36">
 
     <Window.Styles>
         <Style Selector="TextBlock.page-title">
@@ -27,7 +29,8 @@
         <Style Selector="Button.nav">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="10,0" />
             <Setter Property="Margin" Value="0,1" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -84,8 +87,8 @@
         </Style>
     </Window.Styles>
 
-    <Grid>
-        <Grid ColumnDefinitions="200,*" IsVisible="{Binding IsReady, FallbackValue=False}">
+    <Grid RowDefinitions="36,*">
+        <Grid Grid.Row="1" ColumnDefinitions="200,*" IsVisible="{Binding IsReady, FallbackValue=False}">
         <Border Background="{StaticResource SideBrush}"
                 BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,1,0">
             <Grid Margin="12" RowDefinitions="Auto,Auto,*,Auto">
@@ -179,7 +182,7 @@
         </Grid>
 
         <!-- Shown from the first frame until the database and page data are loaded. -->
-        <Border IsVisible="{Binding IsLoading, FallbackValue=True}" Background="{StaticResource PaperBrush}">
+        <Border Grid.Row="1" IsVisible="{Binding IsLoading, FallbackValue=True}" Background="{StaticResource PaperBrush}">
             <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14"
                        Foreground="{StaticResource MutedBrush}" Text="{loc:Tr main.loading}" />
         </Border>

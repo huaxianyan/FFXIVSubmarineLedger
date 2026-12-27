@@ -11,8 +11,9 @@
     <!-- 普通按钮统一成纸面按钮；各页的 nav / seg / icon / danger 样式另在自身或主窗口里定义 -->
     <Style Selector="Button">
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinHeight" Value="28" />
-      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="10,0" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Background" Value="{StaticResource FieldBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
@@ -73,10 +74,17 @@
       <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
     </Style>
 
-    <!-- 输入框、下拉框、数字框、日期框统一成 28–30 高的纸面字段 -->
+    <!-- 输入框、下拉框、数字框、日期框统一成 28 高的纸面字段 -->
+    <Style Selector="FlyoutPresenter">
+      <Setter Property="Background" Value="{StaticResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+
     <Style Selector="TextBox">
-      <Setter Property="MinHeight" Value="30" />
-      <Setter Property="Height" Value="30" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="28" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Padding" Value="8,0" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -94,8 +102,8 @@
     </Style>
 
     <Style Selector="ComboBox">
-      <Setter Property="MinHeight" Value="30" />
-      <Setter Property="Height" Value="30" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="28" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Padding" Value="8,0" />
       <Setter Property="Background" Value="{StaticResource FieldBrush}" />
@@ -106,8 +114,8 @@
     </Style>
 
     <Style Selector="NumericUpDown">
-      <Setter Property="MinHeight" Value="30" />
-      <Setter Property="Height" Value="30" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="28" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Background" Value="{StaticResource FieldBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
@@ -117,8 +125,8 @@
     </Style>
 
     <Style Selector="CalendarDatePicker">
-      <Setter Property="MinHeight" Value="30" />
-      <Setter Property="Height" Value="30" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="28" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Background" Value="{StaticResource FieldBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />

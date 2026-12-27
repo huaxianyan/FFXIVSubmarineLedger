@@ -9,6 +9,10 @@
         Width="760" Height="660"
         MinWidth="640" MinHeight="480"
         WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="36"
         Title="{loc:Tr manual.title}">
-    <views:ManualAddView />
+    <Grid RowDefinitions="36,*">
+        <views:ManualAddView Grid.Row="1" />
+    </Grid>
 </Window>

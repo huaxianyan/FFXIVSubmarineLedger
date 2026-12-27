@@ -129,6 +129,7 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TrendTitle))]
     [NotifyPropertyChangedFor(nameof(TrendWindowLabel))]
+    [NotifyPropertyChangedFor(nameof(IsDaily))]
     private bool _isMonthly;
 
     [ObservableProperty]
@@ -152,6 +153,8 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
             OnPropertyChanged(nameof(HasStatus));
         }
     }
+
+    public bool IsDaily => !IsMonthly;
 
     public string TrendTitle => IsMonthly ? Loc.Get("stats.trendMonth") : Loc.Get("stats.trendDay");
 

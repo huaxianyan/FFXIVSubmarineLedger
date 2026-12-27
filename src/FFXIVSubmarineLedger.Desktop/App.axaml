@@ -10,6 +10,9 @@
   <!-- 暖纸账本配色（浅松绿）：见 docs/ENGINEERING.md -->
   <Application.Resources>
     <ResourceDictionary>
+      <!-- 自绘标题栏的按钮尺寸：跟着 36 高标题栏走 -->
+      <x:Double x:Key="CaptionButtonHeight">36</x:Double>
+      <x:Double x:Key="CaptionButtonWidth">42</x:Double>
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="/Styles/LedgerTheme.axaml" />
       </ResourceDictionary.MergedDictionaries>
@@ -17,9 +20,18 @@
   </Application.Resources>
 
   <Application.Styles>
+    <!-- 整套 Fluent Light 调色板换成暖纸色：下拉/日历/弹层/菜单的底、边、悬停、选中都跟着走 -->
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Light" Accent="#3C7A5E" />
+        <ColorPaletteResources x:Key="Light"
+            Accent="#3C7A5E"
+            RegionColor="#F8F5EE"
+            AltHigh="#FCFAF4" AltLow="#FCFAF4" AltMedium="#FCFAF4" AltMediumHigh="#FCFAF4" AltMediumLow="#FCFAF4"
+            BaseHigh="#211F1B" BaseLow="#F1ECE1" BaseMedium="#7A7263" BaseMediumHigh="#4A4436" BaseMediumLow="#6B6456"
+            ChromeAltLow="#F8F5EE" ChromeBlackHigh="#211F1B" ChromeBlackLow="#DED5C4" ChromeBlackMedium="#211F1B" ChromeBlackMediumLow="#7A7263"
+            ChromeDisabledHigh="#E6DFD2" ChromeDisabledLow="#A79E8C" ChromeGray="#9A917F"
+            ChromeHigh="#DED5C4" ChromeLow="#F1ECE1" ChromeMedium="#F4EFE4" ChromeMediumLow="#EFE8DB"
+            ListLow="#143A3428" ListMedium="#263A3428" />
       </FluentTheme.Palettes>
     </FluentTheme>
 
