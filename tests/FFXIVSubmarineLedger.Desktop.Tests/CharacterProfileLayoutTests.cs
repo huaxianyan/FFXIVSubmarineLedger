@@ -7,11 +7,11 @@ using Xunit;
 
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
-/// <summary>Optional profile inputs stay hidden until the user opens the collapsed bar in every state.</summary>
+/// <summary>Add and edit keep optional profile inputs collapsed; the display card shows its two lines directly.</summary>
 public sealed class CharacterProfileLayoutTests
 {
     [AvaloniaFact]
-    public async Task ProfileFieldsAreHiddenUntilExpandedInAddDisplayAndEdit()
+    public async Task ProfileFieldsAreCollapsedInAddAndEditWhileDisplayShowsTwoLines()
     {
         var manager = new CharacterManagerViewModel(
             Sample.Characters, Sample.Roster, Sample.SubmarineRepository, Sample.RecordRepository, () => null);
@@ -29,9 +29,9 @@ public sealed class CharacterProfileLayoutTests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Empty(VisibleCombos(window));
-            Assert.DoesNotContain(
-                window.GetVisualDescendants().OfType<TextBlock>(),
-                x => x.IsEffectivelyVisible && (x.Text ?? string.Empty).Contains("海雾公寓", StringComparison.Ordinal));
+            Assert.Equal(1, VisibleProfileTitles(window));
+            Assert.Contains(VisibleTextBlocks(window), x => x.Text == "拂晓 · 海边小屋 · 海雾村 第 12 区 24 号地");
+            Assert.Contains(VisibleTextBlocks(window), x => x.Text == "海雾公寓 · 海雾村 第 12 区 34 号室");
 
             manager.ToggleAddProfileCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
@@ -42,17 +42,12 @@ public sealed class CharacterProfileLayoutTests
             Assert.Empty(VisibleCombos(window));
 
             CharacterRowViewModel row = manager.Rows[0];
-            row.ToggleProfileCommand.Execute(null);
-            Dispatcher.UIThread.RunJobs();
-            Assert.Contains(
-                window.GetVisualDescendants().OfType<TextBlock>(),
-                x => x.IsEffectivelyVisible
-                     && (x.Text ?? string.Empty).Contains("海雾公寓 · 海雾村 第 12 区 34 号室", StringComparison.Ordinal));
-
-            row.ToggleProfileCommand.Execute(null);
             row.BeginEdit();
             Dispatcher.UIThread.RunJobs();
             Assert.Empty(VisibleCombos(window));
+            Assert.Equal(2, VisibleProfileTitles(window));
+            Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == row.ProfileLine1);
+            Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == row.ProfileLine2);
 
             row.ToggleProfileCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
@@ -66,4 +61,10 @@ public sealed class CharacterProfileLayoutTests
 
     private static List<ComboBox> VisibleCombos(Window window) =>
         [.. window.GetVisualDescendants().OfType<ComboBox>().Where(x => x.IsEffectivelyVisible)];
+
+    private static List<TextBlock> VisibleTextBlocks(Window window) =>
+        [.. window.GetVisualDescendants().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible)];
+
+    private static int VisibleProfileTitles(Window window) =>
+        VisibleTextBlocks(window).Count(x => x.Text == "角色资料（选填）");
 }

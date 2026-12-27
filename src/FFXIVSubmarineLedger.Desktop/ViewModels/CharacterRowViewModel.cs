@@ -158,6 +158,33 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
 
     public bool HasDetails => DetailsLabel.Length > 0;
 
+    private bool HasFirstProfileLine =>
+        NonEmpty(model.FreeCompanyName) is not null || HasHouse;
+
+    /// <summary>Display state line 1 (fixed offset from the name): company + house; apartment alone moves up here.</summary>
+    public string ProfileLine1
+    {
+        get
+        {
+            if (!HasFirstProfileLine)
+                return HasApartment ? ApartmentLabel : string.Empty;
+
+            List<string> parts = [];
+            if (NonEmpty(model.FreeCompanyName) is { } freeCompany)
+                parts.Add(freeCompany);
+            if (HasHouse)
+                parts.Add(HouseLabel);
+            return string.Join(" · ", parts);
+        }
+    }
+
+    /// <summary>Display state line 2, left-aligned with line 1: apartment when line 1 exists.</summary>
+    public string ProfileLine2 => HasFirstProfileLine && HasApartment ? ApartmentLabel : string.Empty;
+
+    public bool HasProfileLine1 => ProfileLine1.Length > 0;
+
+    public bool HasProfileLine2 => ProfileLine2.Length > 0;
+
     private string LocationLabel(string district, int ward, int number, string numberFormat = "characters.plotFormat")
     {
         List<string> parts = [];
@@ -207,6 +234,10 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         OnPropertyChanged(nameof(WorldLabel));
         OnPropertyChanged(nameof(DetailsLabel));
         OnPropertyChanged(nameof(HasDetails));
+        OnPropertyChanged(nameof(ProfileLine1));
+        OnPropertyChanged(nameof(ProfileLine2));
+        OnPropertyChanged(nameof(HasProfileLine1));
+        OnPropertyChanged(nameof(HasProfileLine2));
         OnPropertyChanged(nameof(FreeCompanyLabel));
         OnPropertyChanged(nameof(HouseLabel));
         OnPropertyChanged(nameof(ApartmentLabel));

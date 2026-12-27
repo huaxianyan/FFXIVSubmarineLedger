@@ -116,6 +116,10 @@ public sealed class CharacterProfileTests
 
         Assert.False(row.HasDetails);
         Assert.Equal(string.Empty, row.DetailsLabel);
+        Assert.Equal(string.Empty, row.ProfileLine1);
+        Assert.Equal(string.Empty, row.ProfileLine2);
+        Assert.False(row.HasProfileLine1);
+        Assert.False(row.HasProfileLine2);
     }
 
     [Fact]
@@ -136,10 +140,34 @@ public sealed class CharacterProfileTests
         Assert.Contains("34", row.DetailsLabel, StringComparison.Ordinal);
         Assert.Contains("海雾村 第 12 区 34 号室", row.ApartmentLabel, StringComparison.Ordinal);
         Assert.Equal(3, row.ProfileGroupCount);
+        Assert.Equal("拂晓 · 海边小屋 · 海雾村 第 12 区 24 号地", row.ProfileLine1);
+        Assert.Equal("海雾公寓 · 海雾村 第 12 区 34 号室", row.ProfileLine2);
+        Assert.True(row.HasProfileLine1);
+        Assert.True(row.HasProfileLine2);
     }
 
     [Fact]
-    public async Task ProfilePanelsStartCollapsedInDisplayAddAndEdit()
+    public void ApartmentAloneMovesToTheFirstDisplayLine()
+    {
+        CharacterManagerViewModel manager = CreateManager();
+        CharacterRowViewModel row = new(new Character
+        {
+            Name = "P",
+            World = "Titan",
+            ApartmentName = "海雾公寓",
+            ApartmentDistrict = HouseDistricts.Mist,
+            ApartmentWard = 12,
+            ApartmentRoom = 34,
+        }, manager);
+
+        Assert.Equal("海雾公寓 · 海雾村 第 12 区 34 号室", row.ProfileLine1);
+        Assert.Equal(string.Empty, row.ProfileLine2);
+        Assert.True(row.HasProfileLine1);
+        Assert.False(row.HasProfileLine2);
+    }
+
+    [Fact]
+    public async Task ProfilePanelsStartCollapsedInAddAndEdit()
     {
         CharacterManagerViewModel manager = CreateManager();
         await manager.LoadAsync();
@@ -150,9 +178,6 @@ public sealed class CharacterProfileTests
 
         CharacterRowViewModel row = manager.Rows[0];
         Assert.False(row.IsProfileExpanded);
-        row.ToggleProfileCommand.Execute(null);
-        Assert.True(row.IsProfileExpanded);
-
         row.BeginEdit();
         Assert.False(row.IsProfileExpanded);
         row.ToggleProfileCommand.Execute(null);

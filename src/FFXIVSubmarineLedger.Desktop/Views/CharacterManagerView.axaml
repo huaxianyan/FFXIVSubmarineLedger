@@ -208,9 +208,10 @@
                         <Border Margin="0,0,0,8" Padding="18,14" CornerRadius="4"
                                 BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}">
                             <StackPanel Spacing="8">
-                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4"
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="28"
+                                      RowDefinitions="Auto,Auto" RowSpacing="4"
                                       IsVisible="{Binding !IsEditing}">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
                                         <TextBlock FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"
                                                    Text="{Binding Name}" />
                                         <Border CornerRadius="4" Padding="7,2" Background="{DynamicResource CardSoftBrush}"
@@ -219,10 +220,19 @@
                                         </Border>
                                     </StackPanel>
 
-                                    <TextBlock Grid.Row="1" FontSize="12" Opacity="0.65"
+                                    <TextBlock Grid.Column="0" Grid.Row="1" FontSize="12" Opacity="0.65"
                                                Text="{Binding WorldLabel}" />
 
-                                    <StackPanel Grid.Column="1" Grid.RowSpan="2" Orientation="Horizontal"
+                                    <TextBlock Grid.Column="1" Grid.Row="0" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource MutedBrush}"
+                                               IsVisible="{Binding HasProfileLine1}"
+                                               Text="{Binding ProfileLine1}" />
+                                    <TextBlock Grid.Column="1" Grid.Row="1" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource MutedBrush}"
+                                               IsVisible="{Binding HasProfileLine2}"
+                                               Text="{Binding ProfileLine2}" />
+
+                                    <StackPanel Grid.Column="3" Grid.RowSpan="2" Orientation="Horizontal"
                                                 Spacing="8" VerticalAlignment="Center">
                                         <Button Content="{loc:Tr characters.edit}"
                                                 Command="{Binding StartEditCommand}" />
@@ -274,53 +284,6 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-
-                                <StackPanel Spacing="8" IsVisible="{Binding !IsEditing}">
-                                    <Button Classes="profileBar" Command="{Binding ToggleProfileCommand}"
-                                            IsVisible="{Binding !IsProfileExpanded}">
-                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                                            <TextBlock FontSize="12" Text="{loc:Tr characters.profileTitle}" />
-                                            <TextBlock Grid.Column="1" FontSize="11" VerticalAlignment="Center"
-                                                       Foreground="{DynamicResource MutedBrush}"
-                                                       Text="{Binding ProfileCountLabel}" />
-                                            <TextBlock Grid.Column="2" FontSize="12" VerticalAlignment="Center"
-                                                       Foreground="{DynamicResource AccentBrush}"
-                                                       Text="{loc:Tr characters.profileExpand}" />
-                                        </Grid>
-                                    </Button>
-                                    <Border Padding="10,8" CornerRadius="3" BorderThickness="1"
-                                            BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardSoftBrush}"
-                                            IsVisible="{Binding IsProfileExpanded}">
-                                        <StackPanel Spacing="6">
-                                            <Grid ColumnDefinitions="*,Auto">
-                                                <TextBlock FontSize="12" FontWeight="SemiBold" Text="{loc:Tr characters.profileTitle}" />
-                                                <Button Grid.Column="1" Classes="link" Height="24" Padding="6,0"
-                                                        Content="{loc:Tr characters.profileCollapse}" Command="{Binding ToggleProfileCommand}" />
-                                            </Grid>
-                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
-                                                           Foreground="{DynamicResource MutedBrush}"
-                                                           Text="{loc:Tr characters.profileFreeCompany}" />
-                                                <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap"
-                                                           Text="{Binding FreeCompanyLabel}" />
-                                            </Grid>
-                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
-                                                           Foreground="{DynamicResource MutedBrush}"
-                                                           Text="{loc:Tr characters.profileHouse}" />
-                                                <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap"
-                                                           Text="{Binding HouseLabel}" />
-                                            </Grid>
-                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
-                                                           Foreground="{DynamicResource MutedBrush}"
-                                                           Text="{loc:Tr characters.profileApartment}" />
-                                                <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap"
-                                                           Text="{Binding ApartmentLabel}" />
-                                            </Grid>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
 
                                 <ItemsControl ItemsSource="{Binding Slots}" IsVisible="{Binding IsEditing}">
 
