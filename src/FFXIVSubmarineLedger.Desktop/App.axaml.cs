@@ -58,11 +58,12 @@ public partial class App : Avalonia.Application
 
         MainWindow window = new();
         StartupDiagnostics.Record("主窗口已建");
+        MainWindowViewModel? viewModel = null;
 
         try
         {
             // Pages need the clipboard and file pickers, which exist only once the window does — hence the deferred accessor.
-            var viewModel = new MainWindowViewModel(composition, () => window);
+            viewModel = new MainWindowViewModel(composition, () => window);
             window.DataContext = viewModel;
 
             await viewModel.InitializeAsync().ConfigureAwait(true);
@@ -81,14 +82,20 @@ public partial class App : Avalonia.Application
 
         desktop.MainWindow = window;
         desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
-        // Win32 窗口显示后的首帧前会先露出系统白框；先分层透明隐藏，等布局与首帧渲染完成再显形。
-        window.Show();
+        // 显示前先让 DWM cloak 隐藏窗口，Show() 不会露出系统白框；等首帧渲染回调后再取消 cloak。
         bool hidden = WindowReveal.Hide(window);
-        StartupDiagnostics.Record($"主窗口已显示，等待首帧（透明隐藏：{hidden}）");
-        await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Loaded);
-        await Task.Delay(300);
-        WindowReveal.Reveal(window);
-        StartupDiagnostics.Record("主窗口已显形");
+        StartupDiagnostics.Record($"主窗口已隐藏（DWM cloak：{hidden}）");
+        window.Show();
+        StartupDiagnostics.Record("主窗口已显示，等待首帧");
+        bool framesRendered = await WindowReveal.WaitForFramesAsync(window, 2, TimeSpan.FromSeconds(2));
+        bool revealed = WindowReveal.Reveal(window);
+        if (revealed)
+            Program.MainWindowVisible = true;
+        StartupDiagnostics.Record(framesRendered
+            ? $"首帧已呈现，主窗口已显形（{revealed}）"
+            : $"等待首帧超时，主窗口已显形（{revealed}）");
+        if (revealed)
+            viewModel?.StartStartupUpdateCheck();
     }
 
     private static string? PreloadImagePath(string[]? args)

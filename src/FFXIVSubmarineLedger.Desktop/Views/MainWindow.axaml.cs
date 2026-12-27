@@ -11,8 +11,6 @@ public partial class MainWindow : Window
     {
         base.OnOpened(e);
 
-        // The watchdog trusts only this flag, never a window-title search (that misfires with two instances).
-        Program.MainWindowVisible = true;
         WindowChrome.Apply(this);
     }
 

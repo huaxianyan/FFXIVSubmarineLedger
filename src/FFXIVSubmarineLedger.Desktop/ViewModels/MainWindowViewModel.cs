@@ -68,8 +68,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
             await Statistics.LoadAsync().ConfigureAwait(true);
 
         // After a language switch, page headers, tab labels and statistics strings must follow.
-        _ = CheckForUpdatesOnStartupAsync();
-
         Loc.Instance.LanguageChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(PageTitle));
@@ -93,6 +91,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public StatisticsPageViewModel Statistics { get; }
 
     public SettingsPageViewModel Settings { get; }
+
+    /// <summary>Auto-check for updates once, after the main window has rendered its first frame.</summary>
+    public void StartStartupUpdateCheck() => _ = CheckForUpdatesOnStartupAsync();
 
     /// <summary>Auto-check for updates once at startup; a failed check stays quiet and never disturbs bookkeeping.</summary>
     private async Task CheckForUpdatesOnStartupAsync()

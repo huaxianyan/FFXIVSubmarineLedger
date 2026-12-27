@@ -4,51 +4,54 @@ using Avalonia.Controls;
 namespace FFXIVSubmarineLedger.Desktop.Views;
 
 /// <summary>
-/// Win32 窗口在 Avalonia 首帧画出来之前会先露出系统白框。显示后立即把窗口设为分层透明，
-/// 等首帧渲染完成再恢复，用户只会看到完整界面，不会看到空框或加载页跳动。
+/// Win32 窗口在 Avalonia 首帧画出来之前会先露出系统白框。窗口创建后、Show() 之前先用 DWM cloak
+/// 把顶层窗口从合成器隐藏，等首帧渲染完成后再取消 cloak；全程不改窗口扩展样式，不会触发重合成。
 /// </summary>
 internal static class WindowReveal
 {
-    private const int GwlExStyle = -20;
-    private const long WsExLayered = 0x00080000;
-    private const uint LwaAlpha = 0x00000002;
-    private const uint SwpNoSize = 0x0001;
-    private const uint SwpNoMove = 0x0002;
-    private const uint SwpNoZOrder = 0x0004;
-    private const uint SwpNoActivate = 0x0010;
-    private const uint SwpFrameChanged = 0x0020;
+    private const int DwmwaCloak = 13;
 
     public static bool Hide(Window window)
     {
         nint hwnd = RootHandle(window);
-        if (hwnd == 0)
-            return false;
-
-        long style = ReadWindowStyle(hwnd, GwlExStyle);
-        SetWindowLongPtr(hwnd, GwlExStyle, (nint)(style | WsExLayered));
-        return SetLayeredWindowAttributes(hwnd, 0, 0, LwaAlpha);
+        return hwnd != 0 && SetCloak(hwnd, true);
     }
 
-    public static void Reveal(Window window)
+    public static bool Reveal(Window window)
     {
         nint hwnd = RootHandle(window);
-        if (hwnd == 0)
-            return;
+        return hwnd != 0 && SetCloak(hwnd, false);
+    }
 
-        long style = ReadWindowStyle(hwnd, GwlExStyle);
-        if ((style & WsExLayered) == 0)
-            return;
+    /// <summary>
+    /// 等待布局后的真实渲染帧：第一次回调落在首轮渲染调度里，第二次回调在其后的渲染节拍，
+    /// 此时首帧已经提交给合成器。超时返回 false，由调用方兜底显形。
+    /// </summary>
+    public static async Task<bool> WaitForFramesAsync(TopLevel topLevel, int frames, TimeSpan timeout)
+    {
+        var rendered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int remaining = Math.Max(1, frames);
 
-        SetLayeredWindowAttributes(hwnd, 0, 255, LwaAlpha);
-        SetWindowLongPtr(hwnd, GwlExStyle, (nint)(style & ~WsExLayered));
-        SetWindowPos(
-            hwnd,
-            0,
-            0,
-            0,
-            0,
-            0,
-            SwpNoMove | SwpNoSize | SwpNoZOrder | SwpNoActivate | SwpFrameChanged);
+        void Tick(TimeSpan _)
+        {
+            if (--remaining <= 0)
+            {
+                rendered.TrySetResult();
+                return;
+            }
+
+            topLevel.RequestAnimationFrame(Tick);
+        }
+
+        topLevel.RequestAnimationFrame(Tick);
+        Task completed = await Task.WhenAny(rendered.Task, Task.Delay(timeout)).ConfigureAwait(true);
+        return completed == rendered.Task;
+    }
+
+    private static bool SetCloak(nint hwnd, bool cloaked)
+    {
+        int value = cloaked ? 1 : 0;
+        return DwmSetWindowAttribute(hwnd, DwmwaCloak, ref value, sizeof(int)) == 0;
     }
 
     private static nint RootHandle(Window window)
@@ -63,17 +66,6 @@ internal static class WindowReveal
     [DllImport("user32.dll", EntryPoint = "GetAncestor")]
     private static extern nint GetRootAncestor(nint hWnd, uint gaFlags);
 
-    [DllImport("user32.dll", EntryPoint = "GetWindow" + "LongPtrW")]
-    private static extern nint ReadWindowStyle(nint hWnd, int nIndex);
-
-    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-    private static extern nint SetWindowLongPtr(nint hWnd, int nIndex, nint dwNewLong);
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetLayeredWindowAttributes(nint hWnd, uint crKey, byte bAlpha, uint dwFlags);
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetWindowPos(nint hWnd, nint hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+    [DllImport("dwmapi.dll", PreserveSig = true, SetLastError = true)]
+    private static extern int DwmSetWindowAttribute(nint hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
 }

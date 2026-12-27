@@ -6,6 +6,12 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-055：DWM cloak 修启动闪烁，首帧后再显形（2026-12-27）
+
+- 三路启动 review 结论：`Show()` 后才加 `WS_EX_LAYERED`/alpha 0 存在白框竞态；`Reveal` 移除分层样式并 `SWP_FRAMECHANGED` 会触发一次 DWM 重合成；固定 300ms 与真实首帧无关；`OnOpened` 修改装饰/位置以及启动更新检查的迟来侧栏提示也会带来可见变化。
+- `WindowReveal` 改为 DWM cloak：`Show()` 前对顶层 HWND 设 `DWMWA_CLOAK=1`，`Show()` 后用 `TopLevel.RequestAnimationFrame` 等两次渲染回调（2 秒超时兜底），再设 `DWMWA_CLOAK=0` 显形；不再切换 `WS_EX_LAYERED`、不调 `SetWindowPos(SWP_FRAMECHANGED)`，失败时写日志。`App.CreateAndShowMainWindowAsync` 在显示前 cloak，等待首帧后才显形并记录日志；显形成功后才置 `Program.MainWindowVisible`。启动更新检查改为 `MainWindowViewModel.StartStartupUpdateCheck()`，在显形后发起。
+- 验证：Domain 227、Desktop 104 全过；测试版重新打包到 `artifacts/ui-test`，普通硬件渲染与 `--software-render` 实机抓帧均为 cloaked 期间屏幕保持原桌面、取消 cloak 后第一帧即完整界面，无白框或半成品帧；`startup.log` 显示 cloak True、首帧已呈现且显形 True。
+
 ## STATUS-054：角色展示态资料改为两行右列对齐并落库界面（2026-12-27）
 
 - 按用户反馈修正展示态：`CharacterRowViewModel` 新增 `ProfileLine1`（部队 · 房屋名 · 房区 区号 号地，缺部队/房屋时公寓上移）、`ProfileLine2`（公寓名 · 房区 区号 号室）与 `HasProfileLine1/2`；`DetailsLabel` 保留兼容旧断言。
