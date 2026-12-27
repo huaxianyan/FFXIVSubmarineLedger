@@ -14,5 +14,19 @@ public sealed class Character
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.Now;
 
+    /// <summary>Optional profile details the user fills in by hand; blank means not filled in.</summary>
+    public string FreeCompanyName { get; set; } = string.Empty;
+
+    public string HouseName { get; set; } = string.Empty;
+
+    /// <summary>One of <see cref="HouseDistricts" />, or empty.</summary>
+    public string HouseDistrict { get; set; } = string.Empty;
+
+    /// <summary>1-30, 0 means not filled in.</summary>
+    public int HouseWard { get; set; }
+
+    /// <summary>1-60, 0 means not filled in.</summary>
+    public int HousePlot { get; set; }
+
     public string DisplayName => string.IsNullOrWhiteSpace(World) ? Name : $"{Name} @ {World}";
 }

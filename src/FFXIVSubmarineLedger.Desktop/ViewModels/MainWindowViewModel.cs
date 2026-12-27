@@ -135,6 +135,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool _isBusy;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsReady))]
+    private bool _isLoading = true;
+
+    /// <summary>
+    /// The window shows before the database is opened (a locked DB must not hide the process).
+    /// Until InitializeAsync finishes, the loading overlay stays up so the five page panels never
+    /// flash through their default IsVisible = true state.
+    /// </summary>
+    public bool IsReady => !IsLoading;
+
     public bool IsRecordsPage => CurrentPage == NavigationPage.Records;
 
     public bool IsLedgerPage => CurrentPage == NavigationPage.Ledger;
@@ -207,10 +218,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public async Task InitializeAsync()
     {
-        // Read the debug switch first: if the user enabled it on the settings page, a restarted watch should keep dumping.
-        AppSettings settings = await _composition.Settings.GetAsync().ConfigureAwait(true);
-        _chatDump.Enabled = settings.DumpChatLog;
+        try
+        {
+            // Read the debug switch first: if the user enabled it on the settings page, a restarted watch should keep dumping.
+            AppSettings settings = await _composition.Settings.GetAsync().ConfigureAwait(true);
+            _chatDump.Enabled = settings.DumpChatLog;
 
-        await RefreshAsync().ConfigureAwait(true);
+            await RefreshAsync().ConfigureAwait(true);
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 }

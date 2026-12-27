@@ -13,6 +13,11 @@ internal static class Sample
         Id = Guid.NewGuid(),
         Name = "Tiina Branford",
         World = "Titan",
+        FreeCompanyName = "拂晓",
+        HouseName = "海边小屋",
+        HouseDistrict = HouseDistricts.Mist,
+        HouseWard = 12,
+        HousePlot = 24,
     };
 
     public static Submarine Submarine { get; } = new()

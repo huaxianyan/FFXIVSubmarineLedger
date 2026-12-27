@@ -54,9 +54,13 @@ public sealed class RosterEditor(
         string name,
         string world,
         IReadOnlyList<RosterSubmarine> roster,
+        CharacterProfile profile,
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(roster);
+        ArgumentNullException.ThrowIfNull(profile);
+
+        profile = profile.Normalized();
 
         name = name?.Trim() ?? string.Empty;
         world = world?.Trim() ?? string.Empty;
@@ -126,11 +130,21 @@ public sealed class RosterEditor(
         // Nothing is written until every check passed; the store runs one transaction so a runtime
         // failure (database locked, for instance) cannot leave half a card.
         bool characterChanged = !string.Equals(target.Name, name, StringComparison.Ordinal)
-            || !string.Equals(target.World, world, StringComparison.Ordinal);
+            || !string.Equals(target.World, world, StringComparison.Ordinal)
+            || !string.Equals(target.FreeCompanyName, profile.FreeCompanyName, StringComparison.Ordinal)
+            || !string.Equals(target.HouseName, profile.HouseName, StringComparison.Ordinal)
+            || !string.Equals(target.HouseDistrict, profile.HouseDistrict, StringComparison.Ordinal)
+            || target.HouseWard != profile.HouseWard
+            || target.HousePlot != profile.HousePlot;
         if (characterChanged)
         {
             target.Name = name;
             target.World = world;
+            target.FreeCompanyName = profile.FreeCompanyName;
+            target.HouseName = profile.HouseName;
+            target.HouseDistrict = profile.HouseDistrict;
+            target.HouseWard = profile.HouseWard;
+            target.HousePlot = profile.HousePlot;
         }
 
         // Deletions first, then renames, then additions: freed names can be reused in the same save.

@@ -171,10 +171,22 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
             {
                 using SqliteCommand command = connection.CreateCommand();
                 command.Transaction = transaction;
-                command.CommandText = "UPDATE characters SET name = $name, world = $world WHERE id = $id;";
+                command.CommandText =
+                    """
+                    UPDATE characters
+                       SET name = $name, world = $world, free_company_name = $freeCompany,
+                           house_name = $houseName, house_district = $district,
+                           house_ward = $ward, house_plot = $plot
+                     WHERE id = $id;
+                    """;
                 command.Parameters.AddWithValue("$id", character.Id.ToString());
                 command.Parameters.AddWithValue("$name", character.Name);
                 command.Parameters.AddWithValue("$world", character.World);
+                command.Parameters.AddWithValue("$freeCompany", character.FreeCompanyName);
+                command.Parameters.AddWithValue("$houseName", character.HouseName);
+                command.Parameters.AddWithValue("$district", character.HouseDistrict);
+                command.Parameters.AddWithValue("$ward", character.HouseWard);
+                command.Parameters.AddWithValue("$plot", character.HousePlot);
                 command.ExecuteNonQuery();
             }
 

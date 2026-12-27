@@ -7,7 +7,8 @@ namespace FFXIVSubmarineLedger.Infrastructure.Persistence;
 
 public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharacterRepository
 {
-    private const string SelectColumns = "id, name, world, is_active, created_at";
+    private const string SelectColumns =
+        "id, name, world, is_active, created_at, free_company_name, house_name, house_district, house_ward, house_plot";
 
     public Task<IReadOnlyList<Character>> ListAsync(CancellationToken ct = default)
     {
@@ -38,8 +39,10 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
             """
-            INSERT INTO characters (id, name, world, is_active, created_at)
-            VALUES ($id, $name, $world, $active, $created);
+            INSERT INTO characters (id, name, world, is_active, created_at,
+                                    free_company_name, house_name, house_district, house_ward, house_plot)
+            VALUES ($id, $name, $world, $active, $created,
+                    $freeCompany, $houseName, $district, $ward, $plot);
             """;
         Bind(command, character);
         command.ExecuteNonQuery();
@@ -53,7 +56,9 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
         command.CommandText =
             """
             UPDATE characters
-               SET name = $name, world = $world, is_active = $active
+               SET name = $name, world = $world, is_active = $active,
+                   free_company_name = $freeCompany, house_name = $houseName, house_district = $district,
+                   house_ward = $ward, house_plot = $plot
              WHERE id = $id;
             """;
         Bind(command, character);
@@ -99,6 +104,11 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
         command.Parameters.AddWithValue("$world", character.World);
         command.Parameters.AddWithValue("$active", character.IsActive ? 1 : 0);
         command.Parameters.AddWithValue("$created", character.CreatedAt.ToString("o", CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("$freeCompany", character.FreeCompanyName);
+        command.Parameters.AddWithValue("$houseName", character.HouseName);
+        command.Parameters.AddWithValue("$district", character.HouseDistrict);
+        command.Parameters.AddWithValue("$ward", character.HouseWard);
+        command.Parameters.AddWithValue("$plot", character.HousePlot);
     }
 
     private static Character Map(SqliteDataReader reader) => new()
@@ -108,5 +118,10 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
         World = reader.GetString(2),
         IsActive = reader.GetInt64(3) != 0,
         CreatedAt = DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
+        FreeCompanyName = reader.GetString(5),
+        HouseName = reader.GetString(6),
+        HouseDistrict = reader.GetString(7),
+        HouseWard = (int)reader.GetInt64(8),
+        HousePlot = (int)reader.GetInt64(9),
     };
 }

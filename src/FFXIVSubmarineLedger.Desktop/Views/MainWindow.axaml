@@ -66,7 +66,8 @@
         </Style>
     </Window.Styles>
 
-    <Grid ColumnDefinitions="220,*">
+    <Grid>
+        <Grid ColumnDefinitions="220,*" IsVisible="{Binding IsReady, FallbackValue=False}">
         <Border Background="#0E808080"
                 BorderBrush="#40808080" BorderThickness="0,0,1,0">
             <Grid Margin="16" RowDefinitions="Auto,Auto,*,Auto">
@@ -194,6 +195,12 @@
                 <views:SettingsPageView DataContext="{Binding Settings}" />
             </Panel>
         </Grid>
+        </Grid>
 
+        <!-- Shown from the first frame until the database and page data are loaded. -->
+        <Border IsVisible="{Binding IsLoading, FallbackValue=True}" Background="Transparent">
+            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14"
+                       Opacity="0.6" Text="{loc:Tr main.loading}" />
+        </Border>
     </Grid>
 </Window>

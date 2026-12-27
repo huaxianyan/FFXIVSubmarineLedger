@@ -221,7 +221,8 @@ public sealed partial class CharacterManagerViewModel(
                     row.Id,
                     row.EditName,
                     row.EditWorld,
-                    [.. row.Slots.Select(x => new RosterSubmarine(x.Id, x.EditName))])
+                    [.. row.Slots.Select(x => new RosterSubmarine(x.Id, x.EditName))],
+                    row.ToProfile())
                 .ConfigureAwait(true);
 
             StatusMessage = Loc.Format("characters.rosterSaved", row.EditName.Trim());

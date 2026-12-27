@@ -127,6 +127,7 @@
 - **艇名横排没有标签**：位置就在角色下面，靠上下文认，不额外写词。
 - **改名改的是同一行，ID 不变**：历史记录还挂在同一艘艇上；游戏里改过名之后在这里同步一次，之后日志里出现新名字还是同一艘，不会分裂成两艘新艇。
 - 角色页**只有 Ctrl+V 没有粘贴按钮**（用户要求）：添加区那两个输入框里接管并拆「名字@服务器」，改角色名/艇名的输入框里放过让 TextBox 自己粘。
+- 角色的可选资料（部队名、房屋名、房屋位置）存在 `characters` 表自己的 5 列：`free_company_name`、`house_name`、`house_district`（`HouseDistricts` 的 mist / lavender / goblet / shirogane / empyreum）、`house_ward`（1–30）、`house_plot`（1–60），0 表示未填。`FreeCompany` 实体是记录归属用的，和这份展示资料无关，别混用。只在编辑态填，添加区不放。`CharacterProfile.Normalized` 校验房区白名单和范围；备份 JSON 的 `BackupCharacter` 加同样的 5 个可选字段，旧备份缺省按空导入。
 - **页面级 Ctrl+V 钩子**：记录页的抓图挂在 `TopLevel` 的 `KeyDown` Tunnel 上，离开视觉树时移除。三条规则缺一条就会吞掉全程序输入框的 Ctrl+V：可见性用 `IsEffectivelyVisible`（页面藏在父 `Panel` 里时子页自己的 `IsVisible` 仍是 true）；判断焦点用 `FocusManager.GetFocusedElement()`（`e.Source` 在 tunnel 阶段可能是页面而不是命中的控件）；只处理焦点不在 `TextBox` / `NumericUpDown` 的情况，修饰键写 `== KeyModifiers.Control`（`HasFlag` 会把 Ctrl+Shift+V 一起接住）。
 
 ## 自动更新

@@ -70,7 +70,7 @@
                         <Border Margin="0,0,0,8" Padding="18,14" CornerRadius="10"
                                 BorderThickness="1" BorderBrush="#40808080" Background="#0A808080">
                             <StackPanel Spacing="8">
-                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4"
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4"
                                       IsVisible="{Binding !IsEditing}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <TextBlock FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"
@@ -84,7 +84,10 @@
                                     <TextBlock Grid.Row="1" FontSize="12" Opacity="0.65"
                                                Text="{Binding WorldLabel}" />
 
-                                    <StackPanel Grid.Column="1" Grid.RowSpan="2" Orientation="Horizontal"
+                                    <TextBlock Grid.Row="2" FontSize="12" Opacity="0.55"
+                                               IsVisible="{Binding HasDetails}" Text="{Binding DetailsLabel}" />
+
+                                    <StackPanel Grid.Column="1" Grid.RowSpan="3" Orientation="Horizontal"
                                                 Spacing="8" VerticalAlignment="Center">
                                         <Button Content="{loc:Tr characters.edit}"
                                                 Command="{Binding StartEditCommand}" />
@@ -96,19 +99,61 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8" IsVisible="{Binding IsEditing}">
-                                    <TextBox FontSize="13" Text="{Binding EditName}"
-                                             PlaceholderText="{loc:Tr characters.namePlaceholder}" />
-                                    <TextBox Grid.Column="1" FontSize="13" Text="{Binding EditWorld}"
-                                             PlaceholderText="{loc:Tr characters.worldPlaceholder}" />
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
-                                        <Button Classes.danger="{Binding IsPendingSaveConfirm}"
-                                                Content="{Binding SaveLabel}"
-                                                Command="{Binding SaveEditCommand}" />
-                                        <Button Content="{loc:Tr characters.cancelEdit}"
-                                                Command="{Binding CancelEditCommand}" />
-                                    </StackPanel>
-                                </Grid>
+                                <StackPanel Spacing="6" IsVisible="{Binding IsEditing}">
+                                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+                                        <TextBox FontSize="13" Text="{Binding EditName}"
+                                                 PlaceholderText="{loc:Tr characters.namePlaceholder}" />
+                                        <TextBox Grid.Column="1" FontSize="13" Text="{Binding EditWorld}"
+                                                 PlaceholderText="{loc:Tr characters.worldPlaceholder}" />
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                            <Button Classes.danger="{Binding IsPendingSaveConfirm}"
+                                                    Content="{Binding SaveLabel}"
+                                                    Command="{Binding SaveEditCommand}" />
+                                            <Button Content="{loc:Tr characters.cancelEdit}"
+                                                    Command="{Binding CancelEditCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <TextBox FontSize="13" Text="{Binding EditFreeCompanyName}"
+                                                 PlaceholderText="{loc:Tr characters.freeCompanyPlaceholder}" />
+                                        <TextBox Grid.Column="1" FontSize="13" Text="{Binding EditHouseName}"
+                                                 PlaceholderText="{loc:Tr characters.houseNamePlaceholder}" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                        <ComboBox HorizontalAlignment="Stretch" FontSize="13"
+                                                  ItemsSource="{Binding DistrictOptions}"
+                                                  SelectedValue="{Binding EditHouseDistrict}"
+                                                  SelectedValueBinding="{Binding Value}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:HouseOption">
+                                                    <TextBlock FontSize="13" Text="{Binding Label}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" FontSize="13"
+                                                  ItemsSource="{Binding WardOptions}"
+                                                  SelectedValue="{Binding EditHouseWard}"
+                                                  SelectedValueBinding="{Binding Value}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:HouseOption">
+                                                    <TextBlock FontSize="13" Text="{Binding Label}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" FontSize="13"
+                                                  ItemsSource="{Binding PlotOptions}"
+                                                  SelectedValue="{Binding EditHousePlot}"
+                                                  SelectedValueBinding="{Binding Value}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:HouseOption">
+                                                    <TextBlock FontSize="13" Text="{Binding Label}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </Grid>
+                                </StackPanel>
 
                                 <ItemsControl ItemsSource="{Binding Submarines}" IsVisible="{Binding !IsEditing}">
                                     <ItemsControl.ItemsPanel>
@@ -136,6 +181,7 @@
                                 </ItemsControl>
 
                                 <ItemsControl ItemsSource="{Binding Slots}" IsVisible="{Binding IsEditing}">
+
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <WrapPanel Orientation="Horizontal" />

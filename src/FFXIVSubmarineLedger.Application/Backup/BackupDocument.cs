@@ -5,7 +5,13 @@ public sealed record BackupCharacter(
     string Name,
     string World,
     bool IsActive,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    /// <remarks>Backups predating v0.2.2 lack the profile fields; missing values mean not filled in.</remarks>
+    string? FreeCompanyName = null,
+    string? HouseName = null,
+    string? HouseDistrict = null,
+    int? HouseWard = null,
+    int? HousePlot = null);
 
 public sealed record BackupFreeCompany(
     Guid Id,

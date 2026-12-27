@@ -74,7 +74,8 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
             """
-            SELECT id, name, world, is_active, created_at
+            SELECT id, name, world, is_active, created_at,
+                   free_company_name, house_name, house_district, house_ward, house_plot
               FROM characters
              ORDER BY created_at, name;
             """;
@@ -88,7 +89,12 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
                 reader.GetString(1),
                 reader.GetString(2),
                 reader.GetInt64(3) != 0,
-                DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture)));
+                DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
+                reader.GetString(5),
+                reader.GetString(6),
+                reader.GetString(7),
+                (int)reader.GetInt64(8),
+                (int)reader.GetInt64(9)));
         }
 
         return result;
@@ -209,14 +215,21 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         command.Transaction = transaction;
         command.CommandText =
             """
-            INSERT INTO characters (id, name, world, is_active, created_at)
-            VALUES ($id, $name, $world, $active, $created);
+            INSERT INTO characters (id, name, world, is_active, created_at,
+                                    free_company_name, house_name, house_district, house_ward, house_plot)
+            VALUES ($id, $name, $world, $active, $created,
+                    $freeCompany, $houseName, $district, $ward, $plot);
             """;
         command.Parameters.AddWithValue("$id", character.Id.ToString());
         command.Parameters.AddWithValue("$name", character.Name);
         command.Parameters.AddWithValue("$world", character.World);
         command.Parameters.AddWithValue("$active", character.IsActive ? 1 : 0);
         command.Parameters.AddWithValue("$created", character.CreatedAt.ToString("o", CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("$freeCompany", character.FreeCompanyName ?? string.Empty);
+        command.Parameters.AddWithValue("$houseName", character.HouseName ?? string.Empty);
+        command.Parameters.AddWithValue("$district", character.HouseDistrict ?? string.Empty);
+        command.Parameters.AddWithValue("$ward", character.HouseWard ?? 0);
+        command.Parameters.AddWithValue("$plot", character.HousePlot ?? 0);
         command.ExecuteNonQuery();
     }
 

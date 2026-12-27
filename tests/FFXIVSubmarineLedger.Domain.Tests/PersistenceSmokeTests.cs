@@ -65,6 +65,60 @@ public sealed class PersistenceSmokeTests : IDisposable
     }
 
     [Fact]
+    public async Task CharacterProfileSurvivesBackupRoundTrip()
+    {
+        SqliteCharacterRepository characters = new(_database);
+        SqliteBackupStore store = new(_database);
+
+        Character owner = new()
+        {
+            Name = "Alice",
+            World = "Titan",
+            FreeCompanyName = "拂晓",
+            HouseName = "海边小屋",
+            HouseDistrict = HouseDistricts.Mist,
+            HouseWard = 12,
+            HousePlot = 24,
+        };
+        await characters.AddAsync(owner);
+
+        BackupDocument document = await store.ExportAsync();
+        BackupCharacter exported = document.Characters.Single();
+        Assert.Equal("拂晓", exported.FreeCompanyName);
+        Assert.Equal(HouseDistricts.Mist, exported.HouseDistrict);
+        Assert.Equal(12, exported.HouseWard);
+        Assert.Equal(24, exported.HousePlot);
+
+        await store.ImportAsync(document);
+
+        Character restored = (await characters.FindAsync(owner.Id))!;
+        Assert.Equal("拂晓", restored.FreeCompanyName);
+        Assert.Equal("海边小屋", restored.HouseName);
+        Assert.Equal(HouseDistricts.Mist, restored.HouseDistrict);
+        Assert.Equal(12, restored.HouseWard);
+        Assert.Equal(24, restored.HousePlot);
+    }
+
+    [Fact]
+    public async Task ImportingAnOlderBackupWithoutProfileFieldsLeavesThemEmpty()
+    {
+        SqliteCharacterRepository characters = new(_database);
+        SqliteBackupStore store = new(_database);
+
+        BackupCharacter legacy = new(Guid.NewGuid(), "Alice", "Titan", true, DateTimeOffset.Now);
+        BackupDocument document = new(2, DateTimeOffset.Now, [legacy], [], [], []);
+
+        await store.ImportAsync(document);
+
+        Character restored = (await characters.FindAsync(legacy.Id))!;
+        Assert.Equal(string.Empty, restored.FreeCompanyName);
+        Assert.Equal(string.Empty, restored.HouseName);
+        Assert.Equal(string.Empty, restored.HouseDistrict);
+        Assert.Equal(0, restored.HouseWard);
+        Assert.Equal(0, restored.HousePlot);
+    }
+
+    [Fact]
     public async Task CharacterRoundTripsThroughSqlite()
     {
         CharacterService service = new(new SqliteCharacterRepository(_database));
@@ -205,9 +259,16 @@ public sealed class PersistenceSmokeTests : IDisposable
             [
                 new RosterSubmarine(blackberry.Id, "Cranberry"),
                 new RosterSubmarine(null, "Strawberry"),
-            ]);
+            ],
+            new CharacterProfile("部队A", "小房子", HouseDistricts.Mist, 7, 12));
 
-        Assert.Equal("Alicia", (await characters.FindAsync(character.Id))!.Name);
+        Character saved = (await characters.FindAsync(character.Id))!;
+        Assert.Equal("Alicia", saved.Name);
+        Assert.Equal("部队A", saved.FreeCompanyName);
+        Assert.Equal("小房子", saved.HouseName);
+        Assert.Equal(HouseDistricts.Mist, saved.HouseDistrict);
+        Assert.Equal(7, saved.HouseWard);
+        Assert.Equal(12, saved.HousePlot);
         IReadOnlyList<Submarine> after = await submarines.ListAsync(character.Id);
         Assert.Equal(["Blueberry", "Cranberry", "Strawberry"], after.Select(x => x.Name).OrderBy(x => x));
     }

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FFXIVSubmarineLedger.Application.Characters;
@@ -58,6 +59,116 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [ObservableProperty]
     private string _editWorld = model.World;
 
+    /// <summary>Optional profile details, edited with the rest of the card.</summary>
+    [ObservableProperty]
+    private string _editFreeCompanyName = model.FreeCompanyName;
+
+    [ObservableProperty]
+    private string _editHouseName = model.HouseName;
+
+    [ObservableProperty]
+    private string _editHouseDistrict = model.HouseDistrict;
+
+    [ObservableProperty]
+    private string _editHouseWard = model.HouseWard.ToString(CultureInfo.InvariantCulture);
+
+    [ObservableProperty]
+    private string _editHousePlot = model.HousePlot.ToString(CultureInfo.InvariantCulture);
+
+    private static readonly (string Value, string LocKey)[] DistrictKeys =
+    [
+        (HouseDistricts.Mist, "characters.district.mist"),
+        (HouseDistricts.LavenderBeds, "characters.district.lavender"),
+        (HouseDistricts.Goblet, "characters.district.goblet"),
+        (HouseDistricts.Shirogane, "characters.district.shirogane"),
+        (HouseDistricts.Empyreum, "characters.district.empyreum"),
+    ];
+
+    private IReadOnlyList<HouseOption>? _districtOptions;
+    private IReadOnlyList<HouseOption>? _wardOptions;
+    private IReadOnlyList<HouseOption>? _plotOptions;
+
+    public IReadOnlyList<HouseOption> DistrictOptions =>
+        _districtOptions ??=
+        [
+            new HouseOption(string.Empty, Loc.Get("characters.unset")),
+            .. DistrictKeys.Select(entry => new HouseOption(entry.Value, Loc.Get(entry.LocKey))),
+        ];
+
+    public IReadOnlyList<HouseOption> WardOptions =>
+        _wardOptions ??=
+        [
+            new HouseOption("0", Loc.Get("characters.unset")),
+            .. Enumerable.Range(1, HouseDistricts.MaxWard)
+                .Select(number => new HouseOption(
+                    number.ToString(CultureInfo.InvariantCulture),
+                    Loc.Format("characters.wardFormat", number))),
+        ];
+
+    public IReadOnlyList<HouseOption> PlotOptions =>
+        _plotOptions ??=
+        [
+            new HouseOption("0", Loc.Get("characters.unset")),
+            .. Enumerable.Range(1, HouseDistricts.MaxPlot)
+                .Select(number => new HouseOption(
+                    number.ToString(CultureInfo.InvariantCulture),
+                    Loc.Format("characters.plotFormat", number))),
+        ];
+
+    /// <summary>One line of optional details under the world; empty when nothing was filled in.</summary>
+    public string DetailsLabel
+    {
+        get
+        {
+            List<string> parts = [];
+
+            if (!string.IsNullOrWhiteSpace(model.FreeCompanyName))
+                parts.Add(Loc.Format("characters.freeCompanyValue", model.FreeCompanyName));
+            if (!string.IsNullOrWhiteSpace(model.HouseName))
+                parts.Add(Loc.Format("characters.houseNameValue", model.HouseName));
+
+            string location = LocationLabel();
+            if (location.Length > 0)
+                parts.Add(Loc.Format("characters.houseLocationValue", location));
+
+            return string.Join("  ·  ", parts);
+        }
+    }
+
+    public bool HasDetails => DetailsLabel.Length > 0;
+
+    private string LocationLabel()
+    {
+        List<string> parts = [];
+
+        foreach ((string value, string locKey) in DistrictKeys)
+        {
+            if (value == model.HouseDistrict)
+            {
+                parts.Add(Loc.Get(locKey));
+                break;
+            }
+        }
+
+        if (model.HouseWard > 0)
+            parts.Add(Loc.Format("characters.wardFormat", model.HouseWard));
+        if (model.HousePlot > 0)
+            parts.Add(Loc.Format("characters.plotFormat", model.HousePlot));
+
+        return string.Join(" ", parts);
+    }
+
+    /// <summary>Profile values as typed; parsing happens here so the view model never sees invalid text.</summary>
+    public CharacterProfile ToProfile() => new(
+        EditFreeCompanyName,
+        EditHouseName,
+        EditHouseDistrict,
+        ParseCount(EditHouseWard),
+        ParseCount(EditHousePlot));
+
+    private static int ParseCount(string? text) =>
+        int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) && value > 0 ? value : 0;
+
     /// <summary>Submarines of this character, shown in a row under the card (existing ones only).</summary>
     public ObservableCollection<SubmarineRowViewModel> Submarines { get; } = [];
 
@@ -70,6 +181,15 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     public void Relocalize()
     {
         OnPropertyChanged(nameof(WorldLabel));
+        OnPropertyChanged(nameof(DetailsLabel));
+        OnPropertyChanged(nameof(HasDetails));
+
+        _districtOptions = null;
+        _wardOptions = null;
+        _plotOptions = null;
+        OnPropertyChanged(nameof(DistrictOptions));
+        OnPropertyChanged(nameof(WardOptions));
+        OnPropertyChanged(nameof(PlotOptions));
 
         foreach (SubmarineSlotViewModel slot in Slots)
             slot.Relocalize();
@@ -90,6 +210,11 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         IsPendingSaveConfirm = false;
         EditName = model.Name;
         EditWorld = model.World;
+        EditFreeCompanyName = model.FreeCompanyName;
+        EditHouseName = model.HouseName;
+        EditHouseDistrict = model.HouseDistrict;
+        EditHouseWard = model.HouseWard.ToString(CultureInfo.InvariantCulture);
+        EditHousePlot = model.HousePlot.ToString(CultureInfo.InvariantCulture);
 
         Slots.Clear();
 
@@ -147,6 +272,11 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         IsPendingSaveConfirm = false;
         EditName = model.Name;
         EditWorld = model.World;
+        EditFreeCompanyName = model.FreeCompanyName;
+        EditHouseName = model.HouseName;
+        EditHouseDistrict = model.HouseDistrict;
+        EditHouseWard = model.HouseWard.ToString(CultureInfo.InvariantCulture);
+        EditHousePlot = model.HousePlot.ToString(CultureInfo.InvariantCulture);
         Slots.Clear();
         IsEditing = false;
     }
@@ -166,6 +296,9 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [RelayCommand]
     private Task Delete() => owner.DeleteAsync(this);
 }
+
+/// <summary>A choice for the profile combo boxes: <see cref="Value" /> persists, <see cref="Label" /> is shown.</summary>
+public sealed record HouseOption(string Value, string Label);
 
 /// <summary>A submarine under this character (display): named from the log or by hand; rename once here after renaming in game.</summary>
 public sealed partial class SubmarineRowViewModel(Submarine model, CharacterRowViewModel owner) : ObservableObject

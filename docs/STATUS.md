@@ -6,6 +6,12 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-040：启动闪烁与角色可选资料（2026-12-27）
+
+- 启动闪烁：窗口在数据库打开前就显示，`DataContext` 为空时五个页面 `Panel` 的 `IsVisible` 取默认 true 叠在一起闪现。修：`MainWindowViewModel` 加 `IsLoading`（默认 true）/`IsReady`，`MainWindow` 主内容绑 `IsVisible=IsReady`（`FallbackValue=False`），数据就绪前显示「正在加载…」遮罩（`main.loading`）；`InitializeAsync` 的 `finally` 里置 `IsLoading=false`。`ShellLayoutTests` 加一条断言遮罩与主内容切换。
+- 角色可选资料：部队名、房屋名、房屋位置（房区 + 第 1–30 区 + 第 1–60 号地），全非必填。存 `characters` 表 5 列（`EnsureColumn` 迁移），`CharacterProfile` 校验，`CharacterRowViewModel` 编辑态填、显示态一行 `DetailsLabel`（空则隐藏），添加区不放。备份 `BackupCharacter` 加 5 个可选字段，旧备份缺省按空导入。`HouseDistricts` 常量；zh/ja 各加 14 个 key。
+- 测试：Domain 223 → 227（RosterEditor 资料保存与非法值、备份往返含旧备份缺省），Desktop 85 → 92（CharacterProfileTests 6 条、ShellLayout 遮罩 1 条）。
+
 ## STATUS-039：v0.2.1 发布（2026-12-10）
 
 - 版本号 0.2.0 → 0.2.1，发布说明 `docs/release-notes/v0.2.1.md`（问题修复四条、构建信息四项）。

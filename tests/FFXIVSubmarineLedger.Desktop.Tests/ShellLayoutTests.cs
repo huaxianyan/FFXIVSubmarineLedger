@@ -16,6 +16,42 @@ namespace FFXIVSubmarineLedger.Desktop.Tests;
 /// </summary>
 public sealed class ShellLayoutTests
 {
+    /// <summary>
+    /// The window is shown before the database opens. Until the load finishes, the shell must stay
+    /// behind the loading overlay: without it the five page panels each default to IsVisible = true
+    /// and flash stacked for a frame.
+    /// </summary>
+    [AvaloniaFact]
+    public void LoadingOverlayCoversTheShellUntilInitialized()
+    {
+        var shell = new MainWindowViewModel(ApplicationComposition.Create(), () => null);
+        var window = new Views.MainWindow { DataContext = shell };
+
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            TextBlock overlay = window.GetVisualDescendants().OfType<TextBlock>()
+                .First(x => x.Text == FFXIVSubmarineLedger.Application.Localization.Loc.Get("main.loading"));
+            Assert.True(overlay.IsEffectivelyVisible);
+
+            TextBlock title = window.GetVisualDescendants().OfType<TextBlock>()
+                .First(x => x.Classes.Contains("page-title"));
+            Assert.False(title.IsEffectivelyVisible);
+
+            shell.IsLoading = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(overlay.IsEffectivelyVisible);
+            Assert.True(title.IsEffectivelyVisible);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void StatisticsComesBeforeTheLedgerPage()
     {
@@ -95,7 +131,9 @@ public sealed class ShellLayoutTests
 
     private static (Window Window, MainWindowViewModel Shell) Show()
     {
-        var shell = new MainWindowViewModel(ApplicationComposition.Create(), () => null);
+        // The loading overlay hides the shell until InitializeAsync finishes; these tests build the
+        // view model directly, so lift the gate by hand.
+        var shell = new MainWindowViewModel(ApplicationComposition.Create(), () => null) { IsLoading = false };
         var window = new Views.MainWindow { DataContext = shell };
         window.Show();
         Dispatcher.UIThread.RunJobs();

@@ -26,13 +26,66 @@ public sealed class RosterEditorTests
             character.Id,
             "Tilina Branford",
             "Garuda",
-            [new RosterSubmarine(first.Id, "Strawberry"), new RosterSubmarine(second.Id, "Cranberry")]);
+            [new RosterSubmarine(first.Id, "Strawberry"), new RosterSubmarine(second.Id, "Cranberry")], CharacterProfile.Empty);
 
         Assert.Equal("Tilina Branford", characters.Items.Single().Name);
         Assert.Equal("Garuda", characters.Items.Single().World);
         Assert.Equal(["Cranberry", "Strawberry"], submarines.Items.Select(x => x.Name).Order());
         Assert.Equal(1, characters.Updates);
         Assert.Equal(2, submarines.Renames);
+    }
+
+    [Fact]
+    public async Task SavesTheOptionalProfileDetailsTrimmed()
+    {
+        FakeCharacters characters = new();
+        FakeSubmarines submarines = new();
+        Character character = characters.Add("Tiina Branford", "Titan");
+        RosterEditor editor = Editor(characters, submarines);
+
+        await editor.SaveAsync(
+            character.Id,
+            "Tiina Branford",
+            "Titan",
+            [],
+            new CharacterProfile(" 拂晓 ", " 海边小屋 ", HouseDistricts.Mist, 12, 24));
+
+        Character saved = characters.Items.Single();
+        Assert.Equal("拂晓", saved.FreeCompanyName);
+        Assert.Equal("海边小屋", saved.HouseName);
+        Assert.Equal(HouseDistricts.Mist, saved.HouseDistrict);
+        Assert.Equal(12, saved.HouseWard);
+        Assert.Equal(24, saved.HousePlot);
+    }
+
+    [Fact]
+    public async Task RejectsAnUnknownDistrictOrOutOfRangePositionBeforeWriting()
+    {
+        FakeCharacters characters = new();
+        FakeSubmarines submarines = new();
+        Character character = characters.Add("Tiina Branford", "Titan");
+        RosterEditor editor = Editor(characters, submarines);
+
+        string[][] invalid =
+        [
+            ["moon", "0", "0"],
+            [HouseDistricts.Mist, "31", "0"],
+            [HouseDistricts.Mist, "0", "61"],
+            [HouseDistricts.Mist, "-1", "0"],
+        ];
+
+        foreach (string[] entry in invalid)
+        {
+            await Assert.ThrowsAsync<ValidationException>(() => editor.SaveAsync(
+                character.Id,
+                "Tiina Branford",
+                "Titan",
+                [],
+                new CharacterProfile("x", "y", entry[0], int.Parse(entry[1]), int.Parse(entry[2]))));
+        }
+
+        Assert.Equal(0, characters.Updates);
+        Assert.Equal(string.Empty, characters.Items.Single().FreeCompanyName);
     }
 
     [Fact]
@@ -50,7 +103,7 @@ public sealed class RosterEditorTests
             character.Id,
             "Tilina Branford",
             "Titan",
-            [new RosterSubmarine(first.Id, "Same"), new RosterSubmarine(second.Id, "Same")]));
+            [new RosterSubmarine(first.Id, "Same"), new RosterSubmarine(second.Id, "Same")], CharacterProfile.Empty));
 
         Assert.Equal("Tiina Branford", characters.Items.Single().Name);
         Assert.Equal(0, characters.Updates);
@@ -72,7 +125,7 @@ public sealed class RosterEditorTests
             mine.Id,
             "Tiina Alt",
             "Titan",
-            [new RosterSubmarine(submarine.Id, "Strawberry")]));
+            [new RosterSubmarine(submarine.Id, "Strawberry")], CharacterProfile.Empty));
 
         Assert.Equal(0, characters.Updates);
         Assert.Equal(0, submarines.Updates);
@@ -91,7 +144,7 @@ public sealed class RosterEditorTests
             character.Id,
             "Tiina Branford",
             "Titan",
-            [new RosterSubmarine(submarine.Id, "  ")]);
+            [new RosterSubmarine(submarine.Id, "  ")], CharacterProfile.Empty);
 
         Assert.Empty(submarines.Items);
     }
@@ -114,7 +167,7 @@ public sealed class RosterEditorTests
                 new RosterSubmarine(null, "Blueberry"),
                 new RosterSubmarine(null, "  "),
                 new RosterSubmarine(null, "Strawberry"),
-            ]);
+            ], CharacterProfile.Empty);
 
         Assert.Equal(
             ["Blackberry", "Blueberry", "Strawberry"],
@@ -156,7 +209,7 @@ public sealed class RosterEditorTests
                 character.Id,
                 "Tiina Branford",
                 "Titan",
-                [new RosterSubmarine(blackberry.Id, "Blackberry"), new RosterSubmarine(null, same)]));
+                [new RosterSubmarine(blackberry.Id, "Blackberry"), new RosterSubmarine(null, same)], CharacterProfile.Empty));
         }
     }
 
@@ -201,7 +254,7 @@ public sealed class RosterEditorTests
             character.Id,
             "Tiina Branford",
             "Titan",
-            [new RosterSubmarine(submarine.Id, "Strawberry")]);
+            [new RosterSubmarine(submarine.Id, "Strawberry")], CharacterProfile.Empty);
 
         // Name changed, id unchanged: history still attaches to the same submarine.
         Assert.Contains(submarines.Items, x => x.Id == submarine.Id && x.Name == "Strawberry");
@@ -220,7 +273,7 @@ public sealed class RosterEditorTests
             character.Id,
             "Tiina Branford",
             "Chocobo",
-            [new RosterSubmarine(strawberry.Id, "Blackberry"), new RosterSubmarine(blackberry.Id, "Strawberry")]);
+            [new RosterSubmarine(strawberry.Id, "Blackberry"), new RosterSubmarine(blackberry.Id, "Strawberry")], CharacterProfile.Empty);
 
         Assert.Equal("Blackberry", submarines.Items.Single(x => x.Id == strawberry.Id).Name);
         Assert.Equal("Strawberry", submarines.Items.Single(x => x.Id == blackberry.Id).Name);
@@ -240,7 +293,7 @@ public sealed class RosterEditorTests
             character.Id,
             "Tiina Branford",
             "Chocobo",
-            [new RosterSubmarine(kept.Id, "Blackberry"), new RosterSubmarine(removed.Id, string.Empty)]);
+            [new RosterSubmarine(kept.Id, "Blackberry"), new RosterSubmarine(removed.Id, string.Empty)], CharacterProfile.Empty);
 
         Assert.DoesNotContain(submarines.Items, x => x.Id == removed.Id);
         Assert.Contains(submarines.Items, x => x.Id == kept.Id);
@@ -262,7 +315,7 @@ public sealed class RosterEditorTests
             character.Id,
             "Tiina Branford",
             "Chocobo",
-            [new RosterSubmarine(kept.Id, "Submarine-1"), new RosterSubmarine(busy.Id, string.Empty)]));
+            [new RosterSubmarine(kept.Id, "Submarine-1"), new RosterSubmarine(busy.Id, string.Empty)], CharacterProfile.Empty));
 
         Assert.Contains(submarines.Items, x => x.Id == busy.Id);
     }
@@ -439,6 +492,11 @@ public sealed class RosterEditorTests
                         ?? throw new InvalidOperationException("fake 里找不到这个角色");
                     stored.Name = character.Name;
                     stored.World = character.World;
+                    stored.FreeCompanyName = character.FreeCompanyName;
+                    stored.HouseName = character.HouseName;
+                    stored.HouseDistrict = character.HouseDistrict;
+                    stored.HouseWard = character.HouseWard;
+                    stored.HousePlot = character.HousePlot;
                     Characters!.MarkUpdated();
                 }
 

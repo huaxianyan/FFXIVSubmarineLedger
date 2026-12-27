@@ -48,6 +48,11 @@ public sealed class SqliteDatabase
         EnsureColumn(connection, "loot_records", "submarine_id", "TEXT NULL");
         EnsureColumn(connection, "submarines", "sort_order", "INTEGER NOT NULL DEFAULT 0");
         EnsureColumn(connection, "submarines", "is_counted", "INTEGER NOT NULL DEFAULT 1");
+        EnsureColumn(connection, "characters", "free_company_name", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "characters", "house_name", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "characters", "house_district", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "characters", "house_ward", "INTEGER NOT NULL DEFAULT 0");
+        EnsureColumn(connection, "characters", "house_plot", "INTEGER NOT NULL DEFAULT 0");
     }
 
     private static void EnsureColumn(SqliteConnection connection, string table, string column, string definition)
@@ -74,7 +79,12 @@ public sealed class SqliteDatabase
             world       TEXT    NOT NULL,
             is_active   INTEGER NOT NULL DEFAULT 1,
             is_default  INTEGER NOT NULL DEFAULT 0,
-            created_at  TEXT    NOT NULL
+            created_at  TEXT    NOT NULL,
+            free_company_name TEXT NOT NULL DEFAULT '',
+            house_name        TEXT NOT NULL DEFAULT '',
+            house_district    TEXT NOT NULL DEFAULT '',
+            house_ward        INTEGER NOT NULL DEFAULT 0,
+            house_plot        INTEGER NOT NULL DEFAULT 0
         );
 
         CREATE TABLE IF NOT EXISTS free_companies (
