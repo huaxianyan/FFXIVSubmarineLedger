@@ -10,6 +10,10 @@
 
     <!-- 普通按钮统一成纸面按钮；各页的 nav / seg / icon / danger 样式另在自身或主窗口里定义 -->
     <Style Selector="Button">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Background" Value="{StaticResource FieldBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
@@ -21,6 +25,30 @@
       <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
       <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
     </Style>
+    <Style Selector="Button:pressed">
+      <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
+    <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
+
+    <!-- 主操作按钮：松绿底白字 -->
     <Style Selector="Button.accent">
       <Setter Property="Background" Value="{StaticResource AccentBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
@@ -44,26 +72,58 @@
       <Setter Property="BorderBrush" Value="#2F6650" />
       <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
     </Style>
-    <Style Selector="Button:pressed">
-      <Setter Property="Background" Value="{StaticResource TrackBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-    </Style>
-    <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+
+    <!-- 输入框、下拉框、数字框、日期框统一成 28–30 高的纸面字段 -->
+    <Style Selector="TextBox">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Background" Value="{StaticResource FieldBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="3" />
       <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
     </Style>
-    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+    <Style Selector="TextBox /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+
+    <Style Selector="ComboBox">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="3" />
       <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
     </Style>
-    <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+
+    <Style Selector="NumericUpDown">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
+
+    <Style Selector="CalendarDatePicker">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="3" />
       <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
     </Style>
 </Styles>

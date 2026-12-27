@@ -6,6 +6,14 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-042：按原型 11 返工界面细节（2026-12-27）
+
+- 上一版（`bfe85a3`）只换了配色，控件仍是 Fluent 默认外观，与原型差得远，用户打回重做。
+- 控件：`LedgerStyles.axaml` 把 TextBox / ComboBox / NumericUpDown / CalendarDatePicker 统一成 30 高、12 号字、圆角 3、米白 `#FFFDF8` 细边字段；普通按钮 12 号字、28 高、padding 10,4；窗口根设 `FontFamily` 为系统无衬线。
+- 去掉 Georgia 衬线数字（用户反馈辨识度低）：KPI 与占比金额改回无衬线 SemiBold。
+- 统计页：日期范围从顶栏移到内容工具行（新增 `Views/RangeFilterButton`，收艇记录页同步加上；顶栏只剩角色/艇两个下拉 + 刷新）；「最近 90 天」并入走势卡标题行；占比行去掉次数列与精确值副行（名字 / 条 / 金额 三列）；`TrendChart` 折线面积图改柱状图（圆角 2 竖柱、柱中心定位、hover 读数不变）。
+- 测试：Domain 227、Desktop 94 全过；RenderProbe 出图核对。
+
 ## STATUS-041：界面换暖纸账本主题，统计页占比并成页签（2026-12-27）
 
 - 原型 → 看板：`design/variants/paper-*.html`（4 配色 + 3 布局 + 4 占比稿）导出到 `prototypes/02-界面风格/`，用户选定暖纸账本（配色 4 浅松绿）+ 卡片布局，占比三稿里选「页签切换」（11 稿）。`design/archive/` 收旧 01-角色信息原型与首轮 theme 三稿；看板 `feedback.md` 保留在 `prototypes/.html-canvas/`。

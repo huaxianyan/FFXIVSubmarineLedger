@@ -2,13 +2,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:FFXIVSubmarineLedger.Desktop.Controls"
              xmlns:loc="clr-namespace:FFXIVSubmarineLedger.Desktop.Localization"
+             xmlns:views="clr-namespace:FFXIVSubmarineLedger.Desktop.Views"
              xmlns:vm="clr-namespace:FFXIVSubmarineLedger.Desktop.ViewModels"
              x:Class="FFXIVSubmarineLedger.Desktop.Views.LedgerPageView"
              x:DataType="vm:LedgerPageViewModel"
              x:CompileBindings="True">
     <Grid>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="28" Spacing="14">
+            <StackPanel Margin="20,16" Spacing="12">
+
+            <views:RangeFilterButton HorizontalAlignment="Right" DataContext="{Binding Filter}" />
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
                     BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}"

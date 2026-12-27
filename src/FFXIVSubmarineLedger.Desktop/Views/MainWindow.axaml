@@ -9,6 +9,7 @@
         Icon="/Assets/app.png"
         Background="{StaticResource PaperBrush}"
         Foreground="{StaticResource InkBrush}"
+        FontFamily="Microsoft YaHei"
         Width="1200"
         Height="800"
         MinWidth="1040"
@@ -123,12 +124,10 @@
                     <TextBlock Classes="page-title" Text="{Binding PageTitle}" />
 
                     <!-- Shared by both pages; each binds its own filter state. -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
                                 VerticalAlignment="Center" Margin="24,0,24,0"
                                 IsVisible="{Binding IsFilterPage}">
-                        <TextBlock FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
-                                   Text="{loc:Tr stats.character}" />
-                        <ComboBox FontSize="12" MinWidth="170"
+                        <ComboBox MinWidth="170"
                                   DataContext="{Binding ActiveFilter}"
                                   ItemsSource="{Binding CharacterOptions}"
                                   SelectedItem="{Binding SelectedCharacter}">
@@ -139,9 +138,7 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
 
-                        <TextBlock FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
-                                   Text="{loc:Tr stats.submarine}" />
-                        <ComboBox FontSize="12" MinWidth="150"
+                        <ComboBox MinWidth="140"
                                   DataContext="{Binding ActiveFilter}"
                                   IsEnabled="{Binding CanFilterBySubmarine}"
                                   ItemsSource="{Binding SubmarineOptions}"
@@ -153,39 +150,6 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-
-                        <!-- Highlights while a range is active; the tooltip shows the current span. -->
-                        <Button Classes="icon" Classes.active="{Binding HasRange}"
-                                VerticalAlignment="Center"
-                                DataContext="{Binding ActiveFilter}"
-                                AutomationProperties.Name="{Binding RangeLabel}"
-                                ToolTip.Tip="{Binding RangeLabel}">
-                            <PathIcon Width="15" Height="15"
-                                      Data="M19,3h-1V1h-2v2H8V1H6v2H5C3.89,3 3,3.9 3,5v14c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM19,19H5V8h14v11z" />
-                            <Button.Flyout>
-                                <Flyout Placement="Bottom">
-                                    <StackPanel Width="260" Spacing="10">
-                                        <TextBlock FontSize="12" FontWeight="SemiBold"
-                                                   Text="{loc:Tr stats.rangeHeading}" />
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock FontSize="12" VerticalAlignment="Center"
-                                                       Text="{loc:Tr stats.from}" />
-                                            <CalendarDatePicker Width="170" FontSize="12"
-                                                                SelectedDate="{Binding RangeStart}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock FontSize="12" VerticalAlignment="Center"
-                                                       Text="{loc:Tr stats.to}" />
-                                            <CalendarDatePicker Width="170" FontSize="12"
-                                                                SelectedDate="{Binding RangeEnd}" />
-                                        </StackPanel>
-                                        <Button FontSize="12" HorizontalAlignment="Right"
-                                                Content="{loc:Tr stats.clearRange}"
-                                                Command="{Binding ClearRangeCommand}" />
-                                    </StackPanel>
-                                </Flyout>
-                            </Button.Flyout>
-                        </Button>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12"

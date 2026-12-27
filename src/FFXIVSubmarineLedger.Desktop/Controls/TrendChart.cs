@@ -20,8 +20,7 @@ public sealed class TrendChart : Control
     private const double PaddingTop = 14;
     private const double PaddingBottom = 20;
 
-    private static readonly IBrush LineBrush = new SolidColorBrush(Color.Parse("#3C7A5E"));
-    private static readonly IBrush FillBrush = new SolidColorBrush(Color.Parse("#263C7A5E"));
+    private static readonly IBrush BarBrush = new SolidColorBrush(Color.Parse("#3C7A5E"));
     private static readonly IBrush GridBrush = new SolidColorBrush(Color.Parse("#DED5C4"));
     private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#7A7263"));
     private static readonly IBrush HoverGuideBrush = new SolidColorBrush(Color.Parse("#997A6F5E"));
@@ -120,45 +119,27 @@ public sealed class TrendChart : Control
 
         long max = Math.Max(1, series.MaxValue);
         int count = series.Points.Count;
+        double step = plotWidth / count;
+        double barWidth = Math.Min(48, Math.Max(2, step * 0.62));
 
-        Point Position(int index)
+        Point Top(int index)
         {
-            double x = count == 1
-                ? PaddingLeft + (plotWidth / 2)
-                : PaddingLeft + (plotWidth * index / (count - 1.0));
-
+            double x = PaddingLeft + (step * index) + (step / 2);
             double value = series.Points[index].TotalValue;
             double y = PaddingTop + plotHeight - (plotHeight * value / max);
             return new Point(x, y);
         }
 
-        var geometry = new StreamGeometry();
-        using (StreamGeometryContext ctx = geometry.Open())
+        for (int i = 0; i < count; i++)
         {
-            ctx.BeginFigure(new Point(Position(0).X, PaddingTop + plotHeight), isFilled: true);
-            for (int i = 0; i < count; i++)
-                ctx.LineTo(Position(i));
+            if (series.Points[i].TotalValue <= 0)
+                continue;
 
-            ctx.LineTo(new Point(Position(count - 1).X, PaddingTop + plotHeight));
-            ctx.EndFigure(isClosed: true);
+            Point top = Top(i);
+            double barHeight = Math.Max(1, PaddingTop + plotHeight - top.Y);
+            var rect = new Rect(top.X - (barWidth / 2), top.Y, barWidth, barHeight);
+            context.DrawRectangle(BarBrush, null, new RoundedRect(rect, Math.Min(2, barWidth / 2)));
         }
-
-        context.DrawGeometry(FillBrush, null, geometry);
-
-        var line = new StreamGeometry();
-        using (StreamGeometryContext ctx = line.Open())
-        {
-            ctx.BeginFigure(Position(0), isFilled: false);
-            for (int i = 1; i < count; i++)
-                ctx.LineTo(Position(i));
-            ctx.EndFigure(isClosed: false);
-        }
-
-        context.DrawGeometry(null, new Pen(LineBrush, 2), line);
-
-        // A single point draws no line; duplicate it.
-        if (count == 1)
-            context.DrawEllipse(LineBrush, null, Position(0), 3, 3);
 
         DrawCaption(context, FormatValue(max), new Point(PaddingLeft, 0));
         DrawCaption(context, FormatPeriod(series.Points[0].Period, series.Granularity), new Point(PaddingLeft, height - PaddingBottom + 4));
@@ -169,7 +150,7 @@ public sealed class TrendChart : Control
             alignRight: true);
 
         if (_hoverIndex >= 0 && _hoverIndex < count)
-            DrawHover(context, series, Position(_hoverIndex), _hoverIndex, width, plotHeight);
+            DrawHover(context, series, Top(_hoverIndex), _hoverIndex, width, plotHeight);
     }
 
     /// <summary>
@@ -186,7 +167,7 @@ public sealed class TrendChart : Control
     {
         var guide = new Pen(HoverGuideBrush, 1, new DashStyle([3, 3], 0));
         context.DrawLine(guide, new Point(point.X, PaddingTop), new Point(point.X, PaddingTop + plotHeight));
-        context.DrawEllipse(LineBrush, new Pen(Brushes.White, 1.5), point, 4, 4);
+        context.DrawEllipse(BarBrush, new Pen(Brushes.White, 1.5), point, 3.5, 3.5);
 
         TrendPoint target = series.Points[index];
         string text = string.Create(
