@@ -91,7 +91,7 @@
             </Grid>
 
             <Border Padding="28" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}"
                     IsVisible="{Binding !HasCharacters}">
                 <StackPanel HorizontalAlignment="Center" Spacing="6">
                     <TextBlock FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"

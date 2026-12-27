@@ -53,7 +53,7 @@
             </Border>
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}">
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.updateTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
@@ -80,7 +80,7 @@
             </Border>
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}">
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.proxyTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
@@ -127,7 +127,7 @@
             </Border>
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}">
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
                 <StackPanel Spacing="8">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.recognitionTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
@@ -138,7 +138,7 @@
             </Border>
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}">
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.debugTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"

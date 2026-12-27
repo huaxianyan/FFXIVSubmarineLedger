@@ -63,7 +63,7 @@
             </Grid>
 
             <Border Padding="16" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}"
                     IsVisible="{Binding ShowOwnershipBanner}">
                 <Grid ColumnDefinitions="Auto,*">
                     <TextBlock FontSize="12" Opacity="0.6" VerticalAlignment="Center"
@@ -76,7 +76,7 @@
             </Border>
 
             <Border Padding="14" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}"
                     IsVisible="{Binding HasLootRows}">
                 <StackPanel Spacing="10">
                     <Grid ColumnDefinitions="*,Auto">
@@ -213,7 +213,7 @@
             </Border>
 
             <Border Padding="14" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}"
                     IsVisible="{Binding HasOcrSummary}">
                 <StackPanel Spacing="8">
                     <TextBlock FontSize="13" FontWeight="SemiBold"

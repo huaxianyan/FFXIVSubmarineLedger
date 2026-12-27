@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- 暖纸账本配色（浅松绿）与控件样式（A · 纸面描边）：见 docs/ENGINEERING.md -->
     <SolidColorBrush x:Key="PaperBrush" Color="#F8F5EE" />
-    <SolidColorBrush x:Key="SideBrush" Color="#F1ECE1" />
+    <SolidColorBrush x:Key="SideBrush" Color="#F8F5EE" />
     <SolidColorBrush x:Key="CardBrush" Color="#FCFAF4" />
     <SolidColorBrush x:Key="CardSoftBrush" Color="#F4EFE4" />
     <SolidColorBrush x:Key="HairlineBrush" Color="#DED5C4" />

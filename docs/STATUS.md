@@ -6,6 +6,12 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-048：统一卡片与侧边栏背景（2026-12-27）
+
+- 设置页前三个卡片 `CardBrush`、后四个 `CardSoftBrush`，同页出现两种卡片底色；收艇记录页的归属提示、待入账列表、OCR 结果，以及角色页/账本页空态卡片同样混用。全部顶层卡片统一为 `CardBrush`，`CardSoftBrush` 只保留在卡片内嵌套块（预览、行摘要、chip、停用徽章）与拖放区。
+- 侧边栏 `SideBrush` 从 `#F1ECE1` 改成 `#F8F5EE`，与页面底色一致，仅靠右侧 1px `HairlineBrush` 分隔线与选中项浅绿底区分。
+- 文档 ENGINEERING 同步；测试 Domain 227、Desktop 97；测试版重新打包到 `artifacts/ui-test`。
+
 ## STATUS-047：全面实装控件稿 A「纸面描边」，修标题栏空白区不能拖动（2026-12-27）
 
 - 标题栏：用户确认矢量图标后，反馈空白处不能拖动窗口、双击最大化只在标题文字上有效。根因是 `PointerPressed` 挂在没有背景的内层 `Grid`，只有文字/图标能命中；改成挂在外层带 `PaperBrush` 背景的 `Grid`，并沿视觉父链排除按钮后再拖动/双击。新增 `ShellLayoutTests.TitleBarBlankAreaIsHitTestableAndButtonsStillClick`。
