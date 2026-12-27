@@ -169,9 +169,12 @@ public sealed class PersistenceSmokeTests : IDisposable
         SettingsService service = new(new SqliteSettingsStore(_database));
 
         await service.SetUiLanguageAsync("ja");
+        await service.SetUiThemeAsync(FFXIVSubmarineLedger.Domain.Settings.UiTheme.Classic);
 
         SettingsService reloaded = new(new SqliteSettingsStore(_database));
-        Assert.Equal("ja", (await reloaded.GetAsync()).UiLanguage);
+        AppSettings saved = await reloaded.GetAsync();
+        Assert.Equal("ja", saved.UiLanguage);
+        Assert.Equal(FFXIVSubmarineLedger.Domain.Settings.UiTheme.Classic, saved.UiTheme);
     }
 
     /// <summary>

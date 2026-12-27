@@ -7,14 +7,14 @@
              x:CompileBindings="True">
     <UserControl.Styles>
         <Style Selector="Button.range /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
         </Style>
         <Style Selector="Button.range.active /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
         </Style>
     </UserControl.Styles>
 
@@ -23,7 +23,7 @@
             ToolTip.Tip="{Binding RangeLabel}">
         <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock FontSize="12" VerticalAlignment="Center" Text="{Binding RangeLabel}" />
-            <TextBlock FontSize="10" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" Text="▾" />
+            <TextBlock FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Text="▾" />
         </StackPanel>
         <Button.Flyout>
             <Flyout Placement="Bottom">

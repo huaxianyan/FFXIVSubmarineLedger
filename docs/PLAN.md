@@ -308,6 +308,12 @@ IChatLogParser.TryParse(LogLine line, out LootEntry entry)
   **不能绑到 `Loc` 的索引器**：Avalonia 12 的绑定引擎不会因 `PropertyChanged("Item[]")`（甚至属性名为空的全量通知）重新求值索引器路径，界面会一直显示旧语言——这个坑用无头测试钉住了，见下。
 - 测试：`tests/FFXIVSubmarineLedger.Desktop.Tests`（xunit v3 + Avalonia.Headless）验证两件事：XAML 文案绑定能在换语言后刷新；视图里用到的每个键在每门语言里都存在。
 
+### 界面配色（主题）
+
+- 两套配色：默认「暖纸账本」（米白纸面 + 浅松绿强调）与原版配色（白底 + 灰边 + 蓝色强调），**只换颜色，控件几何、尺寸与布局不变**。
+- 设置页「主题配色」下拉切换并写入 `AppSettings.UiTheme`，重启保持；默认暖纸，旧设置没有该字段时按默认处理。
+- 实现：`Desktop/Services/ThemeManager` 统一替换应用画刷资源、Fluent `ColorPaletteResources` 与 `FocusRingShadow` / `PopupShadow`；XAML 里所有主题画刷用 `DynamicResource`，代码自绘控件通过 `ThemeManager.GetBrush` 取当前画刷并订阅 `ThemeChanged` 重绘。
+
 ## 6.5 物名词表与纠错
 
 - 词表项：`ItemId`、日文名、**NQ 卖店价**、能否 HQ。价格与语言无关，物名按 locale 存（7 节 `ItemName`）。

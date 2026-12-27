@@ -15,15 +15,24 @@
     <SolidColorBrush x:Key="AccentPressedBrush" Color="#2F6650" />
     <SolidColorBrush x:Key="AccentSoftBrush" Color="#E4EEE7" />
     <SolidColorBrush x:Key="AccentInkBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="AccentBorderBrush" Color="#B9D3C4" />
+    <SolidColorBrush x:Key="AccentDisabledBrush" Color="#B7CBC0" />
     <SolidColorBrush x:Key="TrackBrush" Color="#E7E0D0" />
     <SolidColorBrush x:Key="WarnBrush" Color="#A8621C" />
     <SolidColorBrush x:Key="DangerBrush" Color="#A84A3F" />
     <SolidColorBrush x:Key="DangerSoftBrush" Color="#F3E0DC" />
     <SolidColorBrush x:Key="DangerHoverBrush" Color="#EED4CF" />
     <SolidColorBrush x:Key="DangerPressedBrush" Color="#E5C4BF" />
+    <SolidColorBrush x:Key="DangerStrongPressedBrush" Color="#8F3C33" />
     <SolidColorBrush x:Key="DisabledBorderBrush" Color="#E6DFD2" />
     <SolidColorBrush x:Key="FaintBrush" Color="#A79E8C" />
     <SolidColorBrush x:Key="OutOfMonthBrush" Color="#B9B09E" />
+    <SolidColorBrush x:Key="ChartGuideBrush" Color="#997A6F5E" />
+    <SolidColorBrush x:Key="ChartHoverBoxBrush" Color="#E626231F" />
+
+    <!-- 动态阴影：BoxShadows 是值类型，切换主题时由 ThemeManager 整体替换资源 -->
+    <BoxShadows x:Key="FocusRingShadow">0 0 0 2 #E4EEE7</BoxShadows>
+    <BoxShadows x:Key="PopupShadow">0 8 24 #211F1B1A</BoxShadows>
 
     <StreamGeometry x:Key="IconPlus">M4.5,0 H5.5 V4.5 H10 V5.5 H5.5 V10 H4.5 V5.5 H0 V4.5 H4.5 Z</StreamGeometry>
     <StreamGeometry x:Key="IconMinus">M0,4.5 H10 V5.5 H0 Z</StreamGeometry>
@@ -121,14 +130,14 @@
         <Setter Property="Padding" Value="6,0,0,0" />
         <Setter Property="MinHeight" Value="20" />
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Grid x:Name="RootGrid" ColumnDefinitions="16,*">
                     <Border x:Name="Box" Grid.Column="0" Width="16" Height="16" CornerRadius="3"
-                            Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource FieldBorderBrush}"
+                            Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource FieldBorderBrush}"
                             BorderThickness="1" VerticalAlignment="Center" />
                     <Path x:Name="CheckGlyph" Grid.Column="0" Width="10" Height="10" Opacity="0"
                           Stroke="#FFFFFF" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
@@ -143,36 +152,36 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:checked /template/ Border#Box">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         </Style>
         <Style Selector="^:checked /template/ Path#CheckGlyph">
             <Setter Property="Opacity" Value="1" />
         </Style>
         <Style Selector="^:pointerover /template/ Border#Box">
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         </Style>
         <Style Selector="^:checked:pointerover /template/ Border#Box">
-            <Setter Property="Background" Value="{StaticResource AccentHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ Border#Box">
-            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
         </Style>
         <Style Selector="^:checked:pressed /template/ Border#Box">
-            <Setter Property="Background" Value="{StaticResource AccentPressedBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentPressedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}" />
         </Style>
         <Style Selector="^:disabled">
-            <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource FaintBrush}" />
         </Style>
         <Style Selector="^:disabled /template/ Border#Box">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DisabledBorderBrush}" />
         </Style>
         <Style Selector="^:checked:disabled /template/ Border#Box">
-            <Setter Property="Background" Value="#B7CBC0" />
-            <Setter Property="BorderBrush" Value="#B7CBC0" />
+            <Setter Property="Background" Value="{DynamicResource AccentDisabledBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentDisabledBrush}" />
         </Style>
     </ControlTheme>
 
@@ -195,10 +204,10 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover /template/ Border#SpinBackground">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ Border#SpinBackground">
-            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
         </Style>
         <Style Selector="^:disabled /template/ Border#SpinBackground">
             <Setter Property="Opacity" Value="0.4" />
@@ -213,11 +222,11 @@
                         <StackPanel Name="PART_SpinnerPanel" DockPanel.Dock="Right" Orientation="Horizontal"
                                     FlowDirection="RightToLeft" IsVisible="{TemplateBinding ShowButtonSpinner}">
                             <RepeatButton Name="PART_IncreaseButton" Theme="{StaticResource LedgerSpinButtonTheme}">
-                                <Path Width="10" Height="10" Stretch="None" Fill="{StaticResource MutedBrush}"
+                                <Path Width="10" Height="10" Stretch="None" Fill="{DynamicResource MutedBrush}"
                                       Data="{StaticResource IconPlus}" />
                             </RepeatButton>
                             <RepeatButton Name="PART_DecreaseButton" Theme="{StaticResource LedgerSpinButtonTheme}">
-                                <Path Width="10" Height="10" Stretch="None" Fill="{StaticResource MutedBrush}"
+                                <Path Width="10" Height="10" Stretch="None" Fill="{DynamicResource MutedBrush}"
                                       Data="{StaticResource IconMinus}" />
                             </RepeatButton>
                         </StackPanel>
@@ -236,16 +245,16 @@
 
     <!-- 数字框：外层 28 高纸面字段，内部 TextBox 26 高不裁切 -->
     <ControlTheme x:Key="LedgerNumericUpDownTheme" TargetType="NumericUpDown">
-        <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="3" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="Padding" Value="8,0,4,0" />
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-        <Setter Property="PlaceholderForeground" Value="{StaticResource MutedBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource MutedBrush}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <DataValidationErrors>
@@ -293,23 +302,23 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover /template/ Border#Background">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
         </Style>
         <Style Selector="^:focus-within /template/ Border#Background">
-            <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-            <Setter Property="BoxShadow" Value="0 0 0 2 #E4EEE7" />
+            <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource FocusRingShadow}" />
         </Style>
         <Style Selector="^:disabled">
-            <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource FaintBrush}" />
         </Style>
         <Style Selector="^:disabled /template/ Border#Background">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DisabledBorderBrush}" />
         </Style>
         <Style Selector="^:error /template/ Border#Background">
-            <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
         </Style>
     </ControlTheme>
 
@@ -333,19 +342,19 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover /template/ Border#DateButtonBackground">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ Border#DateButtonBackground">
-            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
         </Style>
     </ControlTheme>
 
     <!-- 日期选择框：纸面 28 高字段，右侧小箭头，弹层为纸面日历 -->
     <ControlTheme x:Key="LedgerCalendarDatePickerTheme" TargetType="CalendarDatePicker">
-        <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-        <Setter Property="PlaceholderForeground" Value="{StaticResource MutedBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource MutedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="3" />
         <Setter Property="MinHeight" Value="0" />
@@ -391,13 +400,13 @@
                             <Button Name="PART_Button" Grid.Column="1" Focusable="False"
                                     Theme="{StaticResource LedgerDatePickerButtonTheme}">
                                 <Path Width="9" Height="5" Stretch="None"
-                                      Stroke="{StaticResource MutedBrush}" StrokeThickness="1" StrokeLineCap="Flat"
+                                      Stroke="{DynamicResource MutedBrush}" StrokeThickness="1" StrokeLineCap="Flat"
                                       Data="M 0.5,0.5 L 4.5,4.5 L 8.5,0.5" />
                             </Button>
                             <Popup Name="PART_Popup" PlacementTarget="{TemplateBinding}" IsLightDismissEnabled="True">
-                                <Border Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource FieldBorderBrush}"
+                                <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource FieldBorderBrush}"
                                         BorderThickness="1" CornerRadius="4" Padding="8,6"
-                                        BoxShadow="0 8 24 #211F1B1A">
+                                        BoxShadow="{DynamicResource PopupShadow}">
                                     <Calendar Name="PART_Calendar"
                                               FirstDayOfWeek="{TemplateBinding FirstDayOfWeek}"
                                               IsTodayHighlighted="{TemplateBinding IsTodayHighlighted}"
@@ -413,20 +422,20 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover /template/ Border#Background">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
         </Style>
         <Style Selector="^:focus-within /template/ Border#Background">
-            <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-            <Setter Property="BoxShadow" Value="0 0 0 2 #E4EEE7" />
+            <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource FocusRingShadow}" />
         </Style>
         <Style Selector="^:disabled /template/ Border#Background">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DisabledBorderBrush}" />
         </Style>
         <Style Selector="^:error /template/ Border#Background">
-            <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
         </Style>
     </ControlTheme>
 
@@ -437,7 +446,7 @@
         <Setter Property="Margin" Value="1" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="FontSize" Value="11" />
-        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
@@ -456,23 +465,23 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover /template/ Border#Root">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ Border#Root">
-            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
         </Style>
         <Style Selector="^:today /template/ Border#Root">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
         <Style Selector="^:today /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Foreground" Value="{StaticResource AccentPressedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentPressedBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="^:selected /template/ Border#Root">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
         <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
@@ -480,11 +489,11 @@
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="^:selected:pointerover /template/ Border#Root">
-            <Setter Property="Background" Value="{StaticResource AccentHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
         </Style>
         <Style Selector="^:inactive /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Foreground" Value="{StaticResource OutOfMonthBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource OutOfMonthBrush}" />
         </Style>
         <Style Selector="^:inactive /template/ Border#Root">
             <Setter Property="Background" Value="Transparent" />
@@ -492,10 +501,10 @@
             <Setter Property="BorderThickness" Value="0" />
         </Style>
         <Style Selector="^:blackout /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Foreground" Value="{StaticResource OutOfMonthBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource OutOfMonthBrush}" />
         </Style>
         <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource FaintBrush}" />
         </Style>
     </ControlTheme>
 
@@ -509,7 +518,7 @@
         <Setter Property="Focusable" Value="False" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Template">
@@ -528,8 +537,8 @@
         <Setter Property="Height" Value="28" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="3" />
         <Setter Property="Focusable" Value="False" />
@@ -547,10 +556,10 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover /template/ Border#NavBackground">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ Border#NavBackground">
-            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
         </Style>
     </ControlTheme>
 
@@ -560,7 +569,7 @@
             <Template x:DataType="x:String">
                 <TextBlock Text="{Binding}" HorizontalAlignment="Center" VerticalAlignment="Center"
                            FontSize="{StaticResource CalendarDayButtonFontSize}"
-                           Foreground="{StaticResource MutedBrush}" />
+                           Foreground="{DynamicResource MutedBrush}" />
             </Template>
         </Setter>
         <Setter Property="Template">
@@ -574,13 +583,13 @@
                                     Theme="{StaticResource LedgerCalendarHeaderButtonTheme}" />
                             <Button Name="PART_PreviousButton" Grid.Column="1" Margin="0,0,4,0"
                                     Theme="{StaticResource LedgerCalendarNavButtonTheme}">
-                                <Path Width="5" Height="9" Stretch="None" Stroke="{StaticResource InkBrush}"
+                                <Path Width="5" Height="9" Stretch="None" Stroke="{DynamicResource InkBrush}"
                                       StrokeThickness="1" StrokeLineCap="Flat"
                                       Data="M 4.5,0.5 L 0.5,4.5 L 4.5,8.5" />
                             </Button>
                             <Button Name="PART_NextButton" Grid.Column="2"
                                     Theme="{StaticResource LedgerCalendarNavButtonTheme}">
-                                <Path Width="5" Height="9" Stretch="None" Stroke="{StaticResource InkBrush}"
+                                <Path Width="5" Height="9" Stretch="None" Stroke="{DynamicResource InkBrush}"
                                       StrokeThickness="1" StrokeLineCap="Flat"
                                       Data="M 0.5,0.5 L 4.5,4.5 L 0.5,8.5" />
                             </Button>

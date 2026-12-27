@@ -4,8 +4,8 @@
       <Setter Property="Padding" Value="14" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
-      <Setter Property="Background" Value="{StaticResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
     </Style>
 
     <Style Selector="Border.row">
@@ -14,7 +14,7 @@
       <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Border.row:pointerover">
-      <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
     </Style>
 
     <!-- 普通按钮：纸面描边（28 高、圆角 3、1px 米色描边、悬停浅米、按下略深、禁用浅边灰字） -->
@@ -25,136 +25,136 @@
       <Setter Property="Padding" Value="12,0" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="Button:pointerover">
-      <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="Button:pressed">
-      <Setter Property="Background" Value="{StaticResource TrackBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+      <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource TrackBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+      <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="Button:disabled">
       <Setter Property="Opacity" Value="1" />
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DisabledBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource FaintBrush}" />
     </Style>
     <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DisabledBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource FaintBrush}" />
     </Style>
 
     <!-- 主操作按钮：松绿底白字 -->
     <Style Selector="Button.accent">
-      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentInkBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentInkBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AccentHoverBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentInkBrush}" />
     </Style>
     <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AccentPressedBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AccentPressedBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentInkBrush}" />
     </Style>
     <Style Selector="Button.accent:disabled">
       <Setter Property="Opacity" Value="0.45" />
-      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentInkBrush}" />
     </Style>
 
     <!-- 危险按钮：浅红纸底、深红描边与字 -->
     <Style Selector="Button.danger">
-      <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+      <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+      <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource DangerHoverBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+      <Setter Property="Background" Value="{DynamicResource DangerHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
     <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource DangerPressedBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+      <Setter Property="Background" Value="{DynamicResource DangerPressedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
 
     <!-- 文字按钮：透明底、松绿字 -->
     <Style Selector="Button.link">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="Button.link /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Foreground" Value="{StaticResource AccentPressedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentPressedBrush}" />
     </Style>
     <Style Selector="Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+      <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Foreground" Value="{StaticResource AccentPressedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentPressedBrush}" />
     </Style>
     <Style Selector="Button.link:disabled /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource FaintBrush}" />
     </Style>
 
     <!-- 行内图标按钮：28×28 纸面描边方钮，危险图标用红褐色 -->
@@ -167,16 +167,16 @@
       <Setter Property="FontSize" Value="12" />
     </Style>
     <Style Selector="Button.icon.danger">
-      <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
     <Style Selector="Button.icon.danger /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
     <Style Selector="Button.icon.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
     <Style Selector="Button.icon.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
 
     <!-- 数字框里的加减小按钮不参与普通按钮的纸面样式 -->
@@ -189,8 +189,8 @@
     </Style>
 
     <Style Selector="FlyoutPresenter">
-      <Setter Property="Background" Value="{StaticResource CardBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="4" />
     </Style>
@@ -202,37 +202,37 @@
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Padding" Value="8,0" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="TextBox /template/ Border#PART_BorderElement">
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="3" />
     </Style>
     <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
     </Style>
     <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-      <Setter Property="BoxShadow" Value="0 0 0 2 #E4EEE7" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource FocusRingShadow}" />
     </Style>
     <Style Selector="TextBox:disabled">
-      <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource FaintBrush}" />
     </Style>
     <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">
-      <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DisabledBorderBrush}" />
       <Setter Property="BoxShadow" Value="none" />
     </Style>
     <Style Selector="TextBox:error /template/ Border#PART_BorderElement">
-      <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
       <Setter Property="BoxShadow" Value="none" />
     </Style>
 
@@ -242,35 +242,35 @@
       <Setter Property="Height" Value="28" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Padding" Value="8,0,0,0" />
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-      <Setter Property="PlaceholderForeground" Value="{StaticResource MutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+      <Setter Property="PlaceholderForeground" Value="{DynamicResource MutedBrush}" />
     </Style>
     <Style Selector="ComboBox:pointerover /template/ Border#Background">
-      <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
     </Style>
     <Style Selector="ComboBox:pressed /template/ Border#Background">
-      <Setter Property="Background" Value="{StaticResource TrackBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
     </Style>
     <Style Selector="ComboBox:focus-visible /template/ Border#HighlightBackground">
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-      <Setter Property="BoxShadow" Value="0 0 0 2 #E4EEE7" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource FocusRingShadow}" />
     </Style>
     <Style Selector="ComboBox:disabled /template/ Border#Background">
-      <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DisabledBorderBrush}" />
     </Style>
     <Style Selector="ComboBox:disabled /template/ PathIcon#DropDownGlyph">
-      <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource FaintBrush}" />
     </Style>
     <Style Selector="ComboBox:error /template/ Border#Background">
-      <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
     </Style>
     <Style Selector="ComboBoxItem">
       <Setter Property="FontSize" Value="12" />
@@ -278,16 +278,16 @@
       <Setter Property="CornerRadius" Value="3" />
     </Style>
     <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource AccentPressedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentPressedBrush}" />
     </Style>
     <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource AccentPressedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentPressedBrush}" />
     </Style>
 
     <!-- 数字框：用 LedgerNumericUpDownTheme 的 28 高纸面模板 -->
@@ -297,11 +297,11 @@
       <Setter Property="Height" Value="28" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Padding" Value="8,0,4,0" />
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
 
     <!-- 日期框：用 LedgerCalendarDatePickerTheme 的纸面字段与小箭头 -->
@@ -311,18 +311,18 @@
       <Setter Property="Height" Value="28" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Padding" Value="8,0,4,0" />
-      <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
 
     <!-- 复选框 -->
     <Style Selector="CheckBox">
       <Setter Property="Theme" Value="{StaticResource LedgerCheckBoxTheme}" />
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
 
     <!-- 日历弹层：纸面、无网格线、选中实心松绿、今天绿框 -->
@@ -330,7 +330,7 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
       <Setter Property="FontSize" Value="12" />
     </Style>
     <Style Selector="CalendarDayButton">

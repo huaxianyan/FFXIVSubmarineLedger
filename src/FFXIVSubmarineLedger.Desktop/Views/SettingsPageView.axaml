@@ -11,7 +11,7 @@
             <StackPanel Margin="28" Spacing="14">
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
+                    BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.dataTitle}" />
                     <SelectableTextBlock FontSize="12" TextWrapping="Wrap" Text="{Binding DataDirectory}" />
@@ -24,7 +24,7 @@
             </Border>
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
+                    BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.backupTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
@@ -37,7 +37,7 @@
             </Border>
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
+                    BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.languageTitle}" />
                     <ComboBox FontSize="12" MinWidth="200" HorizontalAlignment="Left"
@@ -53,7 +53,25 @@
             </Border>
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
+                    BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}">
+                <StackPanel Spacing="10">
+                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.themeTitle}" />
+                    <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
+                               Text="{loc:Tr settings.themeHint}" />
+                    <ComboBox FontSize="12" MinWidth="200" HorizontalAlignment="Left"
+                              ItemsSource="{Binding ThemeOptions}"
+                              SelectedItem="{Binding SelectedTheme}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ThemeChoice">
+                                <TextBlock FontSize="12" Text="{Binding Label}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </Border>
+
+            <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.updateTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
@@ -80,7 +98,7 @@
             </Border>
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
+                    BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.proxyTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
@@ -127,7 +145,7 @@
             </Border>
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
+                    BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}">
                 <StackPanel Spacing="8">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.recognitionTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
@@ -138,7 +156,7 @@
             </Border>
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
+                    BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.debugTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"

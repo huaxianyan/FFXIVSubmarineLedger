@@ -21,21 +21,21 @@
             <Setter Property="CornerRadius" Value="0" />
         </Style>
         <Style Selector="Button.caption:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
         </Style>
         <Style Selector="Button.caption:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
         </Style>
         <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+            <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
         </Style>
         <Style Selector="Button.caption.close:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#8F3C33" />
+            <Setter Property="Background" Value="{DynamicResource DangerStrongPressedBrush}" />
         </Style>
         <Style Selector="Path.caption-icon">
             <Setter Property="Width" Value="10" />
             <Setter Property="Height" Value="10" />
-            <Setter Property="Stroke" Value="{StaticResource InkBrush}" />
+            <Setter Property="Stroke" Value="{DynamicResource InkBrush}" />
             <Setter Property="StrokeThickness" Value="1" />
             <Setter Property="StrokeLineCap" Value="Flat" />
             <Setter Property="StrokeJoin" Value="Miter" />
@@ -50,13 +50,13 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid Height="36" Background="{StaticResource PaperBrush}"
+    <Grid Height="36" Background="{DynamicResource PaperBrush}"
           PointerPressed="OnBarPointerPressed">
         <Grid ColumnDefinitions="Auto,*,Auto">
             <Image Grid.Column="0" Source="/Assets/app.png" Width="16" Height="16"
                    Margin="12,0,8,0" VerticalAlignment="Center" />
             <TextBlock x:Name="TitleText" Grid.Column="1" VerticalAlignment="Center"
-                       FontSize="12" Foreground="{StaticResource MutedBrush}"
+                       FontSize="12" Foreground="{DynamicResource MutedBrush}"
                        TextTrimming="CharacterEllipsis" />
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Stretch">
                 <Button x:Name="MinButton" Classes="caption" Click="OnMinimize">
@@ -71,7 +71,7 @@
             </StackPanel>
         </Grid>
         <Border VerticalAlignment="Bottom"
-                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1"
+                BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1"
                 IsHitTestVisible="False" />
     </Grid>
 </UserControl>

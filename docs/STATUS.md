@@ -6,6 +6,14 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-050：新增「原版配色」主题设置与运行时切换（2026-12-27）
+
+- 需求：保留一套原版白底灰边蓝强调色，只换配色不改控件与布局；设置页新增「主题配色」下拉（暖纸账本 / 原版配色），默认暖纸，选完立即生效并写入 `AppSettings.UiTheme`（旧设置缺字段按暖纸）。
+- 新增 `Services/ThemeManager`：切换基础画刷、Fluent 资源画刷、`ColorPaletteResources` 与 `FocusRingShadow` / `PopupShadow`；首次应用前捕获暖纸色用于切回。启动时在 `App` 读取设置后应用。
+- 全局把 XAML 里所有 `{StaticResource XxxBrush}`（283 处）改成 `{DynamicResource XxxBrush}`；`TrendChart`、`ToastHost`、角色页拖拽幽灵/勾选框改走 `ThemeManager.GetBrush`，`TrendChart` / `ToastHost` 订阅 `ThemeChanged` 重绘。原版配色：纸面 `#FFFFFF`、卡片 `#FAFAFA`、边线 `#DFDFDF`、墨色 `#000000`、强调 `#0078D4`、危险 `#E05555`、警告 `#C08030`。
+- 设置页「显示语言」下新增「主题配色」卡片；中/日文案补齐 `settings.theme*`。新增 `ThemeSwitchTests`（3 项，串行）验证运行时切换、已加载视图重绘、持久化与聚焦外圈；Domain `SettingsRoundTripThroughSqlite` 补主题往返。
+- 文档 PLAN / ENGINEERING / STATUS 同步；测试 Domain 227、Desktop 100；测试版打包到 `artifacts/ui-test` 并冒烟启动。
+
 ## STATUS-049：侧栏选中态统一 + 标题栏分隔线 1px（2026-12-27）
 
 - 侧边栏选中项由浅绿底绿字改为实心松绿 `AccentBrush` 底 + 白字 `AccentInkBrush`，悬停 `AccentHoverBrush`、按下 `AccentPressedBrush`，与统计页「期望/实际」「按日/按月」「角色/按艇/道具」等分段按钮的选中态一致。

@@ -19,27 +19,27 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
         </Style>
         <Style Selector="Button.seg:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
         </Style>
         <Style Selector="Button.seg.active /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentInkBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="Button.seg.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentInkBrush}" />
         </Style>
         <Style Selector="ProgressBar.share">
             <Setter Property="Height" Value="6" />
             <Setter Property="Minimum" Value="0" />
             <Setter Property="Maximum" Value="100" />
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
         </Style>
     </UserControl.Styles>
 
@@ -54,7 +54,7 @@
                                 Command="{Binding ShowExpectedCommand}" Content="{loc:Tr stats.modeExpected}" />
                         <Button Classes="seg" Classes.active="{Binding IsActualMode}"
                                 Command="{Binding ShowActualCommand}" Content="{loc:Tr stats.modeActual}" />
-                        <TextBlock FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                        <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"
                                    Margin="8,0,0,0" TextWrapping="Wrap" Text="{Binding SpanLabel}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
@@ -67,9 +67,9 @@
                 <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
                     <Border Grid.Column="0" Classes="card" Padding="12,14">
                         <StackPanel Spacing="3">
-                            <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" Text="{loc:Tr stats.total}" />
+                            <TextBlock FontSize="11" Foreground="{DynamicResource MutedBrush}" Text="{loc:Tr stats.total}" />
                             <TextBlock FontSize="26" FontWeight="SemiBold" Text="{Binding TotalLabel}" />
-                            <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}"
+                            <TextBlock FontSize="10" Foreground="{DynamicResource MutedBrush}"
                                        IsVisible="{Binding TotalDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                        Text="{Binding TotalDetailLabel}" />
                         </StackPanel>
@@ -77,9 +77,9 @@
 
                     <Border Grid.Column="1" Classes="card" Padding="12,14">
                         <StackPanel Spacing="3">
-                            <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" Text="{loc:Tr stats.perDay}" />
+                            <TextBlock FontSize="11" Foreground="{DynamicResource MutedBrush}" Text="{loc:Tr stats.perDay}" />
                             <TextBlock FontSize="26" FontWeight="SemiBold" Text="{Binding AveragePerDayLabel}" />
-                            <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}"
+                            <TextBlock FontSize="10" Foreground="{DynamicResource MutedBrush}"
                                        IsVisible="{Binding AveragePerDayDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                        Text="{Binding AveragePerDayDetailLabel}" />
                         </StackPanel>
@@ -87,9 +87,9 @@
 
                     <Border Grid.Column="2" Classes="card" Padding="12,14">
                         <StackPanel Spacing="3">
-                            <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" Text="{Binding MonthAverageTitle}" />
+                            <TextBlock FontSize="11" Foreground="{DynamicResource MutedBrush}" Text="{Binding MonthAverageTitle}" />
                             <TextBlock FontSize="26" FontWeight="SemiBold" Text="{Binding AveragePerMonthLabel}" />
-                            <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}"
+                            <TextBlock FontSize="10" Foreground="{DynamicResource MutedBrush}"
                                        IsVisible="{Binding AveragePerMonthDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                        Text="{Binding AveragePerMonthDetailLabel}" />
                         </StackPanel>
@@ -97,9 +97,9 @@
 
                     <Border Grid.Column="3" Classes="card" Padding="12,14">
                         <StackPanel Spacing="3">
-                            <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" Text="{Binding YearAverageTitle}" />
+                            <TextBlock FontSize="11" Foreground="{DynamicResource MutedBrush}" Text="{Binding YearAverageTitle}" />
                             <TextBlock FontSize="26" FontWeight="SemiBold" Text="{Binding AveragePerYearLabel}" />
-                            <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}"
+                            <TextBlock FontSize="10" Foreground="{DynamicResource MutedBrush}"
                                        IsVisible="{Binding AveragePerYearDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                        Text="{Binding AveragePerYearDetailLabel}" />
                         </StackPanel>
@@ -111,7 +111,7 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                 <TextBlock FontSize="14" FontWeight="SemiBold" Text="{Binding TrendTitle}" />
-                                <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                <TextBlock FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                            VerticalAlignment="Center" Text="{Binding TrendWindowLabel}" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
@@ -192,7 +192,7 @@
                 </Border>
 
                 <Border Classes="card" IsVisible="{Binding IsEmpty}">
-                    <TextBlock FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                    <TextBlock FontSize="13" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
                                Text="{loc:Tr stats.noData}" />
                 </Border>
             </StackPanel>

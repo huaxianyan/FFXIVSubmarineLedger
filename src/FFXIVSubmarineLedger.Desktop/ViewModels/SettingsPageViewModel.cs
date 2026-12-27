@@ -29,6 +29,26 @@ public sealed partial class SettingsPageViewModel(
     Lazy<ItemCatalog> catalog,
     ChatLogDump chatDump) : ObservableObject
 {
+    /// <summary>Colour theme options; labels follow the display language.</summary>
+    public IReadOnlyList<ThemeChoice> ThemeOptions { get; private set; } = BuildThemeOptions();
+
+    [ObservableProperty]
+    private ThemeChoice? _selectedTheme;
+
+    /// <summary>Sync the theme dropdown on first show; startup already applied the saved theme.</summary>
+    public void EnsureThemeSelected()
+        => SelectedTheme ??= ThemeOptions.FirstOrDefault(x => x.Theme == ThemeManager.Current) ?? ThemeOptions[0];
+
+    partial void OnSelectedThemeChanged(ThemeChoice? value)
+    {
+        if (value is null || value.Theme == ThemeManager.Current)
+            return;
+
+        ThemeManager.Apply(value.Theme);
+        _ = settings.SetUiThemeAsync(value.Theme);
+        StatusMessage = Loc.Format("settings.themeChanged", value.Label);
+    }
+
     /// <summary>Proxy mode options; text follows the language and is rebuilt on switch.</summary>
     public IReadOnlyList<ProxyOption> ProxyOptions { get; private set; } = BuildProxyOptions();
 
@@ -137,6 +157,10 @@ public sealed partial class SettingsPageViewModel(
     {
         if (SelectedProxy is not null)
             return;
+
+        ThemeOptions = BuildThemeOptions();
+        OnPropertyChanged(nameof(ThemeOptions));
+        SelectedTheme = ThemeOptions.FirstOrDefault(x => x.Theme == ThemeManager.Current) ?? ThemeOptions[0];
 
         ProxyOptions = BuildProxyOptions();
         OnPropertyChanged(nameof(ProxyOptions));
@@ -388,6 +412,12 @@ public sealed partial class SettingsPageViewModel(
         new(ProxyProtocol.Socks5, "SOCKS5"),
         new(ProxyProtocol.Socks4, "SOCKS4"),
         new(ProxyProtocol.Socks4a, "SOCKS4a"),
+    ];
+
+    private static IReadOnlyList<ThemeChoice> BuildThemeOptions() =>
+    [
+        new(UiTheme.Paper, Loc.Get("settings.themePaper")),
+        new(UiTheme.Classic, Loc.Get("settings.themeClassic")),
     ];
 
     private static IReadOnlyList<ProxyOption> BuildProxyOptions() =>

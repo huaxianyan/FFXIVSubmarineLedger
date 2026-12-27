@@ -14,7 +14,7 @@
             <views:RangeFilterButton HorizontalAlignment="Right" DataContext="{Binding Filter}" />
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}"
+                    BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}"
                     IsVisible="{Binding HasRecords}">
                 <StackPanel Spacing="6">
                     <ItemsControl ItemsSource="{Binding Records}">
@@ -67,7 +67,7 @@
             </Border>
 
             <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}"
+                    BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}"
                     IsVisible="{Binding IsEmpty}">
                 <TextBlock FontSize="13" Opacity="0.7" TextWrapping="Wrap"
                            Text="{loc:Tr ledger.empty}" />

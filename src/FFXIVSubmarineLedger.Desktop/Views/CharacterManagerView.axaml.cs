@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
+using FFXIVSubmarineLedger.Desktop.Services;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
 
 namespace FFXIVSubmarineLedger.Desktop.Views;
@@ -96,7 +97,7 @@ public partial class CharacterManagerView : UserControl
         // neighbouring chip's text over the ghost. A plain Border looks the same at every DPI.
         // Background and text colour come from the source chip so dark themes stay readable.
         IBrush background = (_dragSource as Border)?.Background
-            ?? new SolidColorBrush(Color.Parse("#14808080"));
+            ?? ThemeManager.GetBrush("CardSoftBrush");
         IBrush foreground = _dragSource.GetVisualDescendants()
             .OfType<TextBlock>()
             .FirstOrDefault()?.Foreground ?? Brushes.Black;
@@ -124,7 +125,7 @@ public partial class CharacterManagerView : UserControl
         {
             Width = 2,
             CornerRadius = new CornerRadius(1),
-            Background = new SolidColorBrush(Color.Parse("#2E7BE0")),
+            Background = ThemeManager.GetBrush("AccentBrush"),
             IsVisible = false,
             IsHitTestVisible = false,
         };
@@ -228,9 +229,9 @@ public partial class CharacterManagerView : UserControl
             Width = 20,
             Height = 20,
             CornerRadius = new CornerRadius(4),
-            BorderBrush = new SolidColorBrush(Color.Parse("#8A8A8A")),
+            BorderBrush = ThemeManager.GetBrush("FieldBorderBrush"),
             BorderThickness = new Thickness(1),
-            Background = row.IsCounted ? new SolidColorBrush(Color.Parse("#0078D4")) : Brushes.Transparent,
+            Background = row.IsCounted ? ThemeManager.GetBrush("AccentBrush") : Brushes.Transparent,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         };
 
@@ -240,7 +241,7 @@ public partial class CharacterManagerView : UserControl
             {
                 Text = "✓",
                 FontSize = 11,
-                Foreground = Brushes.White,
+                Foreground = ThemeManager.GetBrush("AccentInkBrush"),
                 HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
             };

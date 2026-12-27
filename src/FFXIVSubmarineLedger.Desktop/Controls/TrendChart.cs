@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using FFXIVSubmarineLedger.Application.Records;
+using FFXIVSubmarineLedger.Desktop.Services;
 
 namespace FFXIVSubmarineLedger.Desktop.Controls;
 
@@ -20,12 +21,6 @@ public sealed class TrendChart : Control
     private const double PaddingTop = 14;
     private const double PaddingBottom = 20;
 
-    private static readonly IBrush BarBrush = new SolidColorBrush(Color.Parse("#3C7A5E"));
-    private static readonly IBrush GridBrush = new SolidColorBrush(Color.Parse("#DED5C4"));
-    private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#7A7263"));
-    private static readonly IBrush HoverGuideBrush = new SolidColorBrush(Color.Parse("#997A6F5E"));
-    private static readonly IBrush HoverBoxBrush = new SolidColorBrush(Color.Parse("#E626231F"));
-
     public static readonly StyledProperty<TrendSeries?> SeriesProperty =
         AvaloniaProperty.Register<TrendChart, TrendSeries?>(nameof(Series));
 
@@ -33,6 +28,20 @@ public sealed class TrendChart : Control
     {
         AffectsRender<TrendChart>(SeriesProperty);
     }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ThemeManager.ThemeChanged += OnThemeChanged;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ThemeManager.ThemeChanged -= OnThemeChanged;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnThemeChanged(object? sender, EventArgs e) => InvalidateVisual();
 
     public TrendSeries? Series
     {
@@ -110,11 +119,15 @@ public sealed class TrendChart : Control
         if (plotWidth <= 4 || plotHeight <= 4)
             return;
 
+        IBrush barBrush = ThemeManager.GetBrush("AccentBrush");
+        IBrush gridBrush = ThemeManager.GetBrush("HairlineBrush");
+        IBrush textBrush = ThemeManager.GetBrush("MutedBrush");
+
         // Three horizontal reference lines; the top one marks the maximum.
         for (int i = 0; i < 3; i++)
         {
             double y = PaddingTop + (plotHeight * i / 2.0);
-            context.DrawLine(new Pen(GridBrush, 1), new Point(PaddingLeft, y), new Point(width - PaddingRight, y));
+            context.DrawLine(new Pen(gridBrush, 1), new Point(PaddingLeft, y), new Point(width - PaddingRight, y));
         }
 
         long max = Math.Max(1, series.MaxValue);
@@ -138,36 +151,39 @@ public sealed class TrendChart : Control
             Point top = Top(i);
             double barHeight = Math.Max(1, PaddingTop + plotHeight - top.Y);
             var rect = new Rect(top.X - (barWidth / 2), top.Y, barWidth, barHeight);
-            context.DrawRectangle(BarBrush, null, new RoundedRect(rect, Math.Min(2, barWidth / 2)));
+            context.DrawRectangle(barBrush, null, new RoundedRect(rect, Math.Min(2, barWidth / 2)));
         }
 
-        DrawCaption(context, FormatValue(max), new Point(PaddingLeft, 0));
-        DrawCaption(context, FormatPeriod(series.Points[0].Period, series.Granularity), new Point(PaddingLeft, height - PaddingBottom + 4));
+        DrawCaption(context, textBrush, FormatValue(max), new Point(PaddingLeft, 0));
+        DrawCaption(context, textBrush, FormatPeriod(series.Points[0].Period, series.Granularity), new Point(PaddingLeft, height - PaddingBottom + 4));
         DrawCaption(
             context,
+            textBrush,
             FormatPeriod(series.Points[count - 1].Period, series.Granularity),
             new Point(width - PaddingRight, height - PaddingBottom + 4),
             alignRight: true);
 
         if (_hoverIndex >= 0 && _hoverIndex < count)
-            DrawHover(context, series, Top(_hoverIndex), _hoverIndex, width, plotHeight);
+            DrawHover(context, barBrush, series, Top(_hoverIndex), _hoverIndex, width, plotHeight);
     }
 
     /// <summary>
     /// On hover draw a vertical guide, a dot on the point, and a small box with date and exact value.
     /// The box sits above the point, flips below when clipped, and stays inside the plot area horizontally.
     /// </summary>
-    private void DrawHover(
+    private static void DrawHover(
         DrawingContext context,
+        IBrush barBrush,
         TrendSeries series,
         Point point,
         int index,
         double width,
         double plotHeight)
     {
-        var guide = new Pen(HoverGuideBrush, 1, new DashStyle([3, 3], 0));
+        IBrush ink = ThemeManager.GetBrush("AccentInkBrush");
+        var guide = new Pen(ThemeManager.GetBrush("ChartGuideBrush"), 1, new DashStyle([3, 3], 0));
         context.DrawLine(guide, new Point(point.X, PaddingTop), new Point(point.X, PaddingTop + plotHeight));
-        context.DrawEllipse(BarBrush, new Pen(Brushes.White, 1.5), point, 3.5, 3.5);
+        context.DrawEllipse(barBrush, new Pen(ink, 1.5), point, 3.5, 3.5);
 
         TrendPoint target = series.Points[index];
         string text = string.Create(
@@ -180,7 +196,7 @@ public sealed class TrendChart : Control
             FlowDirection.LeftToRight,
             Typeface.Default,
             11,
-            Brushes.White);
+            ink);
 
         double boxWidth = formatted.Width + 16;
         double boxHeight = formatted.Height + 8;
@@ -190,11 +206,11 @@ public sealed class TrendChart : Control
             top = point.Y + 10;
 
         var box = new Rect(left, top, boxWidth, boxHeight);
-        context.DrawRectangle(HoverBoxBrush, null, new RoundedRect(box, 4));
+        context.DrawRectangle(ThemeManager.GetBrush("ChartHoverBoxBrush"), null, new RoundedRect(box, 4));
         context.DrawText(formatted, new Point(left + 8, top + 4));
     }
 
-    private static void DrawCaption(DrawingContext context, string text, Point origin, bool alignRight = false)
+    private static void DrawCaption(DrawingContext context, IBrush brush, string text, Point origin, bool alignRight = false)
     {
         var formatted = new FormattedText(
             text,
@@ -202,7 +218,7 @@ public sealed class TrendChart : Control
             FlowDirection.LeftToRight,
             Typeface.Default,
             11,
-            TextBrush);
+            brush);
 
         Point position = alignRight
             ? new Point(origin.X - formatted.Width, origin.Y)

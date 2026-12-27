@@ -5,6 +5,7 @@ using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
+using FFXIVSubmarineLedger.Desktop.Services;
 
 namespace FFXIVSubmarineLedger.Desktop.Controls;
 
@@ -22,7 +23,6 @@ public sealed class ToastHost : Border
 
     private readonly TextBlock _text = new()
     {
-        Foreground = new SolidColorBrush(Color.Parse("#F8F5EE")),
         FontSize = 12,
         TextWrapping = TextWrapping.Wrap,
         MaxWidth = 520,
@@ -42,7 +42,7 @@ public sealed class ToastHost : Border
         Margin = new Thickness(0, 0, 0, 24);
         Padding = new Thickness(16, 9);
         CornerRadius = new CornerRadius(4);
-        Background = new SolidColorBrush(Color.Parse("#211F1B"));
+        ApplyTheme();
         BoxShadow = BoxShadows.Parse("0 2 8 0 #40000000");
         IsHitTestVisible = false;
         Opacity = 0;
@@ -61,6 +61,27 @@ public sealed class ToastHost : Border
             _hideTimer.Stop();
             Opacity = 0;
         };
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ThemeManager.ThemeChanged += OnThemeChanged;
+        ApplyTheme();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ThemeManager.ThemeChanged -= OnThemeChanged;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnThemeChanged(object? sender, EventArgs e) => ApplyTheme();
+
+    private void ApplyTheme()
+    {
+        _text.Foreground = ThemeManager.GetBrush("PaperBrush");
+        Background = ThemeManager.GetBrush("InkBrush");
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

@@ -44,6 +44,9 @@ public sealed partial class SubmarineChoice(string name) : ObservableObject
 /// <param name="Label">The language's own name, e.g. Nihongo.</param>
 public sealed record LanguageChoice(string Tag, string Label);
 
+/// <summary>One colour theme option.</summary>
+public sealed record ThemeChoice(UiTheme Theme, string Label);
+
 /// <summary>One proxy-mode option.</summary>
 public sealed record ProxyOption(ProxyMode Mode, string Label);
 

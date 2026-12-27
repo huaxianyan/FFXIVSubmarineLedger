@@ -7,7 +7,7 @@
     <local:ViewLocator />
   </Application.DataTemplates>
 
-  <!-- 暖纸账本配色（浅松绿）：见 docs/ENGINEERING.md -->
+  <!-- 初始暖纸配色；启动读取设置后由 ThemeManager 在暖纸/原版之间切换，见 docs/ENGINEERING.md -->
   <Application.Resources>
     <ResourceDictionary>
       <!-- 自绘标题栏的按钮尺寸与画刷：模板用的 CaptionButton* 资源在应用里要显式给出，否则字形 Fill 解析为空、按钮看不见 -->

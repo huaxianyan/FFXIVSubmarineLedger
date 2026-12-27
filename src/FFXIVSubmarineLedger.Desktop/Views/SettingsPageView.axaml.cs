@@ -24,6 +24,7 @@ public partial class SettingsPageView : UserControl
                 (Avalonia.Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
 
             viewModel.EnsureLanguageSelected();
+            viewModel.EnsureThemeSelected();
             viewModel.EnsureUpdateOptionsLoaded();
             viewModel.EnsureCatalogLoaded();
         }

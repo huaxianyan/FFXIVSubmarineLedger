@@ -25,6 +25,14 @@ public sealed class SettingsService(ISettingsStore store)
         await SaveAsync(settings, ct).ConfigureAwait(false);
     }
 
+    /// <summary>Switch the colour palette and persist it.</summary>
+    public async Task SetUiThemeAsync(UiTheme theme, CancellationToken ct = default)
+    {
+        AppSettings settings = await GetAsync(ct).ConfigureAwait(false);
+        settings.UiTheme = theme;
+        await SaveAsync(settings, ct).ConfigureAwait(false);
+    }
+
     /// <summary>Store update-check and proxy settings together.</summary>
     public async Task SetUpdateOptionsAsync(
         bool checkForUpdates,

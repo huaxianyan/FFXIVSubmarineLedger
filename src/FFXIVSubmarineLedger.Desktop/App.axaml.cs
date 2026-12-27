@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using FFXIVSubmarineLedger.Desktop.Services;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
 using FFXIVSubmarineLedger.Desktop.Views;
 using FFXIVSubmarineLedger.Platform.Windows;
@@ -40,6 +41,8 @@ public partial class App : Avalonia.Application
                 try
                 {
                     composition = await Task.Run(ApplicationComposition.Create).ConfigureAwait(true);
+                    var startupSettings = await composition.Settings.GetAsync().ConfigureAwait(true);
+                    ThemeManager.Apply(startupSettings.UiTheme);
                     StartupDiagnostics.Record("数据库就绪");
                 }
                 catch (Exception exception)
