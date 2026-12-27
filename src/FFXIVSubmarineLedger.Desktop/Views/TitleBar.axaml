@@ -6,7 +6,7 @@
     <UserControl.Styles>
         <Style Selector="Button.caption">
             <Setter Property="Width" Value="42" />
-            <Setter Property="Height" Value="35" />
+            <Setter Property="Height" Value="36" />
             <Setter Property="MinHeight" Value="0" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="BorderThickness" Value="0" />
@@ -14,16 +14,11 @@
             <Setter Property="CornerRadius" Value="0" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
         </Style>
         <Style Selector="Button.caption /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="0" />
-            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-        </Style>
-        <Style Selector="Button.caption:pointerover">
-            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
         </Style>
         <Style Selector="Button.caption:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
@@ -31,32 +26,32 @@
         <Style Selector="Button.caption:pressed /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{StaticResource TrackBrush}" />
         </Style>
-        <Style Selector="Button.caption.close:pointerover">
-            <Setter Property="Foreground" Value="#FFFFFF" />
-        </Style>
         <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{StaticResource DangerBrush}" />
-            <Setter Property="Foreground" Value="#FFFFFF" />
-        </Style>
-        <Style Selector="Button.caption.close:pressed">
-            <Setter Property="Foreground" Value="#FFFFFF" />
         </Style>
         <Style Selector="Button.caption.close:pressed /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="#8F3C33" />
-            <Setter Property="Foreground" Value="#FFFFFF" />
         </Style>
-        <Style Selector="TextBlock.caption-glyph">
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
-            <Setter Property="FontSize" Value="10" />
+        <Style Selector="Path.caption-icon">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="Height" Value="10" />
+            <Setter Property="Stroke" Value="{StaticResource InkBrush}" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeLineCap" Value="Flat" />
+            <Setter Property="StrokeJoin" Value="Miter" />
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
+        <Style Selector="Button.caption.close:pointerover Path.caption-icon">
+            <Setter Property="Stroke" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="Button.caption.close:pressed Path.caption-icon">
+            <Setter Property="Stroke" Value="#FFFFFF" />
+        </Style>
     </UserControl.Styles>
 
-    <Border Background="{StaticResource PaperBrush}"
-            BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1"
-            PointerPressed="OnBarPointerPressed">
-        <Grid ColumnDefinitions="Auto,*,Auto">
+    <Grid Height="36" Background="{StaticResource PaperBrush}">
+        <Grid ColumnDefinitions="Auto,*,Auto" PointerPressed="OnBarPointerPressed">
             <Image Grid.Column="0" Source="/Assets/app.png" Width="16" Height="16"
                    Margin="12,0,8,0" VerticalAlignment="Center" />
             <TextBlock x:Name="TitleText" Grid.Column="1" VerticalAlignment="Center"
@@ -64,15 +59,17 @@
                        TextTrimming="CharacterEllipsis" />
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Stretch">
                 <Button x:Name="MinButton" Classes="caption" Click="OnMinimize">
-                    <TextBlock Classes="caption-glyph" Text="&#xE921;" />
+                    <Path Classes="caption-icon" Data="M 0,5.5 L 10,5.5" />
                 </Button>
                 <Button x:Name="MaxButton" Classes="caption" Click="OnMaximizeToggle">
-                    <TextBlock x:Name="MaxGlyph" Classes="caption-glyph" Text="&#xE922;" />
+                    <Path x:Name="MaxGlyph" Classes="caption-icon" Data="M 0.5,0.5 H 9.5 V 9.5 H 0.5 Z" />
                 </Button>
                 <Button x:Name="CloseButton" Classes="caption close" Click="OnClose">
-                    <TextBlock Classes="caption-glyph" Text="&#xE8BB;" />
+                    <Path Classes="caption-icon" Data="M 0.5,0.5 L 9.5,9.5 M 9.5,0.5 L 0.5,9.5" />
                 </Button>
             </StackPanel>
         </Grid>
-    </Border>
+        <Border Height="1" VerticalAlignment="Bottom" Background="{StaticResource HairlineBrush}"
+                IsHitTestVisible="False" />
+    </Grid>
 </UserControl>

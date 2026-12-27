@@ -9,6 +9,15 @@
     },
     "03-常用控件/A-纸面描边.html": {
       "status": "adopt"
+    },
+    "04-标题栏按钮/B-macOS交通灯.html": {
+      "status": "reject"
+    },
+    "04-标题栏按钮/C-圆角浮块.html": {
+      "status": "reject"
+    },
+    "04-标题栏按钮/D-纸面细钮.html": {
+      "status": "reject"
     }
   }
 }

@@ -57,3 +57,19 @@ shell
 ## 保留 [keep] · `03-常用控件/C-柔纸圆角.html`
 
 shell
+
+## 保留 [keep] · `04-标题栏按钮/A-Win11原生.html`
+
+shell
+
+## 弃用 [reject] · `04-标题栏按钮/B-macOS交通灯.html`
+
+shell
+
+## 弃用 [reject] · `04-标题栏按钮/C-圆角浮块.html`
+
+shell
+
+## 弃用 [reject] · `04-标题栏按钮/D-纸面细钮.html`
+
+shell

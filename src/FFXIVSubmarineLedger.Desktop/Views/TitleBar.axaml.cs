@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 
 namespace FFXIVSubmarineLedger.Desktop.Views;
 
@@ -11,6 +12,9 @@ namespace FFXIVSubmarineLedger.Desktop.Views;
 /// </summary>
 public partial class TitleBar : UserControl
 {
+    private const string MaximizePath = "M 0.5,0.5 H 9.5 V 9.5 H 0.5 Z";
+    private const string RestorePath = "M 2.5,0.5 H 9.5 V 7.5 M 0.5,2.5 H 7.5 V 9.5 H 0.5 Z";
+
     private Window? _window;
 
     public TitleBar()
@@ -47,7 +51,7 @@ public partial class TitleBar : UserControl
         if (_window is null)
             return;
         TitleText.Text = _window.Title ?? string.Empty;
-        MaxGlyph.Text = _window.WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+        MaxGlyph.Data = Geometry.Parse(_window.WindowState == WindowState.Maximized ? RestorePath : MaximizePath);
     }
 
     private void OnBarPointerPressed(object? sender, PointerPressedEventArgs e)
