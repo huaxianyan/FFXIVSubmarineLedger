@@ -144,9 +144,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool _isLoading = true;
 
     /// <summary>
-    /// The window shows before the database is opened (a locked DB must not hide the process).
-    /// Until InitializeAsync finishes, the loading overlay stays up so the five page panels never
-    /// flash through their default IsVisible = true state.
+    /// The window is shown only after InitializeAsync finishes, so this stays false until the
+    /// initial data is ready; tests and the render probe still flip it to expose the shell.
     /// </summary>
     public bool IsReady => !IsLoading;
 

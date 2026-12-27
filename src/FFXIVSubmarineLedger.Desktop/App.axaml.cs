@@ -1,6 +1,8 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using FFXIVSubmarineLedger.Desktop.Services;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
 using FFXIVSubmarineLedger.Desktop.Views;
@@ -24,62 +26,69 @@ public partial class App : Avalonia.Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // Show the window first, open the database after.
-            // When another process holds the DB (a previous instance that did not exit cleanly), opening
-            // waits on the lock — with the original order the user saw "process running, no window". This
-            // order at least puts the UI up where the status bar can talk.
-            StartupDiagnostics.Record("OnFrameworkInitializationCompleted：准备建窗口");
-            MainWindow window = new();
-            StartupDiagnostics.Record("主窗口已建，交给生命周期");
-            desktop.MainWindow = window;
-
-            window.Opened += async (_, _) =>
-            {
-                StartupDiagnostics.Record("窗口已显示，开始初始化");
-
-                ApplicationComposition composition;
-                MainWindowViewModel viewModel;
-
-                try
-                {
-                    composition = await Task.Run(ApplicationComposition.Create).ConfigureAwait(true);
-                    var startupSettings = await composition.Settings.GetAsync().ConfigureAwait(true);
-                    ThemeManager.Apply(startupSettings.UiTheme);
-                    StartupDiagnostics.Record("数据库就绪");
-                }
-                catch (Exception exception)
-                {
-                    StartupDiagnostics.RecordException("初始化数据", exception);
-                    StartupDiagnostics.ShowError(
-                        "FFXIV Submarine Ledger",
-                        $"启动失败，数据没能读出来。\n\n{exception.Message}\n\n日志：{StartupDiagnostics.LogPath}");
-                    desktop.Shutdown(1);
-                    return;
-                }
-
-                try
-                {
-                    // Pages need the clipboard and file pickers, which exist only after the window does — hence the deferred accessor.
-                    viewModel = new MainWindowViewModel(composition, () => window);
-                    window.DataContext = viewModel;
-
-                    await viewModel.InitializeAsync().ConfigureAwait(true);
-
-                    // Dev convenience: --image <path> feeds a screenshot at startup, avoiding repeated manual drags.
-                    if (PreloadImagePath(desktop.Args) is { } preload)
-                        viewModel.Records.LoadFromPath(preload);
-                }
-                catch (Exception exception)
-                {
-                    StartupDiagnostics.RecordException("加载界面数据", exception);
-                    StartupDiagnostics.ShowError(
-                        "FFXIV Submarine Ledger",
-                        $"界面数据加载失败。\n\n{exception.Message}\n\n日志：{StartupDiagnostics.LogPath}");
-                }
-            };
+            // 窗口等到数据库、设置和首屏数据都就绪后再创建并显示，第一帧就是正常界面，
+            // 避免先出现空白框再跳加载页。无窗口期间用 OnExplicitShutdown 让 UI 循环继续运行。
+            StartupDiagnostics.Record("OnFrameworkInitializationCompleted：等待数据与主窗口");
+            desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Dispatcher.UIThread.Post(async () => await CreateAndShowMainWindowAsync(desktop));
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static async Task CreateAndShowMainWindowAsync(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        ApplicationComposition composition;
+        try
+        {
+            composition = await Task.Run(ApplicationComposition.Create).ConfigureAwait(true);
+            var startupSettings = await composition.Settings.GetAsync().ConfigureAwait(true);
+            ThemeManager.Apply(startupSettings.UiTheme);
+            StartupDiagnostics.Record("数据库就绪");
+        }
+        catch (Exception exception)
+        {
+            StartupDiagnostics.RecordException("初始化数据", exception);
+            StartupDiagnostics.ShowError(
+                "FFXIV Submarine Ledger",
+                $"启动失败，数据没能读出来。\n\n{exception.Message}\n\n日志：{StartupDiagnostics.LogPath}");
+            desktop.Shutdown(1);
+            return;
+        }
+
+        MainWindow window = new();
+        StartupDiagnostics.Record("主窗口已建");
+
+        try
+        {
+            // Pages need the clipboard and file pickers, which exist only once the window does — hence the deferred accessor.
+            var viewModel = new MainWindowViewModel(composition, () => window);
+            window.DataContext = viewModel;
+
+            await viewModel.InitializeAsync().ConfigureAwait(true);
+
+            // Dev convenience: --image <path> feeds a screenshot at startup, avoiding repeated manual drags.
+            if (PreloadImagePath(desktop.Args) is { } preload)
+                viewModel.Records.LoadFromPath(preload);
+        }
+        catch (Exception exception)
+        {
+            StartupDiagnostics.RecordException("加载界面数据", exception);
+            StartupDiagnostics.ShowError(
+                "FFXIV Submarine Ledger",
+                $"界面数据加载失败。\n\n{exception.Message}\n\n日志：{StartupDiagnostics.LogPath}");
+        }
+
+        desktop.MainWindow = window;
+        desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
+        // Win32 窗口显示后的首帧前会先露出系统白框；先分层透明隐藏，等布局与首帧渲染完成再显形。
+        window.Show();
+        bool hidden = WindowReveal.Hide(window);
+        StartupDiagnostics.Record($"主窗口已显示，等待首帧（透明隐藏：{hidden}）");
+        await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Loaded);
+        await Task.Delay(300);
+        WindowReveal.Reveal(window);
+        StartupDiagnostics.Record("主窗口已显形");
     }
 
     private static string? PreloadImagePath(string[]? args)
