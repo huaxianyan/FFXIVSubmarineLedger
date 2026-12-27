@@ -9,8 +9,8 @@ public sealed class AppSettings
     /// </summary>
     public string UiLanguage { get; set; } = ItemDisplayLanguage.Fallback;
 
-    /// <summary>Colour palette: the default warm paper ledger or the original white grey blue scheme.</summary>
-    public UiTheme UiTheme { get; set; } = UiTheme.Paper;
+    /// <summary>Colour palette: the default original white grey blue scheme or the warm paper ledger.</summary>
+    public UiTheme UiTheme { get; set; } = UiTheme.Classic;
 
     /// <summary>Check for updates on startup. Off means manual checks only.</summary>
     public bool CheckForUpdates { get; set; } = true;

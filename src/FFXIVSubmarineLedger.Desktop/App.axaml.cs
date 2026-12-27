@@ -15,6 +15,8 @@ public partial class App : Avalonia.Application
     {
         StartupDiagnostics.Record("App.Initialize 开始（XAML 载入前）");
         AvaloniaXamlLoader.Load(this);
+        // 先用原版配色铺底，后续读到设置再切到用户选定的配色；首次 Apply 前会先捕获 LedgerTheme 的暖纸值。
+        ThemeManager.Apply(FFXIVSubmarineLedger.Domain.Settings.UiTheme.Classic);
         StartupDiagnostics.Record("App.Initialize 完成");
     }
 

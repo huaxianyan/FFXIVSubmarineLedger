@@ -310,9 +310,9 @@ IChatLogParser.TryParse(LogLine line, out LootEntry entry)
 
 ### 界面配色（主题）
 
-- 两套配色：默认「暖纸账本」（米白纸面 + 浅松绿强调）与原版配色（白底 + 灰边 + 蓝色强调），**只换颜色，控件几何、尺寸与布局不变**。
-- 设置页「主题配色」下拉切换并写入 `AppSettings.UiTheme`，重启保持；默认暖纸，旧设置没有该字段时按默认处理。
-- 实现：`Desktop/Services/ThemeManager` 统一替换应用画刷资源、Fluent `ColorPaletteResources` 与 `FocusRingShadow` / `PopupShadow`；XAML 里所有主题画刷用 `DynamicResource`，代码自绘控件通过 `ThemeManager.GetBrush` 取当前画刷并订阅 `ThemeChanged` 重绘。
+- 两套配色：选项「默认」为原版白底、灰边、蓝色强调（默认选中），选项「暖纸账本」为米白纸面 + 浅松绿强调；**只换颜色，控件几何、尺寸与布局不变**。
+- 设置页「主题配色」下拉首项是「默认」（原版配色），其后是「暖纸账本」；选择写入 `AppSettings.UiTheme`，重启保持；旧设置没有该字段时按「默认」处理。
+- 实现：`Desktop/Services/ThemeManager` 统一替换应用画刷资源、Fluent `ColorPaletteResources` 与 `FocusRingShadow` / `PopupShadow`；`App.Initialize` 加载 XAML 后先套用原版配色铺底并捕获暖纸原值，读取设置后再切到用户选定值；XAML 里所有主题画刷用 `DynamicResource`，代码自绘控件通过 `ThemeManager.GetBrush` 取当前画刷并订阅 `ThemeChanged` 重绘。
 
 ## 6.5 物名词表与纠错
 
@@ -425,6 +425,7 @@ IChatLogParser.TryParse(LogLine line, out LootEntry entry)
 ### 6.8 多角色 / 多部队
 
 - 实体：`角色`（角色名 + 服务器）与 `部队`（FC）。潜艇归属部队，收益最终归到角色。
+- **角色管理非必填资料（2026-12-27 新增需求）**：部队名、房屋名、房屋位置（房区 + 区号 + 号地）以及公寓（公寓名、公寓房区、公寓地址）全部非必填；添加、展示、编辑三种状态默认收起，点击展开后才显示；展示态字段用 ` · ` 拼接，不带字段标识。三版原型（A 底部折叠条 / B 标题旁小按钮两列 / C 分组小卡片）在 `prototypes/01-角色资料/`，待用户选稿后再实现公寓字段与折叠交互。
 - **现状**：`部队` 只在模型、备份与 CSV 列里，界面还没有管理入口；现在记账一律归到角色，`free_company` 为空。做界面时要连潜艇归属一起改。
 - 单角色：识别完成后直接归属，不打断。
 - 多角色：**每行按日志里的角色名各自归属**（2026-11-28 改）。一行只属于一个角色，不同角色同一天收艇会各写一笔，统计里各算各的。认不出角色名时置空、标出来让人选，不猜也不新建角色。

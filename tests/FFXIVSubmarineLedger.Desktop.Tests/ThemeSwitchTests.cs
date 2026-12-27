@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FFXIVSubmarineLedger.Application.Abstractions;
 using FFXIVSubmarineLedger.Application.Backup;
+using FFXIVSubmarineLedger.Application.Localization;
 using FFXIVSubmarineLedger.Application.Settings;
 using FFXIVSubmarineLedger.Application.Updates;
 using FFXIVSubmarineLedger.Desktop.Services;
@@ -79,6 +80,8 @@ public sealed class ThemeSwitchTests
                 new Lazy<Infrastructure.Catalog.ItemCatalog>(() => Infrastructure.Catalog.ItemCatalog.Load()),
                 new ChatLogDump(Path.GetTempPath()));
             page.EnsureThemeSelected();
+            Assert.Equal(UiTheme.Classic, page.ThemeOptions[0].Theme);
+            Assert.Equal(Loc.Get("settings.themeClassic"), page.ThemeOptions[0].Label);
 
             var view = new Views.SettingsPageView { DataContext = page };
             var window = new Window { Content = view, Width = 900, Height = 700 };

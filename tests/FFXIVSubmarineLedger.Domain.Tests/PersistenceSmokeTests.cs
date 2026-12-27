@@ -167,14 +167,15 @@ public sealed class PersistenceSmokeTests : IDisposable
     public async Task SettingsRoundTripThroughSqlite()
     {
         SettingsService service = new(new SqliteSettingsStore(_database));
+        Assert.Equal(UiTheme.Classic, (await service.GetAsync()).UiTheme);
 
         await service.SetUiLanguageAsync("ja");
-        await service.SetUiThemeAsync(FFXIVSubmarineLedger.Domain.Settings.UiTheme.Classic);
+        await service.SetUiThemeAsync(UiTheme.Paper);
 
         SettingsService reloaded = new(new SqliteSettingsStore(_database));
         AppSettings saved = await reloaded.GetAsync();
         Assert.Equal("ja", saved.UiLanguage);
-        Assert.Equal(FFXIVSubmarineLedger.Domain.Settings.UiTheme.Classic, saved.UiTheme);
+        Assert.Equal(UiTheme.Paper, saved.UiTheme);
     }
 
     /// <summary>

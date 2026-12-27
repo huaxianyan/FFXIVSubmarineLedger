@@ -221,7 +221,7 @@
   "settings.themeTitle": "主题配色",
   "settings.themeHint": "只切换配色，界面布局与控件样式保持不变。",
   "settings.themePaper": "暖纸账本",
-  "settings.themeClassic": "原版配色",
+  "settings.themeClassic": "默认",
   "settings.themeChanged": "已切换配色：{0}。",
   "settings.catalogLoading": "掉落表：读取中…",
   "settings.catalog": "掉落表：{0} 条 · {1}",

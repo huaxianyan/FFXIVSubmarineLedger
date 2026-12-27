@@ -7,7 +7,7 @@
     <local:ViewLocator />
   </Application.DataTemplates>
 
-  <!-- 初始暖纸配色；启动读取设置后由 ThemeManager 在暖纸/原版之间切换，见 docs/ENGINEERING.md -->
+  <!-- LedgerTheme 初始为暖纸值，供 ThemeManager 首次应用原版配色时捕获；启动即切原版默认，读取设置后再套用用户选择 -->
   <Application.Resources>
     <ResourceDictionary>
       <!-- 自绘标题栏的按钮尺寸与画刷：模板用的 CaptionButton* 资源在应用里要显式给出，否则字形 Fill 解析为空、按钮看不见 -->

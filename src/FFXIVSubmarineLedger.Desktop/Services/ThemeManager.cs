@@ -14,7 +14,7 @@ namespace FFXIVSubmarineLedger.Desktop.Services;
 /// </summary>
 public static class ThemeManager
 {
-    public static UiTheme Current { get; private set; } = UiTheme.Paper;
+    public static UiTheme Current { get; private set; } = UiTheme.Classic;
 
     public static event EventHandler? ThemeChanged;
 

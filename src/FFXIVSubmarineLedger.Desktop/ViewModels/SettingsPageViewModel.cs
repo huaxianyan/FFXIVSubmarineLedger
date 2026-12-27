@@ -416,8 +416,8 @@ public sealed partial class SettingsPageViewModel(
 
     private static IReadOnlyList<ThemeChoice> BuildThemeOptions() =>
     [
-        new(UiTheme.Paper, Loc.Get("settings.themePaper")),
         new(UiTheme.Classic, Loc.Get("settings.themeClassic")),
+        new(UiTheme.Paper, Loc.Get("settings.themePaper")),
     ];
 
     private static IReadOnlyList<ProxyOption> BuildProxyOptions() =>

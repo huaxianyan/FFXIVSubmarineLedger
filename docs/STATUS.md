@@ -6,6 +6,13 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-051：原版配色改默认并命名「默认」；清理旧原型并出角色资料折叠三稿（2026-12-27）
+
+- 原版配色设为默认：`AppSettings.UiTheme` 缺省改为 `Classic`，设置页下拉选项顺序改为「默认」在首、「暖纸账本」在后；简中 `settings.themeClassic` 改「默认」、日文改「デフォルト」。`App.Initialize` 加载 XAML 后先 `ThemeManager.Apply(Classic)` 铺底并捕获暖纸原值，读取设置后再套用存值，缺省启动不经过暖纸底色。Domain 往返测试补充缺省值与原版/暖纸持久化；主题测试断言首项为「默认」及标签。
+- 清理旧原型：删除 `prototypes/` 下旧分组与 `.html-canvas`、`design/archive/`、旧 `design/variants/` 和 `design/design.html`。新设计源 `design/variants/char-{A,B,C}.html`（validate 0 errors / 0 warnings），导出到 `prototypes/01-角色资料/`：A 底部折叠条、B 标题旁按钮、C 分组小卡片；canvas 1680 高，覆盖添加 / 展示 / 编辑态的默认收起与展开。
+- 需求原型同时纳入公寓非必填字段（公寓名、公寓房区、公寓地址），并让角色资料在添加、展示、编辑三态默认收起、点展开才显示；看板已重启在 5181 端口，等用户选稿与批注后再做数据模型、折叠交互与界面实现。
+- 文档 PLAN / ENGINEERING / STATUS 同步；测试 Domain 227、Desktop 100；测试版重新打包到 `artifacts/ui-test` 并冒烟启动。
+
 ## STATUS-050：新增「原版配色」主题设置与运行时切换（2026-12-27）
 
 - 需求：保留一套原版白底灰边蓝强调色，只换配色不改控件与布局；设置页新增「主题配色」下拉（暖纸账本 / 原版配色），默认暖纸，选完立即生效并写入 `AppSettings.UiTheme`（旧设置缺字段按暖纸）。
