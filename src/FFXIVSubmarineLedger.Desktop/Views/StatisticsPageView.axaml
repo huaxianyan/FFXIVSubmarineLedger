@@ -6,188 +6,207 @@
              x:Class="FFXIVSubmarineLedger.Desktop.Views.StatisticsPageView"
              x:DataType="vm:StatisticsPageViewModel"
              x:CompileBindings="True">
+    <UserControl.Styles>
+        <Style Selector="Button.seg">
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.seg /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+        </Style>
+        <Style Selector="Button.seg:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        </Style>
+        <Style Selector="Button.seg.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.seg.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+        </Style>
+        <Style Selector="ProgressBar.share">
+            <Setter Property="Height" Value="6" />
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="100" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+        </Style>
+    </UserControl.Styles>
+
     <Grid>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="28" Spacing="14">
+            <StackPanel Margin="20,16" Spacing="12">
 
-            <!-- Estimates extrapolate from the current pace; actuals only count complete natural months. -->
-            <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Right">
-                <RadioButton GroupName="AverageMode" IsChecked="{Binding IsExpectedMode}"
-                             Content="{loc:Tr stats.modeExpected}" />
-                <RadioButton GroupName="AverageMode" IsChecked="{Binding IsActualMode}"
-                             Content="{loc:Tr stats.modeActual}" />
-            </StackPanel>
-
-            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
-                <Border Grid.Column="0" Padding="16" CornerRadius="10" BorderThickness="1"
-                        BorderBrush="#40808080" Background="#0A808080">
-                    <StackPanel Spacing="4">
-                        <TextBlock FontSize="12" Opacity="0.6" Text="{loc:Tr stats.total}" />
-                        <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding TotalLabel}" />
-                        <TextBlock FontSize="11" Opacity="0.5"
-                                   IsVisible="{Binding TotalDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                   Text="{Binding TotalDetailLabel}" />
+                <!-- 工具行：期望 / 实际 · 统计范围文字 · 导出 CSV -->
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Button Classes="seg" Classes.active="{Binding IsExpectedMode}"
+                                Command="{Binding ShowExpectedCommand}" Content="{loc:Tr stats.modeExpected}" />
+                        <Button Classes="seg" Classes.active="{Binding IsActualMode}"
+                                Command="{Binding ShowActualCommand}" Content="{loc:Tr stats.modeActual}" />
+                        <TextBlock FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                                   Margin="8,0,0,0" TextWrapping="Wrap" Text="{Binding SpanLabel}" />
                     </StackPanel>
-                </Border>
+                    <Button Grid.Column="1" FontSize="12" Content="{loc:Tr stats.exportCsv}"
+                            Command="{Binding ExportCsvCommand}" />
+                </Grid>
 
-                <Border Grid.Column="1" Padding="16" CornerRadius="10" BorderThickness="1"
-                        BorderBrush="#40808080" Background="#0A808080">
-                    <StackPanel Spacing="4">
-                        <TextBlock FontSize="12" Opacity="0.6" Text="{loc:Tr stats.perDay}" />
-                        <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding AveragePerDayLabel}" />
-                        <TextBlock FontSize="11" Opacity="0.5"
-                                   IsVisible="{Binding AveragePerDayDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                   Text="{Binding AveragePerDayDetailLabel}" />
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="2" Padding="16" CornerRadius="10" BorderThickness="1"
-                        BorderBrush="#40808080" Background="#0A808080">
-                    <StackPanel Spacing="4">
-                        <TextBlock FontSize="12" Opacity="0.6" Text="{Binding MonthAverageTitle}" />
-                        <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding AveragePerMonthLabel}" />
-                        <TextBlock FontSize="11" Opacity="0.5"
-                                   IsVisible="{Binding AveragePerMonthDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                   Text="{Binding AveragePerMonthDetailLabel}" />
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="3" Padding="16" CornerRadius="10" BorderThickness="1"
-                        BorderBrush="#40808080" Background="#0A808080">
-                    <StackPanel Spacing="4">
-                        <TextBlock FontSize="12" Opacity="0.6" Text="{Binding YearAverageTitle}" />
-                        <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding AveragePerYearLabel}" />
-                        <TextBlock FontSize="11" Opacity="0.5"
-                                   IsVisible="{Binding AveragePerYearDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                   Text="{Binding AveragePerYearDetailLabel}" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <Border Padding="16" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080">
-                <TextBlock FontSize="12" Opacity="0.65" TextWrapping="Wrap" Text="{Binding SpanLabel}" />
-            </Border>
-
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#0A808080"
-                    IsVisible="{Binding HasRecords}">
-                <StackPanel Spacing="10">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding TrendTitle}" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                            <Button FontSize="11" Content="{loc:Tr stats.byDay}" Command="{Binding ShowDailyCommand}" />
-                            <Button FontSize="11" Content="{loc:Tr stats.byMonth}" Command="{Binding ShowMonthlyCommand}" />
-                            <Button FontSize="11" Content="{loc:Tr stats.exportCsv}" Command="{Binding ExportCsvCommand}" />
+                <!-- Estimates extrapolate from the current pace; actuals only count complete natural months. -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                    <Border Grid.Column="0" Classes="card" Padding="12,12">
+                        <StackPanel Spacing="3">
+                            <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" Text="{loc:Tr stats.total}" />
+                            <TextBlock FontSize="26" FontWeight="SemiBold" FontFamily="Georgia" Text="{Binding TotalLabel}" />
+                            <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}" FontFamily="Georgia"
+                                       IsVisible="{Binding TotalDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                       Text="{Binding TotalDetailLabel}" />
                         </StackPanel>
-                    </Grid>
-                    <TextBlock FontSize="11" Foreground="#8C808080"
-                               Margin="0,-4,0,0" Text="{Binding TrendWindowLabel}" />
-                    <controls:TrendChart Height="170" Series="{Binding Trend}" />
-                </StackPanel>
-            </Border>
+                    </Border>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#0A808080"
-                    IsVisible="{Binding HasRecords}">
-                <StackPanel Spacing="12">
-                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr stats.characterShare}" />
+                    <Border Grid.Column="1" Classes="card" Padding="12,12">
+                        <StackPanel Spacing="3">
+                            <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" Text="{loc:Tr stats.perDay}" />
+                            <TextBlock FontSize="26" FontWeight="SemiBold" FontFamily="Georgia" Text="{Binding AveragePerDayLabel}" />
+                            <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}" FontFamily="Georgia"
+                                       IsVisible="{Binding AveragePerDayDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                       Text="{Binding AveragePerDayDetailLabel}" />
+                        </StackPanel>
+                    </Border>
 
-                    <ItemsControl ItemsSource="{Binding Characters}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:CharacterShareRowViewModel">
-                                <Grid Margin="0,5" ColumnDefinitions="180,60,*,120" ColumnSpacing="12">
-                                    <TextBlock FontSize="12" VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis" Text="{Binding CharacterName}" />
-                                    <TextBlock Grid.Column="1" FontSize="11" Opacity="0.55" VerticalAlignment="Center"
-                                               Text="{Binding RecordCountLabel}" />
-                                    <ProgressBar Grid.Column="2" Height="6" Minimum="0" Maximum="100"
-                                                 VerticalAlignment="Center" Value="{Binding SharePercent}" />
-                                    <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock FontSize="12" Opacity="0.75" HorizontalAlignment="Right"
-                                                   Text="{Binding ValueLabel}" />
-                                        <TextBlock FontSize="10" Opacity="0.45" HorizontalAlignment="Right"
-                                                   IsVisible="{Binding HasDetailValue}"
-                                                   Text="{Binding DetailValueLabel}" />
-                                    </StackPanel>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
+                    <Border Grid.Column="2" Classes="card" Padding="12,12">
+                        <StackPanel Spacing="3">
+                            <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" Text="{Binding MonthAverageTitle}" />
+                            <TextBlock FontSize="26" FontWeight="SemiBold" FontFamily="Georgia" Text="{Binding AveragePerMonthLabel}" />
+                            <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}" FontFamily="Georgia"
+                                       IsVisible="{Binding AveragePerMonthDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                       Text="{Binding AveragePerMonthDetailLabel}" />
+                        </StackPanel>
+                    </Border>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#0A808080"
-                    IsVisible="{Binding HasRecords}">
-                <StackPanel Spacing="12">
-                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr stats.submarineShare}" />
+                    <Border Grid.Column="3" Classes="card" Padding="12,12">
+                        <StackPanel Spacing="3">
+                            <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" Text="{Binding YearAverageTitle}" />
+                            <TextBlock FontSize="26" FontWeight="SemiBold" FontFamily="Georgia" Text="{Binding AveragePerYearLabel}" />
+                            <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}" FontFamily="Georgia"
+                                       IsVisible="{Binding AveragePerYearDetailLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                       Text="{Binding AveragePerYearDetailLabel}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
 
-                    <ItemsControl ItemsSource="{Binding SubmarineShares}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:SubmarineShareRowViewModel">
-                                <Grid Margin="0,5" ColumnDefinitions="180,60,*,120" ColumnSpacing="12">
-                                    <TextBlock FontSize="12" VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis" Text="{Binding SubmarineName}" />
-                                    <TextBlock Grid.Column="1" FontSize="11" Opacity="0.55" VerticalAlignment="Center"
-                                               Text="{Binding RecordCountLabel}" />
-                                    <ProgressBar Grid.Column="2" Height="6" Minimum="0" Maximum="100"
-                                                 VerticalAlignment="Center" Value="{Binding SharePercent}" />
-                                    <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock FontSize="12" Opacity="0.75" HorizontalAlignment="Right"
-                                                   Text="{Binding ValueLabel}" />
-                                        <TextBlock FontSize="10" Opacity="0.45" HorizontalAlignment="Right"
-                                                   IsVisible="{Binding HasDetailValue}"
-                                                   Text="{Binding DetailValueLabel}" />
-                                    </StackPanel>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
+                <Border Classes="card" IsVisible="{Binding HasRecords}">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <TextBlock FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding TrendTitle}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button FontSize="11" Content="{loc:Tr stats.byDay}" Command="{Binding ShowDailyCommand}" />
+                                <Button FontSize="11" Content="{loc:Tr stats.byMonth}" Command="{Binding ShowMonthlyCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                   Margin="0,-4,0,0" Text="{Binding TrendWindowLabel}" />
+                        <controls:TrendChart Height="170" Series="{Binding Trend}" />
+                    </StackPanel>
+                </Border>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#0A808080"
-                    IsVisible="{Binding HasRecords}">
-                <StackPanel Spacing="12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr stats.itemShare}" />
-                        <TextBlock Grid.Column="1" FontSize="12" Opacity="0.6" VerticalAlignment="Center"
-                                   Text="{Binding ItemCountLabel}" />
-                    </Grid>
+                <!-- 角色 1 对 4 艘艇，并排两张卡高度对不齐；三个维度收进一张卡，用页签切换。 -->
+                <Border Classes="card" IsVisible="{Binding HasRecords}">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <TextBlock FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Text="{loc:Tr stats.shareHeading}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Classes="seg" Classes.active="{Binding IsCharacterShareTab}"
+                                        Command="{Binding ShowCharacterShareCommand}" Content="{loc:Tr stats.tabCharacter}" />
+                                <Button Classes="seg" Classes.active="{Binding IsSubmarineShareTab}"
+                                        Command="{Binding ShowSubmarineShareCommand}" Content="{loc:Tr stats.tabSubmarine}" />
+                                <Button Classes="seg" Classes.active="{Binding IsItemShareTab}"
+                                        Command="{Binding ShowItemShareCommand}" Content="{loc:Tr stats.tabItem}" />
+                            </StackPanel>
+                        </Grid>
 
-                    <ItemsControl ItemsSource="{Binding Items}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ItemShareRowViewModel">
-                                <Grid Margin="0,5" ColumnDefinitions="180,60,*,120" ColumnSpacing="12">
-                                    <TextBlock FontSize="12" VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis" Text="{Binding ItemName}" />
-                                    <TextBlock Grid.Column="1" FontSize="11" Opacity="0.55" VerticalAlignment="Center"
-                                               Text="{Binding QuantityLabel}" />
-                                    <ProgressBar Grid.Column="2" Height="6" Minimum="0" Maximum="100"
-                                                 VerticalAlignment="Center" Value="{Binding SharePercent}" />
-                                    <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock FontSize="12" Opacity="0.75" HorizontalAlignment="Right"
-                                                   Text="{Binding ValueLabel}" />
-                                        <TextBlock FontSize="10" Opacity="0.45" HorizontalAlignment="Right"
-                                                   IsVisible="{Binding HasDetailValue}"
-                                                   Text="{Binding DetailValueLabel}" />
-                                    </StackPanel>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
+                        <ItemsControl IsVisible="{Binding IsCharacterShareTab}" ItemsSource="{Binding Characters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CharacterShareRowViewModel">
+                                    <Grid Margin="0,5" ColumnDefinitions="170,56,*,120" ColumnSpacing="12">
+                                        <TextBlock FontSize="12" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Text="{Binding CharacterName}" />
+                                        <TextBlock Grid.Column="1" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                                   VerticalAlignment="Center" Text="{Binding RecordCountLabel}" />
+                                        <ProgressBar Grid.Column="2" Classes="share" VerticalAlignment="Center"
+                                                     Value="{Binding SharePercent}" />
+                                        <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <TextBlock FontSize="12" FontWeight="SemiBold" FontFamily="Georgia"
+                                                       HorizontalAlignment="Right" Text="{Binding ValueLabel}" />
+                                            <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}" FontFamily="Georgia"
+                                                       HorizontalAlignment="Right"
+                                                       IsVisible="{Binding HasDetailValue}" Text="{Binding DetailValueLabel}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080"
-                    IsVisible="{Binding IsEmpty}">
-                <TextBlock FontSize="13" Opacity="0.7" TextWrapping="Wrap"
-                           Text="{loc:Tr stats.noData}" />
-            </Border>
-        </StackPanel>
+                        <ItemsControl IsVisible="{Binding IsSubmarineShareTab}" ItemsSource="{Binding SubmarineShares}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SubmarineShareRowViewModel">
+                                    <Grid Margin="0,5" ColumnDefinitions="170,56,*,120" ColumnSpacing="12">
+                                        <TextBlock FontSize="12" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Text="{Binding SubmarineName}" />
+                                        <TextBlock Grid.Column="1" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                                   VerticalAlignment="Center" Text="{Binding RecordCountLabel}" />
+                                        <ProgressBar Grid.Column="2" Classes="share" VerticalAlignment="Center"
+                                                     Value="{Binding SharePercent}" />
+                                        <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <TextBlock FontSize="12" FontWeight="SemiBold" FontFamily="Georgia"
+                                                       HorizontalAlignment="Right" Text="{Binding ValueLabel}" />
+                                            <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}" FontFamily="Georgia"
+                                                       HorizontalAlignment="Right"
+                                                       IsVisible="{Binding HasDetailValue}" Text="{Binding DetailValueLabel}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <ItemsControl IsVisible="{Binding IsItemShareTab}" ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ItemShareRowViewModel">
+                                    <Grid Margin="0,5" ColumnDefinitions="170,56,*,120" ColumnSpacing="12">
+                                        <TextBlock FontSize="12" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Text="{Binding ItemName}" />
+                                        <TextBlock Grid.Column="1" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                                   VerticalAlignment="Center" Text="{Binding QuantityLabel}" />
+                                        <ProgressBar Grid.Column="2" Classes="share" VerticalAlignment="Center"
+                                                     Value="{Binding SharePercent}" />
+                                        <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <TextBlock FontSize="12" FontWeight="SemiBold" FontFamily="Georgia"
+                                                       HorizontalAlignment="Right" Text="{Binding ValueLabel}" />
+                                            <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}" FontFamily="Georgia"
+                                                       HorizontalAlignment="Right"
+                                                       IsVisible="{Binding HasDetailValue}" Text="{Binding DetailValueLabel}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" IsVisible="{Binding IsEmpty}">
+                    <TextBlock FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                               Text="{loc:Tr stats.noData}" />
+                </Border>
+            </StackPanel>
         </ScrollViewer>
 
         <controls:ToastHost />

@@ -1,11 +1,8 @@
 {
   "version": 1,
   "frames": {
-    "01-角色信息/A.html": {
-      "status": "reject"
-    },
-    "01-角色信息/C.html": {
-      "status": "adopt"
+    "02-界面风格/06-布局-账簿页.html": {
+      "status": "keep"
     }
   }
 }

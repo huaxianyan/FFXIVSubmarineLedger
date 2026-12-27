@@ -7,6 +7,8 @@
         x:DataType="vm:MainWindowViewModel"
         Title="{loc:Tr app.title}"
         Icon="/Assets/app.png"
+        Background="{StaticResource PaperBrush}"
+        Foreground="{StaticResource InkBrush}"
         Width="1200"
         Height="800"
         MinWidth="1040"
@@ -14,67 +16,82 @@
 
     <Window.Styles>
         <Style Selector="TextBlock.page-title">
-            <Setter Property="FontSize" Value="28" />
+            <Setter Property="FontSize" Value="17" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="TextBlock.section-title">
-            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontSize" Value="15" />
             <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-        <Style Selector="Border.card">
-            <Setter Property="Padding" Value="18" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="BorderBrush" Value="#40808080" />
-            <Setter Property="Background" Value="#0A808080" />
         </Style>
         <Style Selector="Button.nav">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="Padding" Value="16,11" />
-            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Margin" Value="0,1" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="FontSize" Value="14" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="FontSize" Value="13" />
         </Style>
-        <Style Selector="Button.nav:pointerover">
-            <Setter Property="Background" Value="#16808080" />
+        <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
         </Style>
         <Style Selector="Button.nav.active">
-            <Setter Property="Background" Value="#285B8DEF" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
-        <Style Selector="Button.danger">
-            <Setter Property="Background" Value="#28E05555" />
-            <Setter Property="BorderBrush" Value="#E05555" />
+        <Style Selector="Button.nav.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+        </Style>
+        <Style Selector="Button.nav.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+        </Style>
+        <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
-        <Style Selector="Button.icon">
-            <Setter Property="Padding" Value="8" />
-            <Setter Property="Background" Value="Transparent" />
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+        </Style>
+        <Style Selector="Button.icon /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="BorderBrush" Value="#40808080" />
-            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
         </Style>
-        <Style Selector="Button.icon:pointerover">
-            <Setter Property="Background" Value="#16808080" />
+        <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
         </Style>
-        <Style Selector="Button.icon.active">
-            <Setter Property="Background" Value="#285B8DEF" />
-            <Setter Property="BorderBrush" Value="#5B8DEF" />
+        <Style Selector="Button.icon.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
         </Style>
     </Window.Styles>
 
     <Grid>
-        <Grid ColumnDefinitions="220,*" IsVisible="{Binding IsReady, FallbackValue=False}">
-        <Border Background="#0E808080"
-                BorderBrush="#40808080" BorderThickness="0,0,1,0">
-            <Grid Margin="16" RowDefinitions="Auto,Auto,*,Auto">
-                <StackPanel Margin="8,10,8,22" Spacing="4">
-                    <TextBlock FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
+        <Grid ColumnDefinitions="200,*" IsVisible="{Binding IsReady, FallbackValue=False}">
+        <Border Background="{StaticResource SideBrush}"
+                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,1,0">
+            <Grid Margin="12" RowDefinitions="Auto,Auto,*,Auto">
+                <StackPanel Margin="6,8,6,18" Spacing="2">
+                    <TextBlock FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
                                Text="{loc:Tr app.brand}" />
-                    <TextBlock FontSize="12" Opacity="0.6" Text="{loc:Tr app.tagline}" />
+                    <TextBlock FontSize="10" Foreground="{StaticResource MutedBrush}" Text="{loc:Tr app.tagline}" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="1">
@@ -90,18 +107,18 @@
                             Command="{Binding ShowSettingsCommand}" Content="{loc:Tr nav.settings}" />
                 </StackPanel>
 
-                <Border Grid.Row="3" Classes="card" Padding="12">
-                    <StackPanel Spacing="5">
-                        <TextBlock FontSize="12" FontWeight="SemiBold" Text="{loc:Tr main.statusHeading}" />
-                        <TextBlock FontSize="11" Opacity="0.65" TextWrapping="Wrap"
-                                   MaxLines="4" Text="{Binding StatusMessage}" />
-                    </StackPanel>
+                <!-- 平时不占位置；只在自动检查发现新版本时出现，指向「设置」页。 -->
+                <Border Grid.Row="3" Padding="10" CornerRadius="4" BorderThickness="1"
+                        BorderBrush="{StaticResource FieldBorderBrush}" Background="{StaticResource CardBrush}"
+                        IsVisible="{Binding HasUpdateNotice}">
+                    <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                               MaxLines="4" Text="{Binding UpdateNotice}" />
                 </Border>
             </Grid>
         </Border>
 
         <Grid Grid.Column="1" RowDefinitions="Auto,*">
-            <Border Padding="28,20" BorderBrush="#40808080" BorderThickness="0,0,0,1">
+            <Border Padding="20,12" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1">
                 <Grid ColumnDefinitions="*,Auto,Auto">
                     <TextBlock Classes="page-title" Text="{Binding PageTitle}" />
 
@@ -109,7 +126,7 @@
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
                                 VerticalAlignment="Center" Margin="24,0,24,0"
                                 IsVisible="{Binding IsFilterPage}">
-                        <TextBlock FontSize="12" Opacity="0.7" VerticalAlignment="Center"
+                        <TextBlock FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
                                    Text="{loc:Tr stats.character}" />
                         <ComboBox FontSize="12" MinWidth="170"
                                   DataContext="{Binding ActiveFilter}"
@@ -122,7 +139,7 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
 
-                        <TextBlock FontSize="12" Opacity="0.7" VerticalAlignment="Center"
+                        <TextBlock FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
                                    Text="{loc:Tr stats.submarine}" />
                         <ComboBox FontSize="12" MinWidth="150"
                                   DataContext="{Binding ActiveFilter}"
@@ -198,9 +215,9 @@
         </Grid>
 
         <!-- Shown from the first frame until the database and page data are loaded. -->
-        <Border IsVisible="{Binding IsLoading, FallbackValue=True}" Background="Transparent">
+        <Border IsVisible="{Binding IsLoading, FallbackValue=True}" Background="{StaticResource PaperBrush}">
             <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14"
-                       Opacity="0.6" Text="{loc:Tr main.loading}" />
+                       Foreground="{StaticResource MutedBrush}" Text="{loc:Tr main.loading}" />
         </Border>
     </Grid>
 </Window>

@@ -10,8 +10,8 @@
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="28" Spacing="14">
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#0A808080">
+            <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.dataTitle}" />
                     <SelectableTextBlock FontSize="12" TextWrapping="Wrap" Text="{Binding DataDirectory}" />
@@ -23,8 +23,8 @@
                 </StackPanel>
             </Border>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#0A808080">
+            <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.backupTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
@@ -36,8 +36,8 @@
                 </StackPanel>
             </Border>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#0A808080">
+            <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.languageTitle}" />
                     <ComboBox FontSize="12" MinWidth="200" HorizontalAlignment="Left"
@@ -52,8 +52,8 @@
                 </StackPanel>
             </Border>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080">
+            <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.updateTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
@@ -79,8 +79,8 @@
                 </StackPanel>
             </Border>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080">
+            <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.proxyTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
@@ -126,8 +126,8 @@
                 </StackPanel>
             </Border>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080">
+            <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}">
                 <StackPanel Spacing="8">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.recognitionTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
@@ -137,8 +137,8 @@
                 </StackPanel>
             </Border>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080">
+            <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}">
                 <StackPanel Spacing="10">
                     <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.debugTitle}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"

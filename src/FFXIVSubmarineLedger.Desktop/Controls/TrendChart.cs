@@ -20,12 +20,12 @@ public sealed class TrendChart : Control
     private const double PaddingTop = 14;
     private const double PaddingBottom = 20;
 
-    private static readonly IBrush LineBrush = new SolidColorBrush(Color.Parse("#5B8DEF"));
-    private static readonly IBrush FillBrush = new SolidColorBrush(Color.Parse("#265B8DEF"));
-    private static readonly IBrush GridBrush = new SolidColorBrush(Color.Parse("#22808080"));
-    private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#8C808080"));
-    private static readonly IBrush HoverGuideBrush = new SolidColorBrush(Color.Parse("#66808080"));
-    private static readonly IBrush HoverBoxBrush = new SolidColorBrush(Color.Parse("#E62B2B2B"));
+    private static readonly IBrush LineBrush = new SolidColorBrush(Color.Parse("#3C7A5E"));
+    private static readonly IBrush FillBrush = new SolidColorBrush(Color.Parse("#263C7A5E"));
+    private static readonly IBrush GridBrush = new SolidColorBrush(Color.Parse("#DED5C4"));
+    private static readonly IBrush TextBrush = new SolidColorBrush(Color.Parse("#7A7263"));
+    private static readonly IBrush HoverGuideBrush = new SolidColorBrush(Color.Parse("#997A6F5E"));
+    private static readonly IBrush HoverBoxBrush = new SolidColorBrush(Color.Parse("#E626231F"));
 
     public static readonly StyledProperty<TrendSeries?> SeriesProperty =
         AvaloniaProperty.Register<TrendChart, TrendSeries?>(nameof(Series));

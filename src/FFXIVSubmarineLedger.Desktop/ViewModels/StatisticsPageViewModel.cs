@@ -252,6 +252,44 @@ public sealed partial class StatisticsPageViewModel : ObservableObject
         AveragePerYearValue = IsExpectedMode ? stats.AveragePerYearExpected : stats.AveragePerYearActual;
     }
 
+    [RelayCommand]
+    private void ShowExpected() => IsExpectedMode = true;
+
+    [RelayCommand]
+    private void ShowActual() => IsExpectedMode = false;
+
+    public enum ShareView
+    {
+        Characters,
+        Submarines,
+        Items,
+    }
+
+    /// <summary>
+    /// 占比卡一次只显示一个维度（角色 / 按艇 / 道具）。角色 1 对 4 艘艇，并排两列卡高度対不齐，
+    /// 所以收进一张卡里用页签切换。
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCharacterShareTab))]
+    [NotifyPropertyChangedFor(nameof(IsSubmarineShareTab))]
+    [NotifyPropertyChangedFor(nameof(IsItemShareTab))]
+    private ShareView _shareTab = ShareView.Characters;
+
+    public bool IsCharacterShareTab => ShareTab == ShareView.Characters;
+
+    public bool IsSubmarineShareTab => ShareTab == ShareView.Submarines;
+
+    public bool IsItemShareTab => ShareTab == ShareView.Items;
+
+    [RelayCommand]
+    private void ShowCharacterShare() => ShareTab = ShareView.Characters;
+
+    [RelayCommand]
+    private void ShowSubmarineShare() => ShareTab = ShareView.Submarines;
+
+    [RelayCommand]
+    private void ShowItemShare() => ShareTab = ShareView.Items;
+
     private void ApplyFilter()
     {
         _filtered = Filter.Apply(_all);

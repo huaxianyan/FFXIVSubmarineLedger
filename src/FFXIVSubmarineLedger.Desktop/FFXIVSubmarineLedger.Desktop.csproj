@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Include="Styles\**" />
   </ItemGroup>
   <ItemGroup>
     <!-- OCR 模型要作为真实文件落在输出目录，Tesseract 自己按路径读，不能嵌进资源里。 -->

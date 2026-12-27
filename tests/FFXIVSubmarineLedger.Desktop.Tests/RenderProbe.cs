@@ -68,6 +68,7 @@ public sealed class RenderProbe
         // Full window title bar: at 960 minimum width, do the character/submarine/date buttons fit?
         var shell = new MainWindowViewModel(ApplicationComposition.Create(), () => null);
         shell.ShowStatisticsCommand.Execute(null);
+        shell.IsLoading = false;
         var main = new Views.MainWindow { DataContext = shell, Width = 1040, Height = 640 };
         main.Show();
         Dispatcher.UIThread.RunJobs();

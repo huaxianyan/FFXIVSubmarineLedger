@@ -27,11 +27,11 @@
 
             <!-- The whole page accepts drops; this grid only draws the target area. -->
             <Grid Classes="dropzone" Classes.compact="{Binding HasImage}">
-                <Rectangle RadiusX="10" RadiusY="10" Stroke="#55808080" StrokeThickness="1"
-                           StrokeDashArray="6,4" Fill="#10808080"
+                <Rectangle RadiusX="10" RadiusY="10" Stroke="{StaticResource FieldBorderBrush}" StrokeThickness="1"
+                           StrokeDashArray="6,4" Fill="{StaticResource CardSoftBrush}"
                            IsVisible="{Binding !IsDragOver}" />
-                <Rectangle RadiusX="10" RadiusY="10" Stroke="#5B8DEF" StrokeThickness="1.5"
-                           StrokeDashArray="6,4" Fill="#285B8DEF"
+                <Rectangle RadiusX="10" RadiusY="10" Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5"
+                           StrokeDashArray="6,4" Fill="{StaticResource AccentSoftBrush}"
                            IsVisible="{Binding IsDragOver}" />
 
                 <StackPanel Margin="24,18" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -39,7 +39,7 @@
                     <Path Width="38" Height="38" HorizontalAlignment="Center"
                           IsVisible="{Binding !HasImage}"
                           Data="M12,3 L12,15 M7,10 L12,15 L17,10 M4,19 L20,19"
-                          Stroke="#5B8DEF" StrokeThickness="1.6"
+                          Stroke="{StaticResource AccentBrush}" StrokeThickness="1.6"
                           StrokeLineCap="Round" StrokeJoin="Round" Stretch="Uniform" />
                     <TextBlock FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"
                                IsVisible="{Binding !HasImage}" Text="{loc:Tr records.dropTitle}" />
@@ -62,8 +62,8 @@
                 </StackPanel>
             </Grid>
 
-            <Border Padding="16" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080"
+            <Border Padding="16" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}"
                     IsVisible="{Binding ShowOwnershipBanner}">
                 <Grid ColumnDefinitions="Auto,*">
                     <TextBlock FontSize="12" Opacity="0.6" VerticalAlignment="Center"
@@ -75,8 +75,8 @@
                 </Grid>
             </Border>
 
-            <Border Padding="14" CornerRadius="8" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080"
+            <Border Padding="14" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}"
                     IsVisible="{Binding HasLootRows}">
                 <StackPanel Spacing="10">
                     <Grid ColumnDefinitions="*,Auto">
@@ -138,12 +138,12 @@
                                         </StackPanel>
 
                                         <TextBlock FontSize="11" Opacity="0.75" TextWrapping="Wrap"
-                                                   Foreground="#C08030"
+                                                   Foreground="{StaticResource WarnBrush}"
                                                    IsVisible="{Binding HasCharacterNote}"
                                                    Text="{Binding CharacterNote}" />
 
                                         <TextBlock FontSize="11" Opacity="0.75" TextWrapping="Wrap"
-                                                   Foreground="#C08030"
+                                                   Foreground="{StaticResource WarnBrush}"
                                                    IsVisible="{Binding HasSubmarineNote}"
                                                    Text="{Binding SubmarineNote}" />
                                     </StackPanel>
@@ -170,15 +170,15 @@
                 </StackPanel>
             </Border>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#0A808080"
+            <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}"
                     IsVisible="{Binding HasImage}">
                 <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
                                        Text="{loc:Tr records.screenshotTitle}" />
-                            <Border CornerRadius="4" Padding="7,2" Background="#285B8DEF"
+                            <Border CornerRadius="4" Padding="7,2" Background="{StaticResource AccentSoftBrush}"
                                     VerticalAlignment="Center">
                                 <TextBlock FontSize="11" Text="{Binding SourceLabel}" />
                             </Border>
@@ -193,8 +193,8 @@
                         </StackPanel>
                     </Grid>
 
-                    <Border Padding="14" CornerRadius="8" BorderThickness="1"
-                            BorderBrush="#40808080" Background="#07808080"
+                    <Border Padding="14" CornerRadius="4" BorderThickness="1"
+                            BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}"
                             IsVisible="{Binding HasLineSummary}">
                         <StackPanel Spacing="6">
                             <TextBlock FontSize="13" FontWeight="SemiBold"
@@ -204,16 +204,16 @@
                         </StackPanel>
                     </Border>
 
-                    <Border x:Name="PreviewPanel" Padding="10" CornerRadius="8" BorderThickness="1"
-                            BorderBrush="#40808080" Background="#20808080"
+                    <Border x:Name="PreviewPanel" Padding="10" CornerRadius="4" BorderThickness="1"
+                            BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}"
                             HorizontalAlignment="Center">
                         <Image Source="{Binding Preview}" Stretch="Uniform" MaxHeight="360" />
                     </Border>
                 </StackPanel>
             </Border>
 
-            <Border Padding="14" CornerRadius="8" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080"
+            <Border Padding="14" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}"
                     IsVisible="{Binding HasOcrSummary}">
                 <StackPanel Spacing="8">
                     <TextBlock FontSize="13" FontWeight="SemiBold"
@@ -228,24 +228,24 @@
             <!-- Guide cards only when there is neither an image nor a result. -->
             <Grid Margin="0,4,0,0" ColumnDefinitions="*,*,*" ColumnSpacing="14"
                   IsVisible="{Binding ShowIntakeGuides}">
-                <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                        BorderBrush="#40808080" Background="#0A808080">
+                <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                        BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
                     <StackPanel Spacing="6">
                         <TextBlock FontSize="15" FontWeight="SemiBold" Text="Ctrl + V" />
                         <TextBlock FontSize="12" Opacity="0.65" TextWrapping="Wrap"
                                    Text="{loc:Tr records.guidePasteText}" />
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="1" Padding="18" CornerRadius="10" BorderThickness="1"
-                        BorderBrush="#40808080" Background="#0A808080">
+                <Border Grid.Column="1" Padding="18" CornerRadius="4" BorderThickness="1"
+                        BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
                     <StackPanel Spacing="6">
                         <TextBlock FontSize="15" FontWeight="SemiBold" Text="{loc:Tr records.guideDropTitle}" />
                         <TextBlock FontSize="12" Opacity="0.65" TextWrapping="Wrap"
                                    Text="{loc:Tr records.guideDropText}" />
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="2" Padding="18" CornerRadius="10" BorderThickness="1"
-                        BorderBrush="#40808080" Background="#0A808080">
+                <Border Grid.Column="2" Padding="18" CornerRadius="4" BorderThickness="1"
+                        BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}">
                     <StackPanel Spacing="6">
                         <TextBlock FontSize="15" FontWeight="SemiBold" Opacity="0.6"
                                    Text="{loc:Tr records.guideHotkeyTitle}" />

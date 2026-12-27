@@ -6,6 +6,15 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-041：界面换暖纸账本主题，统计页占比并成页签（2026-12-27）
+
+- 原型 → 看板：`design/variants/paper-*.html`（4 配色 + 3 布局 + 4 占比稿）导出到 `prototypes/02-界面风格/`，用户选定暖纸账本（配色 4 浅松绿）+ 卡片布局，占比三稿里选「页签切换」（11 稿）。`design/archive/` 收旧 01-角色信息原型与首轮 theme 三稿；看板 `feedback.md` 保留在 `prototypes/.html-canvas/`。
+- 主题：`Styles/LedgerTheme.axaml`（暖纸 `#F8F5EE` / 侧栏 `#F1ECE1` / 卡片 `#FCFAF4` / 线 `#DED5C4` / 墨 `#211F1B` / 灰 `#7A7263` / 松绿 `#3C7A5E`）+ `Styles/LedgerStyles.axaml`（card、纸面按钮、accent 按钮）；`App.axaml` 固定浅色、Fluent 调色板 Accent 改松绿；各视图硬编码半透明灰与蓝换成资源，`TrendChart`/`ToastHost` 颜色同步；侧栏 220 → 200，圆角 10 → 4。
+- 删侧栏「当前状态」卡：载入角色的提示去掉（zh/ja 删 `main.statusHeading`、`status.ready`、`status.loadedCharacters`），只在启动检查发现新版本时显示 `UpdateNotice`（`HasUpdateNotice` 控制底部提示）；`status.noCharacterHint` 记录页仍在用，保留。
+- 统计页：工具行（期望/实际分段按钮 + 统计范围 + 导出 CSV，旧 RadioButton 换成 `Button.seg`）+ 4 张 KPI 卡（数字 Georgia）+ 走势卡 + 「占比」一卡三页签（角色/按艇/道具，`ShareView` + 3 条命令），合并原三张占比卡；zh/ja 各加 `stats.shareHeading`、`stats.tabCharacter`、`stats.tabSubmarine`、`stats.tabItem`，删 `stats.submarineShare`、`stats.itemShare` 与旧角色占比标题 key。
+- 测试基建：`TestAppBuilder` 的 `TestApplication` 合并 `LedgerTheme` / `LedgerStyles` 与同款 Accent 调色板（否则 `StaticResource` 抛 `KeyNotFoundException`）；`RenderProbe` 整窗截图前置 `IsLoading=false`；csproj 显式 `AvaloniaResource Include="Styles\**"`。
+- 测试：Domain 227 不变，Desktop 92 → 94（`StatisticsShareTabTests` 2 条：页签只亮一个且数据不丢、期望/实际按钮切换）。
+
 ## STATUS-040：启动闪烁与角色可选资料（2026-12-27）
 
 - 启动闪烁：窗口在数据库打开前就显示，`DataContext` 为空时五个页面 `Panel` 的 `IsVisible` 取默认 true 叠在一起闪现。修：`MainWindowViewModel` 加 `IsLoading`（默认 true）/`IsReady`，`MainWindow` 主内容绑 `IsVisible=IsReady`（`FallbackValue=False`），数据就绪前显示「正在加载…」遮罩（`main.loading`）；`InitializeAsync` 的 `finally` 里置 `IsLoading=false`。`ShellLayoutTests` 加一条断言遮罩与主内容切换。

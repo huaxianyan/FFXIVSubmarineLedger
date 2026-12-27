@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 暖纸账本配色（浅松绿）：见 docs/ENGINEERING.md -->
+    <SolidColorBrush x:Key="PaperBrush" Color="#F8F5EE" />
+    <SolidColorBrush x:Key="SideBrush" Color="#F1ECE1" />
+    <SolidColorBrush x:Key="CardBrush" Color="#FCFAF4" />
+    <SolidColorBrush x:Key="CardSoftBrush" Color="#F4EFE4" />
+    <SolidColorBrush x:Key="HairlineBrush" Color="#DED5C4" />
+    <SolidColorBrush x:Key="FieldBrush" Color="#FFFDF8" />
+    <SolidColorBrush x:Key="FieldBorderBrush" Color="#D6CCB9" />
+    <SolidColorBrush x:Key="InkBrush" Color="#211F1B" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#7A7263" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#3C7A5E" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#E4EEE7" />
+    <SolidColorBrush x:Key="AccentInkBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TrackBrush" Color="#E7E0D0" />
+    <SolidColorBrush x:Key="WarnBrush" Color="#A8621C" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#A84A3F" />
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#F3E0DC" />
+</ResourceDictionary>

@@ -3,6 +3,8 @@
         xmlns:loc="clr-namespace:FFXIVSubmarineLedger.Desktop.Localization"
         xmlns:views="clr-namespace:FFXIVSubmarineLedger.Desktop.Views"
         x:Class="FFXIVSubmarineLedger.Desktop.Views.ManualAddWindow"
+        Background="{StaticResource PaperBrush}"
+        Foreground="{StaticResource InkBrush}"
         Width="760" Height="660"
         MinWidth="640" MinHeight="480"
         WindowStartupLocation="CenterOwner"

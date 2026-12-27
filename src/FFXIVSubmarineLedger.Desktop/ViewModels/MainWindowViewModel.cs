@@ -81,10 +81,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
             Statistics.Relocalize();
             Ledger.Filter.Relocalize();
             Statistics.Filter.Relocalize();
-
-            StatusMessage = Characters.Rows.Count == 0
-                ? Loc.Get("status.noCharacterHint")
-                : Loc.Format("status.loadedCharacters", Characters.Rows.Count);
         };
     }
 
@@ -110,7 +106,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             UpdateCheckResult result = await _composition.Updates.CheckAsync().ConfigureAwait(true);
 
             if (result is { Status: UpdateStatus.Available, Release: { } release })
-                StatusMessage = Loc.Format("status.updateAvailable", release.Version);
+                UpdateNotice = Loc.Format("status.updateAvailable", release.Version);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -129,8 +125,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PageTitle))]
     private NavigationPage _currentPage = NavigationPage.Records;
 
+    /// <summary>
+    /// Only set when the startup check finds a newer release; the sidebar shows it at the bottom
+    /// and stays empty otherwise. Load status ("N characters loaded") is not shown: it says nothing
+    /// the user needs to act on.
+    /// </summary>
     [ObservableProperty]
-    private string _statusMessage = Loc.Get("status.ready");
+    [NotifyPropertyChangedFor(nameof(HasUpdateNotice))]
+    private string _updateNotice = string.Empty;
+
+    public bool HasUpdateNotice => UpdateNotice.Length > 0;
 
     [ObservableProperty]
     private bool _isBusy;
@@ -206,9 +210,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
             await Characters.LoadAsync().ConfigureAwait(true);
             await Ledger.LoadAsync().ConfigureAwait(true);
             await Statistics.LoadAsync().ConfigureAwait(true);
-            StatusMessage = Characters.Rows.Count == 0
-                ? Loc.Get("status.noCharacterHint")
-                : Loc.Format("status.loadedCharacters", Characters.Rows.Count);
         }
         finally
         {

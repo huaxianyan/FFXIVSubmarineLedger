@@ -10,8 +10,8 @@
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="28" Spacing="14">
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#0A808080"
+            <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardBrush}"
                     IsVisible="{Binding HasRecords}">
                 <StackPanel Spacing="6">
                     <ItemsControl ItemsSource="{Binding Records}">
@@ -61,8 +61,8 @@
                 </StackPanel>
             </Border>
 
-            <Border Padding="18" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="#40808080" Background="#07808080"
+            <Border Padding="18" CornerRadius="4" BorderThickness="1"
+                    BorderBrush="{StaticResource HairlineBrush}" Background="{StaticResource CardSoftBrush}"
                     IsVisible="{Binding IsEmpty}">
                 <TextBlock FontSize="13" Opacity="0.7" TextWrapping="Wrap"
                            Text="{loc:Tr ledger.empty}" />
