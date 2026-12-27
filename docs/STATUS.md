@@ -6,7 +6,14 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
-## STATUS-043：统一控件尺寸、 暖纸化与自绘标题栏（2026-12-27）
+## STATUS-044：修筛选回「全部」不刷新、隐藏全屏按钮、常用控件三版原型（2026-12-27）
+
+- 筛选 BUG：`RecordFilter` 改角色时用 `notifyChanged: false` 重建潜艇列表，`Changed` 一次都不发，选回「全部角色」数据不刷新；改为重建完按需发一次。`RecordFilterTests` 加用例覆盖 角色 → 艇 → 全部角色 → 另一个角色 的通知次数与结果。
+- 标题栏全屏按钮：Fluent 自绘模板自带的 `PART_FullScreenButton` / `PART_PopoverFullScreenButton` 在窗口打开后隐藏（`Views/WindowChrome.cs`），最小化 / 最大化 / 关闭保留。
+- 常用控件原型：`design/variants/controls-{A,B,C}.html` 导出到 `prototypes/03-常用控件/`（A 纸面描边、B 账线扁平、C 柔纸圆角），三版覆盖按钮、输入框、下拉、分段与页签、复选框、日期弹层与日历、列表行、提示条与 Toast；看板 5181 等用户批注。
+- 测试：Domain 227、Desktop 96 全过；测试版重新打包到 `artifacts/ui-test`。
+
+## STATUS-043：统一控件尺寸、暖纸化与自绘标题栏（2026-12-27）
 
 - 调色板换成整套 Fluent Light 暖纸色（`RegionColor`、`AltHigh`、`BaseHigh`、`Chrome*`、`ListLow/Medium` 等），日期选择弹层、日历、下拉、菜单的底/边/悬停/选中都不再是系统灰与蓝色；`FlyoutPresenter` 也改纸面。
 - 按钮与字段统一 28 高（普通按钮、`Button.seg`、四个字段控件）；导航项 30 高；分段按钮「按日 / 按月」改成与「期望 / 实际」同款 `seg` 样式，当前项绿底白字（新增 `StatisticsPageViewModel.IsDaily`，有测试断言切换）。
