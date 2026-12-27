@@ -41,8 +41,8 @@ public sealed class ToastHost : Border
         VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom;
         Margin = new Thickness(0, 0, 0, 24);
         Padding = new Thickness(16, 9);
-        CornerRadius = new CornerRadius(8);
-        Background = new SolidColorBrush(Color.Parse("#E626231F"));
+        CornerRadius = new CornerRadius(4);
+        Background = new SolidColorBrush(Color.Parse("#211F1B"));
         BoxShadow = BoxShadows.Parse("0 2 8 0 #40000000");
         IsHitTestVisible = false;
         Opacity = 0;

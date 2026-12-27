@@ -9,6 +9,6 @@ public partial class ManualAddWindow : Window
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
-        WindowChrome.HideFullScreenButtons(this);
+        WindowChrome.Apply(this);
     }
 }

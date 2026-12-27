@@ -10,9 +10,12 @@
   <!-- 暖纸账本配色（浅松绿）：见 docs/ENGINEERING.md -->
   <Application.Resources>
     <ResourceDictionary>
-      <!-- 自绘标题栏的按钮尺寸：跟着 36 高标题栏走 -->
+      <!-- 自绘标题栏的按钮尺寸与画刷：模板用的 CaptionButton* 资源在应用里要显式给出，否则字形 Fill 解析为空、按钮看不见 -->
       <x:Double x:Key="CaptionButtonHeight">36</x:Double>
       <x:Double x:Key="CaptionButtonWidth">42</x:Double>
+      <SolidColorBrush x:Key="CaptionButtonForeground" Color="#211F1B" />
+      <SolidColorBrush x:Key="CaptionButtonBackground" Color="#F4EFE4" />
+      <SolidColorBrush x:Key="CaptionButtonBorderBrush" Color="#E7E0D0" />
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="/Styles/LedgerTheme.axaml" />
       </ResourceDictionary.MergedDictionaries>

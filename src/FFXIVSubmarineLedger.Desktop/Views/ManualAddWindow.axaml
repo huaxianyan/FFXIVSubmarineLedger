@@ -13,6 +13,7 @@
         ExtendClientAreaTitleBarHeightHint="36"
         Title="{loc:Tr manual.title}">
     <Grid RowDefinitions="36,*">
+        <views:TitleBar Grid.Row="0" />
         <views:ManualAddView Grid.Row="1" />
     </Grid>
 </Window>

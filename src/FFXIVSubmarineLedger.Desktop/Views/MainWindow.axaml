@@ -88,6 +88,7 @@
     </Window.Styles>
 
     <Grid RowDefinitions="36,*">
+        <views:TitleBar Grid.Row="0" />
         <Grid Grid.Row="1" ColumnDefinitions="200,*" IsVisible="{Binding IsReady, FallbackValue=False}">
         <Border Background="{StaticResource SideBrush}"
                 BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,1,0">
@@ -112,10 +113,10 @@
                 </StackPanel>
 
                 <!-- 平时不占位置；只在自动检查发现新版本时出现，指向「设置」页。 -->
-                <Border Grid.Row="3" Padding="10" CornerRadius="4" BorderThickness="1"
-                        BorderBrush="{StaticResource FieldBorderBrush}" Background="{StaticResource CardBrush}"
+                <Border Grid.Row="3" Padding="9,8" CornerRadius="4" BorderThickness="1"
+                        BorderBrush="#B9D3C4" Background="{StaticResource AccentSoftBrush}"
                         IsVisible="{Binding HasUpdateNotice}">
-                    <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                    <TextBlock FontSize="11" Foreground="#2F6650" TextWrapping="Wrap"
                                MaxLines="4" Text="{Binding UpdateNotice}" />
                 </Border>
             </Grid>

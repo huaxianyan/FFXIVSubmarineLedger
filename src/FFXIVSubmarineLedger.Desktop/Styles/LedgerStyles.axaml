@@ -31,6 +31,9 @@
       <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
       <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
     </Style>
+    <Style Selector="Button:disabled">
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
     <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{StaticResource FieldBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
@@ -99,6 +102,10 @@
       <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="BoxShadow" Value="0 0 0 2 #E4EEE7" />
     </Style>
 
     <Style Selector="ComboBox">

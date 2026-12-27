@@ -3,6 +3,12 @@
   "frames": {
     "02-界面风格/06-布局-账簿页.html": {
       "status": "keep"
+    },
+    "03-常用控件/B-账线扁平.html": {
+      "status": "reject"
+    },
+    "03-常用控件/A-纸面描边.html": {
+      "status": "adopt"
     }
   }
 }
