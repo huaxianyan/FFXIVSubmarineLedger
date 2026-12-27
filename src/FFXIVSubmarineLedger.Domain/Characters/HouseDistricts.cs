@@ -16,4 +16,7 @@ public static class HouseDistricts
 
     /// <summary>Plots run 1 to 60 in every district.</summary>
     public const int MaxPlot = 60;
+
+    /// <summary>Apartment rooms run 1 to 90 per ward.</summary>
+    public const int MaxRoom = 90;
 }

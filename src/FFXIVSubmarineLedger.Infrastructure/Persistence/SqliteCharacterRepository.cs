@@ -8,7 +8,8 @@ namespace FFXIVSubmarineLedger.Infrastructure.Persistence;
 public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharacterRepository
 {
     private const string SelectColumns =
-        "id, name, world, is_active, created_at, free_company_name, house_name, house_district, house_ward, house_plot";
+        "id, name, world, is_active, created_at, free_company_name, house_name, house_district, house_ward, house_plot, " +
+        "apartment_name, apartment_district, apartment_ward, apartment_room";
 
     public Task<IReadOnlyList<Character>> ListAsync(CancellationToken ct = default)
     {
@@ -40,9 +41,11 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
         command.CommandText =
             """
             INSERT INTO characters (id, name, world, is_active, created_at,
-                                    free_company_name, house_name, house_district, house_ward, house_plot)
+                                    free_company_name, house_name, house_district, house_ward, house_plot,
+                                    apartment_name, apartment_district, apartment_ward, apartment_room)
             VALUES ($id, $name, $world, $active, $created,
-                    $freeCompany, $houseName, $district, $ward, $plot);
+                    $freeCompany, $houseName, $district, $ward, $plot,
+                    $apartmentName, $apartmentDistrict, $apartmentWard, $apartmentRoom);
             """;
         Bind(command, character);
         command.ExecuteNonQuery();
@@ -58,7 +61,9 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
             UPDATE characters
                SET name = $name, world = $world, is_active = $active,
                    free_company_name = $freeCompany, house_name = $houseName, house_district = $district,
-                   house_ward = $ward, house_plot = $plot
+                   house_ward = $ward, house_plot = $plot,
+                   apartment_name = $apartmentName, apartment_district = $apartmentDistrict,
+                   apartment_ward = $apartmentWard, apartment_room = $apartmentRoom
              WHERE id = $id;
             """;
         Bind(command, character);
@@ -109,6 +114,10 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
         command.Parameters.AddWithValue("$district", character.HouseDistrict);
         command.Parameters.AddWithValue("$ward", character.HouseWard);
         command.Parameters.AddWithValue("$plot", character.HousePlot);
+        command.Parameters.AddWithValue("$apartmentName", character.ApartmentName);
+        command.Parameters.AddWithValue("$apartmentDistrict", character.ApartmentDistrict);
+        command.Parameters.AddWithValue("$apartmentWard", character.ApartmentWard);
+        command.Parameters.AddWithValue("$apartmentRoom", character.ApartmentRoom);
     }
 
     private static Character Map(SqliteDataReader reader) => new()
@@ -123,5 +132,9 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
         HouseDistrict = reader.GetString(7),
         HouseWard = (int)reader.GetInt64(8),
         HousePlot = (int)reader.GetInt64(9),
+        ApartmentName = reader.GetString(10),
+        ApartmentDistrict = reader.GetString(11),
+        ApartmentWard = (int)reader.GetInt64(12),
+        ApartmentRoom = (int)reader.GetInt64(13),
     };
 }

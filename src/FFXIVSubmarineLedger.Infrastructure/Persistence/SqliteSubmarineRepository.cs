@@ -176,7 +176,9 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
                     UPDATE characters
                        SET name = $name, world = $world, free_company_name = $freeCompany,
                            house_name = $houseName, house_district = $district,
-                           house_ward = $ward, house_plot = $plot
+                           house_ward = $ward, house_plot = $plot,
+                           apartment_name = $apartmentName, apartment_district = $apartmentDistrict,
+                           apartment_ward = $apartmentWard, apartment_room = $apartmentRoom
                      WHERE id = $id;
                     """;
                 command.Parameters.AddWithValue("$id", character.Id.ToString());
@@ -187,6 +189,10 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
                 command.Parameters.AddWithValue("$district", character.HouseDistrict);
                 command.Parameters.AddWithValue("$ward", character.HouseWard);
                 command.Parameters.AddWithValue("$plot", character.HousePlot);
+                command.Parameters.AddWithValue("$apartmentName", character.ApartmentName);
+                command.Parameters.AddWithValue("$apartmentDistrict", character.ApartmentDistrict);
+                command.Parameters.AddWithValue("$apartmentWard", character.ApartmentWard);
+                command.Parameters.AddWithValue("$apartmentRoom", character.ApartmentRoom);
                 command.ExecuteNonQuery();
             }
 

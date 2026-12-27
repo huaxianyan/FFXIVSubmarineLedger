@@ -79,6 +79,10 @@ public sealed class PersistenceSmokeTests : IDisposable
             HouseDistrict = HouseDistricts.Mist,
             HouseWard = 12,
             HousePlot = 24,
+            ApartmentName = "海雾公寓",
+            ApartmentDistrict = HouseDistricts.Mist,
+            ApartmentWard = 12,
+            ApartmentRoom = 34,
         };
         await characters.AddAsync(owner);
 
@@ -88,6 +92,10 @@ public sealed class PersistenceSmokeTests : IDisposable
         Assert.Equal(HouseDistricts.Mist, exported.HouseDistrict);
         Assert.Equal(12, exported.HouseWard);
         Assert.Equal(24, exported.HousePlot);
+        Assert.Equal("海雾公寓", exported.ApartmentName);
+        Assert.Equal(HouseDistricts.Mist, exported.ApartmentDistrict);
+        Assert.Equal(12, exported.ApartmentWard);
+        Assert.Equal(34, exported.ApartmentRoom);
 
         await store.ImportAsync(document);
 
@@ -97,6 +105,10 @@ public sealed class PersistenceSmokeTests : IDisposable
         Assert.Equal(HouseDistricts.Mist, restored.HouseDistrict);
         Assert.Equal(12, restored.HouseWard);
         Assert.Equal(24, restored.HousePlot);
+        Assert.Equal("海雾公寓", restored.ApartmentName);
+        Assert.Equal(HouseDistricts.Mist, restored.ApartmentDistrict);
+        Assert.Equal(12, restored.ApartmentWard);
+        Assert.Equal(34, restored.ApartmentRoom);
     }
 
     [Fact]
@@ -116,6 +128,10 @@ public sealed class PersistenceSmokeTests : IDisposable
         Assert.Equal(string.Empty, restored.HouseDistrict);
         Assert.Equal(0, restored.HouseWard);
         Assert.Equal(0, restored.HousePlot);
+        Assert.Equal(string.Empty, restored.ApartmentName);
+        Assert.Equal(string.Empty, restored.ApartmentDistrict);
+        Assert.Equal(0, restored.ApartmentWard);
+        Assert.Equal(0, restored.ApartmentRoom);
     }
 
     [Fact]
@@ -264,7 +280,8 @@ public sealed class PersistenceSmokeTests : IDisposable
                 new RosterSubmarine(blackberry.Id, "Cranberry"),
                 new RosterSubmarine(null, "Strawberry"),
             ],
-            new CharacterProfile("部队A", "小房子", HouseDistricts.Mist, 7, 12));
+            new CharacterProfile("部队A", "小房子", HouseDistricts.Mist, 7, 12,
+                "海边公寓", HouseDistricts.Mist, 7, 18));
 
         Character saved = (await characters.FindAsync(character.Id))!;
         Assert.Equal("Alicia", saved.Name);
@@ -273,6 +290,10 @@ public sealed class PersistenceSmokeTests : IDisposable
         Assert.Equal(HouseDistricts.Mist, saved.HouseDistrict);
         Assert.Equal(7, saved.HouseWard);
         Assert.Equal(12, saved.HousePlot);
+        Assert.Equal("海边公寓", saved.ApartmentName);
+        Assert.Equal(HouseDistricts.Mist, saved.ApartmentDistrict);
+        Assert.Equal(7, saved.ApartmentWard);
+        Assert.Equal(18, saved.ApartmentRoom);
         IReadOnlyList<Submarine> after = await submarines.ListAsync(character.Id);
         Assert.Equal(["Blueberry", "Cranberry", "Strawberry"], after.Select(x => x.Name).OrderBy(x => x));
     }

@@ -28,6 +28,10 @@ public sealed class CharacterProfileTests
         Assert.Equal(HouseDistricts.Mist, row.EditHouseDistrict);
         Assert.Equal("12", row.EditHouseWard);
         Assert.Equal("24", row.EditHousePlot);
+        Assert.Equal("海雾公寓", row.EditApartmentName);
+        Assert.Equal(HouseDistricts.Mist, row.EditApartmentDistrict);
+        Assert.Equal("12", row.EditApartmentWard);
+        Assert.Equal("34", row.EditApartmentRoom);
     }
 
     [Fact]
@@ -44,6 +48,10 @@ public sealed class CharacterProfileTests
         row.EditHouseDistrict = HouseDistricts.Shirogane;
         row.EditHouseWard = string.Empty;
         row.EditHousePlot = "7";
+        row.EditApartmentName = " 新公寓 ";
+        row.EditApartmentDistrict = HouseDistricts.Goblet;
+        row.EditApartmentWard = "3";
+        row.EditApartmentRoom = string.Empty;
 
         CharacterProfile profile = row.ToProfile();
 
@@ -52,6 +60,10 @@ public sealed class CharacterProfileTests
         Assert.Equal(HouseDistricts.Shirogane, profile.HouseDistrict);
         Assert.Equal(0, profile.HouseWard);
         Assert.Equal(7, profile.HousePlot);
+        Assert.Equal(" 新公寓 ", profile.ApartmentName);
+        Assert.Equal(HouseDistricts.Goblet, profile.ApartmentDistrict);
+        Assert.Equal(3, profile.ApartmentWard);
+        Assert.Equal(0, profile.ApartmentRoom);
     }
 
     [Fact]
@@ -64,11 +76,15 @@ public sealed class CharacterProfileTests
         row.BeginEdit();
         row.EditFreeCompanyName = "改过";
         row.EditHouseWard = "3";
+        row.EditApartmentName = "改过公寓";
+        row.IsProfileExpanded = true;
 
         row.CancelEditCommand.Execute(null);
 
         Assert.Equal("拂晓", row.EditFreeCompanyName);
         Assert.Equal("12", row.EditHouseWard);
+        Assert.Equal("海雾公寓", row.EditApartmentName);
+        Assert.False(row.IsProfileExpanded);
         Assert.False(row.IsEditing);
     }
 
@@ -87,6 +103,9 @@ public sealed class CharacterProfileTests
         Assert.Equal(61, row.PlotOptions.Count);
         Assert.Equal("0", row.PlotOptions[0].Value);
         Assert.Equal("60", row.PlotOptions[^1].Value);
+        Assert.Equal(91, row.RoomOptions.Count);
+        Assert.Equal("0", row.RoomOptions[0].Value);
+        Assert.Equal("90", row.RoomOptions[^1].Value);
     }
 
     [Fact]
@@ -113,5 +132,30 @@ public sealed class CharacterProfileTests
         Assert.Contains("海雾村", row.DetailsLabel, StringComparison.Ordinal);
         Assert.Contains("12", row.DetailsLabel, StringComparison.Ordinal);
         Assert.Contains("24", row.DetailsLabel, StringComparison.Ordinal);
+        Assert.Contains("海雾公寓", row.DetailsLabel, StringComparison.Ordinal);
+        Assert.Contains("34", row.DetailsLabel, StringComparison.Ordinal);
+        Assert.Contains("海雾村 第 12 区 34 号室", row.ApartmentLabel, StringComparison.Ordinal);
+        Assert.Equal(3, row.ProfileGroupCount);
+    }
+
+    [Fact]
+    public async Task ProfilePanelsStartCollapsedInDisplayAddAndEdit()
+    {
+        CharacterManagerViewModel manager = CreateManager();
+        await manager.LoadAsync();
+
+        Assert.False(manager.IsAddProfileExpanded);
+        manager.ToggleAddProfileCommand.Execute(null);
+        Assert.True(manager.IsAddProfileExpanded);
+
+        CharacterRowViewModel row = manager.Rows[0];
+        Assert.False(row.IsProfileExpanded);
+        row.ToggleProfileCommand.Execute(null);
+        Assert.True(row.IsProfileExpanded);
+
+        row.BeginEdit();
+        Assert.False(row.IsProfileExpanded);
+        row.ToggleProfileCommand.Execute(null);
+        Assert.True(row.IsProfileExpanded);
     }
 }

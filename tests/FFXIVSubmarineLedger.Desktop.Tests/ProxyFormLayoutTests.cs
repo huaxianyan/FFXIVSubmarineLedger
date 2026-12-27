@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using FFXIVSubmarineLedger.Application.Localization;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
 using Xunit;
 
@@ -111,10 +112,34 @@ public sealed class ProxyFormLayoutTests
     private static IEnumerable<T> Visible<T>(Window window) where T : Control =>
         window.GetVisualDescendants().OfType<T>().Where(x => x.Bounds.Width > 0 && x.Bounds.Height > 0);
 
-    private static (Window Window, SettingsPageViewModel Settings) Show()
+    [AvaloniaFact]
+    public void UpdateCardOwnsAutoCheckAndProxyEntryInsteadOfAProxyCard()
     {
         var settings = new Application.Settings.SettingsService(new InMemorySettings());
-        var page = new SettingsPageViewModel(
+        SettingsPageViewModel page = BuildPage(settings);
+        page.EnsureLanguageSelected();
+        page.EnsureThemeSelected();
+        page.EnsureUpdateOptionsLoaded();
+        var window = new Window { Content = new Views.SettingsPageView { DataContext = page }, Width = 1100, Height = 900 };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.DoesNotContain(
+            Visible<ComboBox>(window).Select(x => x.ItemsSource),
+            x => x is IEnumerable<ProxyOption> or IEnumerable<ProtocolOption>);
+
+        Button entry = Visible<Button>(window).First(x => x.Content?.ToString() == Loc.Get("settings.proxyEntry"));
+        CheckBox autoCheck = Visible<CheckBox>(window).First(x => x.Content?.ToString() == Loc.Get("settings.autoCheck"));
+        Button checkNow = Visible<Button>(window).First(x => x.Content?.ToString() == Loc.Get("settings.checkNow"));
+        Border updateCard = checkNow.GetVisualAncestors().OfType<Border>().First();
+        Assert.Same(updateCard, entry.GetVisualAncestors().OfType<Border>().First());
+        Assert.Same(updateCard, autoCheck.GetVisualAncestors().OfType<Border>().First());
+
+        window.Close();
+    }
+
+    private static SettingsPageViewModel BuildPage(Application.Settings.SettingsService settings) =>
+        new(
             () => null,
             new Application.Backup.BackupService(new InMemoryBackup()),
             settings,
@@ -127,7 +152,14 @@ public sealed class ProxyFormLayoutTests
             new Lazy<Infrastructure.Catalog.ItemCatalog>(() => Infrastructure.Catalog.ItemCatalog.Load()),
             new Services.ChatLogDump(Path.GetTempPath()));
 
-        var window = new Window { Content = new Views.SettingsPageView { DataContext = page }, Width = 1100, Height = 900 };
+    private static (Window Window, SettingsPageViewModel Settings) Show()
+    {
+        var settings = new Application.Settings.SettingsService(new InMemorySettings());
+        SettingsPageViewModel page = BuildPage(settings);
+        page.EnsureLanguageSelected();
+        page.EnsureUpdateOptionsLoaded();
+
+        var window = new Views.ProxySettingsWindow { DataContext = page };
         window.Show();
         Dispatcher.UIThread.RunJobs();
 

@@ -18,6 +18,10 @@ internal static class Sample
         HouseDistrict = HouseDistricts.Mist,
         HouseWard = 12,
         HousePlot = 24,
+        ApartmentName = "海雾公寓",
+        ApartmentDistrict = HouseDistricts.Mist,
+        ApartmentWard = 12,
+        ApartmentRoom = 34,
     };
 
     public static Submarine Submarine { get; } = new()

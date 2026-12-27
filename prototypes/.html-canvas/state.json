@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "frames": {
+    "01-角色资料/B-标题旁按钮.html": {
+      "status": "reject"
+    },
+    "01-角色资料/A-底部折叠条.html": {
+      "status": "adopt"
+    },
+    "01-角色资料/C-分组小卡片.html": {
+      "status": "reject"
+    }
+  }
+}

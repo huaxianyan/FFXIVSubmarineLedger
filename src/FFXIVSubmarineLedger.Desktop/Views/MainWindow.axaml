@@ -29,18 +29,18 @@
         <Style Selector="Button.nav">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="Height" Value="30" />
-            <Setter Property="Padding" Value="10,0" />
-            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Margin" Value="0,2" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="FontSize" Value="14" />
         </Style>
         <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="CornerRadius" Value="4" />
             <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
         </Style>
         <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -68,14 +68,14 @@
 
     <Grid RowDefinitions="36,*">
         <views:TitleBar Grid.Row="0" />
-        <Grid Grid.Row="1" ColumnDefinitions="200,*" IsVisible="{Binding IsReady, FallbackValue=False}">
+        <Grid Grid.Row="1" ColumnDefinitions="220,*" IsVisible="{Binding IsReady, FallbackValue=False}">
         <Border Background="{DynamicResource SideBrush}"
                 BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,1,0">
-            <Grid Margin="12" RowDefinitions="Auto,Auto,*,Auto">
-                <StackPanel Margin="6,8,6,18" Spacing="2">
-                    <TextBlock FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
+            <Grid Margin="14" RowDefinitions="Auto,Auto,*,Auto">
+                <StackPanel Margin="8,10,8,20" Spacing="4">
+                    <TextBlock FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
                                Text="{loc:Tr app.brand}" />
-                    <TextBlock FontSize="10" Foreground="{DynamicResource MutedBrush}" Text="{loc:Tr app.tagline}" />
+                    <TextBlock FontSize="11" Foreground="{DynamicResource MutedBrush}" Text="{loc:Tr app.tagline}" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="1">

@@ -196,10 +196,10 @@ public sealed partial class SettingsPageViewModel(
     }
 
     /// <summary>Save update and proxy settings, called on lost focus to avoid a DB write per keystroke.</summary>
-    public void SaveUpdateOptions()
+    public bool SaveUpdateOptions()
     {
         if (SelectedProxy is null)
-            return;
+            return true;
 
         int port = ParsedPort();
 
@@ -211,7 +211,7 @@ public sealed partial class SettingsPageViewModel(
             if (problem is not null)
             {
                 StatusMessage = Loc.Get(problem);
-                return;
+                return false;
             }
         }
 
@@ -222,6 +222,7 @@ public sealed partial class SettingsPageViewModel(
             SelectedProtocol?.Protocol ?? ProxyProtocol.Http,
             ProxyHost,
             port);
+        return true;
     }
 
     /// <summary>Parse the port field; non-numeric or empty counts as 0.</summary>

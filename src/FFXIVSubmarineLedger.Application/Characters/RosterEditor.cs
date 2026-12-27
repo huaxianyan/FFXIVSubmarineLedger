@@ -51,6 +51,10 @@ public sealed class RosterEditor(
             HouseDistrict = profile.HouseDistrict,
             HouseWard = profile.HouseWard,
             HousePlot = profile.HousePlot,
+            ApartmentName = profile.ApartmentName,
+            ApartmentDistrict = profile.ApartmentDistrict,
+            ApartmentWard = profile.ApartmentWard,
+            ApartmentRoom = profile.ApartmentRoom,
         };
         await characters.AddAsync(character, ct).ConfigureAwait(false);
 
@@ -147,7 +151,11 @@ public sealed class RosterEditor(
             || !string.Equals(target.HouseName, profile.HouseName, StringComparison.Ordinal)
             || !string.Equals(target.HouseDistrict, profile.HouseDistrict, StringComparison.Ordinal)
             || target.HouseWard != profile.HouseWard
-            || target.HousePlot != profile.HousePlot;
+            || target.HousePlot != profile.HousePlot
+            || !string.Equals(target.ApartmentName, profile.ApartmentName, StringComparison.Ordinal)
+            || !string.Equals(target.ApartmentDistrict, profile.ApartmentDistrict, StringComparison.Ordinal)
+            || target.ApartmentWard != profile.ApartmentWard
+            || target.ApartmentRoom != profile.ApartmentRoom;
         if (characterChanged)
         {
             target.Name = name;
@@ -157,6 +165,10 @@ public sealed class RosterEditor(
             target.HouseDistrict = profile.HouseDistrict;
             target.HouseWard = profile.HouseWard;
             target.HousePlot = profile.HousePlot;
+            target.ApartmentName = profile.ApartmentName;
+            target.ApartmentDistrict = profile.ApartmentDistrict;
+            target.ApartmentWard = profile.ApartmentWard;
+            target.ApartmentRoom = profile.ApartmentRoom;
         }
 
         // Deletions first, then renames, then additions: freed names can be reused in the same save.

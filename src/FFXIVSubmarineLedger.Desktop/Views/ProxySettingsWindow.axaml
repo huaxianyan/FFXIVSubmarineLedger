@@ -1,0 +1,69 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:FFXIVSubmarineLedger.Desktop.Controls"
+        xmlns:loc="clr-namespace:FFXIVSubmarineLedger.Desktop.Localization"
+        xmlns:vm="clr-namespace:FFXIVSubmarineLedger.Desktop.ViewModels"
+        x:Class="FFXIVSubmarineLedger.Desktop.Views.ProxySettingsWindow"
+        x:DataType="vm:SettingsPageViewModel"
+        Title="{loc:Tr settings.proxyTitle}"
+        Icon="/Assets/app.png"
+        Width="620"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource PaperBrush}"
+        Foreground="{DynamicResource InkBrush}"
+        FontFamily="Microsoft YaHei">
+    <Grid>
+        <StackPanel Margin="20" Spacing="12">
+            <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
+                       Text="{loc:Tr settings.proxyHint}" />
+
+            <ComboBox FontSize="12" MinWidth="170" HorizontalAlignment="Left"
+                      ItemsSource="{Binding ProxyOptions}"
+                      SelectedItem="{Binding SelectedProxy}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProxyOption">
+                        <TextBlock FontSize="12" Text="{Binding Label}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <!-- Split fields; the user never types a URL scheme. -->
+            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding CanEditProxy}">
+                <TextBlock FontSize="12" Opacity="0.7" VerticalAlignment="Center"
+                           Text="{loc:Tr settings.proxyProtocol}" />
+                <ComboBox FontSize="12" MinWidth="110"
+                          ItemsSource="{Binding ProtocolOptions}"
+                          SelectedItem="{Binding SelectedProtocol}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProtocolOption">
+                            <TextBlock FontSize="12" Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <TextBlock FontSize="12" Opacity="0.7" VerticalAlignment="Center"
+                           Text="{loc:Tr settings.proxyHost}" />
+                <TextBox FontSize="12" MinWidth="180"
+                         Text="{Binding ProxyHost}"
+                         PlaceholderText="{loc:Tr settings.proxyHostPlaceholder}"
+                         LostFocus="OnProxyFieldLostFocus" />
+
+                <TextBlock FontSize="12" Opacity="0.7" VerticalAlignment="Center"
+                           Text="{loc:Tr settings.proxyPort}" />
+                <TextBox FontSize="12" Width="80"
+                         Text="{Binding ProxyPort}"
+                         PlaceholderText="{loc:Tr settings.proxyPortPlaceholder}"
+                         LostFocus="OnProxyFieldLostFocus" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                <Button Content="{loc:Tr settings.proxyDone}" Click="OnDoneClick" IsDefault="True" />
+            </StackPanel>
+        </StackPanel>
+
+        <controls:ToastHost />
+    </Grid>
+</Window>

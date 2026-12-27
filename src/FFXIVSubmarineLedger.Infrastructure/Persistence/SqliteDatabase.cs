@@ -53,6 +53,10 @@ public sealed class SqliteDatabase
         EnsureColumn(connection, "characters", "house_district", "TEXT NOT NULL DEFAULT ''");
         EnsureColumn(connection, "characters", "house_ward", "INTEGER NOT NULL DEFAULT 0");
         EnsureColumn(connection, "characters", "house_plot", "INTEGER NOT NULL DEFAULT 0");
+        EnsureColumn(connection, "characters", "apartment_name", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "characters", "apartment_district", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "characters", "apartment_ward", "INTEGER NOT NULL DEFAULT 0");
+        EnsureColumn(connection, "characters", "apartment_room", "INTEGER NOT NULL DEFAULT 0");
     }
 
     private static void EnsureColumn(SqliteConnection connection, string table, string column, string definition)
@@ -84,7 +88,11 @@ public sealed class SqliteDatabase
             house_name        TEXT NOT NULL DEFAULT '',
             house_district    TEXT NOT NULL DEFAULT '',
             house_ward        INTEGER NOT NULL DEFAULT 0,
-            house_plot        INTEGER NOT NULL DEFAULT 0
+            house_plot        INTEGER NOT NULL DEFAULT 0,
+            apartment_name    TEXT NOT NULL DEFAULT '',
+            apartment_district TEXT NOT NULL DEFAULT '',
+            apartment_ward    INTEGER NOT NULL DEFAULT 0,
+            apartment_room    INTEGER NOT NULL DEFAULT 0
         );
 
         CREATE TABLE IF NOT EXISTS free_companies (

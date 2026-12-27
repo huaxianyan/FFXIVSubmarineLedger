@@ -1,7 +1,7 @@
 using Avalonia;
-using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Input;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Interactivity;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
 
 namespace FFXIVSubmarineLedger.Desktop.Views;
@@ -10,9 +10,17 @@ public partial class SettingsPageView : UserControl
 {
     public SettingsPageView() => InitializeComponent();
 
-    /// <summary>Save proxy fields on lost focus, not per keystroke, to avoid a DB write per character.</summary>
-    private void OnProxyFieldLostFocus(object? sender, FocusChangedEventArgs e) =>
-        (DataContext as SettingsPageViewModel)?.SaveUpdateOptions();
+    private void OnProxySettingsClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not SettingsPageViewModel viewModel)
+            return;
+
+        ProxySettingsWindow dialog = new() { DataContext = viewModel };
+        if (TopLevel.GetTopLevel(this) is Window owner)
+            _ = dialog.ShowDialog(owner);
+        else
+            dialog.Show();
+    }
 
     protected override void OnDataContextChanged(EventArgs e)
     {

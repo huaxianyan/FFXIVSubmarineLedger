@@ -75,7 +75,8 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         command.CommandText =
             """
             SELECT id, name, world, is_active, created_at,
-                   free_company_name, house_name, house_district, house_ward, house_plot
+                   free_company_name, house_name, house_district, house_ward, house_plot,
+                   apartment_name, apartment_district, apartment_ward, apartment_room
               FROM characters
              ORDER BY created_at, name;
             """;
@@ -94,7 +95,11 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
                 reader.GetString(6),
                 reader.GetString(7),
                 (int)reader.GetInt64(8),
-                (int)reader.GetInt64(9)));
+                (int)reader.GetInt64(9),
+                reader.GetString(10),
+                reader.GetString(11),
+                (int)reader.GetInt64(12),
+                (int)reader.GetInt64(13)));
         }
 
         return result;
@@ -216,9 +221,11 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         command.CommandText =
             """
             INSERT INTO characters (id, name, world, is_active, created_at,
-                                    free_company_name, house_name, house_district, house_ward, house_plot)
+                                    free_company_name, house_name, house_district, house_ward, house_plot,
+                                    apartment_name, apartment_district, apartment_ward, apartment_room)
             VALUES ($id, $name, $world, $active, $created,
-                    $freeCompany, $houseName, $district, $ward, $plot);
+                    $freeCompany, $houseName, $district, $ward, $plot,
+                    $apartmentName, $apartmentDistrict, $apartmentWard, $apartmentRoom);
             """;
         command.Parameters.AddWithValue("$id", character.Id.ToString());
         command.Parameters.AddWithValue("$name", character.Name);
@@ -230,6 +237,10 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         command.Parameters.AddWithValue("$district", character.HouseDistrict ?? string.Empty);
         command.Parameters.AddWithValue("$ward", character.HouseWard ?? 0);
         command.Parameters.AddWithValue("$plot", character.HousePlot ?? 0);
+        command.Parameters.AddWithValue("$apartmentName", character.ApartmentName ?? string.Empty);
+        command.Parameters.AddWithValue("$apartmentDistrict", character.ApartmentDistrict ?? string.Empty);
+        command.Parameters.AddWithValue("$apartmentWard", character.ApartmentWard ?? 0);
+        command.Parameters.AddWithValue("$apartmentRoom", character.ApartmentRoom ?? 0);
         command.ExecuteNonQuery();
     }
 

@@ -44,11 +44,29 @@ public sealed partial class CharacterManagerViewModel(
     [ObservableProperty]
     private string _newHousePlot = HouseProfileOptions.UnsetCount;
 
+    /// <summary>Optional profile fields stay collapsed until the user opens them.</summary>
+    [ObservableProperty]
+    private bool _isAddProfileExpanded;
+
+    [ObservableProperty]
+    private string _newApartmentName = string.Empty;
+
+    [ObservableProperty]
+    private string _newApartmentDistrict = HouseProfileOptions.UnsetDistrict;
+
+    [ObservableProperty]
+    private string _newApartmentWard = HouseProfileOptions.UnsetCount;
+
+    [ObservableProperty]
+    private string _newApartmentRoom = HouseProfileOptions.UnsetCount;
+
     public IReadOnlyList<HouseOption> DistrictOptions => HouseProfileOptions.Districts();
 
     public IReadOnlyList<HouseOption> WardOptions => HouseProfileOptions.Wards();
 
     public IReadOnlyList<HouseOption> PlotOptions => HouseProfileOptions.Plots();
+
+    public IReadOnlyList<HouseOption> RoomOptions => HouseProfileOptions.Rooms();
 
     /// <summary>
     /// Optionally fill in the 4 submarine names when adding a character.
@@ -124,10 +142,14 @@ public sealed partial class CharacterManagerViewModel(
         OnPropertyChanged(nameof(DistrictOptions));
         OnPropertyChanged(nameof(WardOptions));
         OnPropertyChanged(nameof(PlotOptions));
+        OnPropertyChanged(nameof(RoomOptions));
 
         foreach (CharacterRowViewModel row in Rows)
             row.Relocalize();
     }
+
+    [RelayCommand]
+    private void ToggleAddProfile() => IsAddProfileExpanded = !IsAddProfileExpanded;
 
     [RelayCommand]
     private async Task AddAsync()
@@ -143,7 +165,11 @@ public sealed partial class CharacterManagerViewModel(
                         NewHouseName,
                         NewHouseDistrict,
                         ParseCount(NewHouseWard),
-                        ParseCount(NewHousePlot)))
+                        ParseCount(NewHousePlot),
+                        NewApartmentName,
+                        NewApartmentDistrict,
+                        ParseCount(NewApartmentWard),
+                        ParseCount(NewApartmentRoom)))
                 .ConfigureAwait(true);
 
             NewName = string.Empty;
@@ -153,6 +179,11 @@ public sealed partial class CharacterManagerViewModel(
             NewHouseDistrict = HouseProfileOptions.UnsetDistrict;
             NewHouseWard = HouseProfileOptions.UnsetCount;
             NewHousePlot = HouseProfileOptions.UnsetCount;
+            NewApartmentName = string.Empty;
+            NewApartmentDistrict = HouseProfileOptions.UnsetDistrict;
+            NewApartmentWard = HouseProfileOptions.UnsetCount;
+            NewApartmentRoom = HouseProfileOptions.UnsetCount;
+            IsAddProfileExpanded = false;
             ResetNewSubmarines();
             StatusMessage = Loc.Get("characters.added");
             await LoadAsync().ConfigureAwait(true);

@@ -11,7 +11,12 @@ public sealed record BackupCharacter(
     string? HouseName = null,
     string? HouseDistrict = null,
     int? HouseWard = null,
-    int? HousePlot = null);
+    int? HousePlot = null,
+    /// <remarks>Old backups lack the apartment fields; missing values mean not filled in.</remarks>
+    string? ApartmentName = null,
+    string? ApartmentDistrict = null,
+    int? ApartmentWard = null,
+    int? ApartmentRoom = null);
 
 public sealed record BackupFreeCompany(
     Guid Id,

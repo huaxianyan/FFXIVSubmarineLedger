@@ -53,6 +53,10 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [ObservableProperty]
     private bool _isEditing;
 
+    /// <summary>Optional profile fields stay collapsed until the user opens them; reset on every edit.</summary>
+    [ObservableProperty]
+    private bool _isProfileExpanded;
+
     [ObservableProperty]
     private string _editName = model.Name;
 
@@ -75,11 +79,64 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [ObservableProperty]
     private string _editHousePlot = model.HousePlot.ToString(CultureInfo.InvariantCulture);
 
+    [ObservableProperty]
+    private string _editApartmentName = model.ApartmentName;
+
+    [ObservableProperty]
+    private string _editApartmentDistrict = model.ApartmentDistrict;
+
+    [ObservableProperty]
+    private string _editApartmentWard = model.ApartmentWard.ToString(CultureInfo.InvariantCulture);
+
+    [ObservableProperty]
+    private string _editApartmentRoom = model.ApartmentRoom.ToString(CultureInfo.InvariantCulture);
+
     public IReadOnlyList<HouseOption> DistrictOptions => HouseProfileOptions.Districts();
 
     public IReadOnlyList<HouseOption> WardOptions => HouseProfileOptions.Wards();
 
     public IReadOnlyList<HouseOption> PlotOptions => HouseProfileOptions.Plots();
+
+    public IReadOnlyList<HouseOption> RoomOptions => HouseProfileOptions.Rooms();
+
+    public string FreeCompanyLabel => NonEmpty(model.FreeCompanyName) ?? UnsetLabel;
+
+    public string HouseLabel => GroupLabel(model.HouseName, LocationLabel(model.HouseDistrict, model.HouseWard, model.HousePlot));
+
+    public string ApartmentLabel => GroupLabel(model.ApartmentName, LocationLabel(model.ApartmentDistrict, model.ApartmentWard, model.ApartmentRoom, "characters.roomFormat"));
+
+    public int ProfileGroupCount =>
+        (NonEmpty(model.FreeCompanyName) is null ? 0 : 1)
+        + (HasHouse ? 1 : 0)
+        + (HasApartment ? 1 : 0);
+
+    public string ProfileCountLabel => ProfileGroupCount == 0
+        ? Loc.Get("characters.profileUnfilled")
+        : Loc.Format("characters.profileFilledCount", ProfileGroupCount);
+
+    private bool HasHouse =>
+        NonEmpty(model.HouseName) is not null
+        || NonEmpty(model.HouseDistrict) is not null
+        || model.HouseWard > 0
+        || model.HousePlot > 0;
+
+    private bool HasApartment =>
+        NonEmpty(model.ApartmentName) is not null
+        || NonEmpty(model.ApartmentDistrict) is not null
+        || model.ApartmentWard > 0
+        || model.ApartmentRoom > 0;
+
+    private static string UnsetLabel => Loc.Get("characters.profileUnfilled");
+
+    private string GroupLabel(string? name, string location)
+    {
+        List<string> parts = [];
+        if (NonEmpty(name) is { } trimmedName)
+            parts.Add(trimmedName);
+        if (location.Length > 0)
+            parts.Add(location);
+        return parts.Count == 0 ? UnsetLabel : string.Join(" · ", parts);
+    }
 
     /// <summary>One line of optional details under the world; empty when nothing was filled in.</summary>
     public string DetailsLabel
@@ -88,37 +145,38 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         {
             List<string> parts = [];
 
-            if (!string.IsNullOrWhiteSpace(model.FreeCompanyName))
-                parts.Add(model.FreeCompanyName);
-            if (!string.IsNullOrWhiteSpace(model.HouseName))
-                parts.Add(model.HouseName);
+            if (NonEmpty(model.FreeCompanyName) is { } freeCompany)
+                parts.Add(freeCompany);
+            if (HasHouse)
+                parts.Add(HouseLabel);
+            if (HasApartment)
+                parts.Add(ApartmentLabel);
 
-            string location = LocationLabel();
-            if (location.Length > 0)
-                parts.Add(location);
-
-            return string.Join("  ·  ", parts);
+            return string.Join(" · ", parts);
         }
     }
 
     public bool HasDetails => DetailsLabel.Length > 0;
 
-    private string LocationLabel()
+    private string LocationLabel(string district, int ward, int number, string numberFormat = "characters.plotFormat")
     {
         List<string> parts = [];
 
-        HouseOption? district = HouseProfileOptions.Districts()
-            .FirstOrDefault(option => option.Value.Length > 0 && option.Value == model.HouseDistrict);
-        if (district is not null)
-            parts.Add(district.Label);
+        HouseOption? districtOption = HouseProfileOptions.Districts()
+            .FirstOrDefault(option => option.Value.Length > 0 && option.Value == district);
+        if (districtOption is not null)
+            parts.Add(districtOption.Label);
 
-        if (model.HouseWard > 0)
-            parts.Add(Loc.Format("characters.wardFormat", model.HouseWard));
-        if (model.HousePlot > 0)
-            parts.Add(Loc.Format("characters.plotFormat", model.HousePlot));
+        if (ward > 0)
+            parts.Add(Loc.Format("characters.wardFormat", ward));
+        if (number > 0)
+            parts.Add(Loc.Format(numberFormat, number));
 
         return string.Join(" ", parts);
     }
+
+    private static string? NonEmpty(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     /// <summary>Profile values as typed; parsing happens here so the view model never sees invalid text.</summary>
     public CharacterProfile ToProfile() => new(
@@ -126,7 +184,11 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         EditHouseName,
         EditHouseDistrict,
         ParseCount(EditHouseWard),
-        ParseCount(EditHousePlot));
+        ParseCount(EditHousePlot),
+        EditApartmentName,
+        EditApartmentDistrict,
+        ParseCount(EditApartmentWard),
+        ParseCount(EditApartmentRoom));
 
     private static int ParseCount(string? text) =>
         int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) && value > 0 ? value : 0;
@@ -145,10 +207,16 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         OnPropertyChanged(nameof(WorldLabel));
         OnPropertyChanged(nameof(DetailsLabel));
         OnPropertyChanged(nameof(HasDetails));
+        OnPropertyChanged(nameof(FreeCompanyLabel));
+        OnPropertyChanged(nameof(HouseLabel));
+        OnPropertyChanged(nameof(ApartmentLabel));
+        OnPropertyChanged(nameof(ProfileGroupCount));
+        OnPropertyChanged(nameof(ProfileCountLabel));
 
         OnPropertyChanged(nameof(DistrictOptions));
         OnPropertyChanged(nameof(WardOptions));
         OnPropertyChanged(nameof(PlotOptions));
+        OnPropertyChanged(nameof(RoomOptions));
 
         foreach (SubmarineSlotViewModel slot in Slots)
             slot.Relocalize();
@@ -174,6 +242,11 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         EditHouseDistrict = model.HouseDistrict;
         EditHouseWard = model.HouseWard.ToString(CultureInfo.InvariantCulture);
         EditHousePlot = model.HousePlot.ToString(CultureInfo.InvariantCulture);
+        EditApartmentName = model.ApartmentName;
+        EditApartmentDistrict = model.ApartmentDistrict;
+        EditApartmentWard = model.ApartmentWard.ToString(CultureInfo.InvariantCulture);
+        EditApartmentRoom = model.ApartmentRoom.ToString(CultureInfo.InvariantCulture);
+        IsProfileExpanded = false;
 
         Slots.Clear();
 
@@ -212,6 +285,9 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [RelayCommand]
     private void StartEdit() => BeginEdit();
 
+    [RelayCommand]
+    private void ToggleProfile() => IsProfileExpanded = !IsProfileExpanded;
+
     /// <summary>Whether editing deleted a submarine: an existing slot's name was cleared and saving removes it.</summary>
     public bool WillDeleteSubmarines()
     {
@@ -236,6 +312,11 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         EditHouseDistrict = model.HouseDistrict;
         EditHouseWard = model.HouseWard.ToString(CultureInfo.InvariantCulture);
         EditHousePlot = model.HousePlot.ToString(CultureInfo.InvariantCulture);
+        EditApartmentName = model.ApartmentName;
+        EditApartmentDistrict = model.ApartmentDistrict;
+        EditApartmentWard = model.ApartmentWard.ToString(CultureInfo.InvariantCulture);
+        EditApartmentRoom = model.ApartmentRoom.ToString(CultureInfo.InvariantCulture);
+        IsProfileExpanded = false;
         Slots.Clear();
         IsEditing = false;
     }

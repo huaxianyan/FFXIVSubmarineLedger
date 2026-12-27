@@ -28,5 +28,17 @@ public sealed class Character
     /// <summary>1-60, 0 means not filled in.</summary>
     public int HousePlot { get; set; }
 
+    /// <summary>Optional apartment label; blank means not filled in.</summary>
+    public string ApartmentName { get; set; } = string.Empty;
+
+    /// <summary>One of <see cref="HouseDistricts" />, or empty.</summary>
+    public string ApartmentDistrict { get; set; } = string.Empty;
+
+    /// <summary>1-30, 0 means not filled in.</summary>
+    public int ApartmentWard { get; set; }
+
+    /// <summary>1-90, 0 means not filled in.</summary>
+    public int ApartmentRoom { get; set; }
+
     public string DisplayName => string.IsNullOrWhiteSpace(World) ? Name : $"{Name} @ {World}";
 }

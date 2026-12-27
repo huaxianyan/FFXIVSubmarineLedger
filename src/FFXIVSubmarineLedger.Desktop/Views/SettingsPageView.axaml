@@ -77,70 +77,27 @@
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
                                Text="{loc:Tr settings.updateHint}" />
                     <TextBlock FontSize="12" Opacity="0.75" Text="{Binding CurrentVersionLabel}" />
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Button Content="{loc:Tr settings.checkNow}" Command="{Binding CheckNowCommand}" />
-                        <Button Content="{loc:Tr settings.openRelease}" Command="{Binding OpenReleaseCommand}"
-                                IsVisible="{Binding HasRelease}" />
-                        <Button Content="{loc:Tr settings.installUpdate}"
-                                Command="{Binding InstallUpdateCommand}"
-                                IsVisible="{Binding CanInstallUpdate}"
-                                IsEnabled="{Binding !InstallingUpdate}" />
-                        <CheckBox Content="{loc:Tr settings.autoCheck}" IsChecked="{Binding CheckForUpdates}"
-                                  VerticalAlignment="Center" />
-                    </StackPanel>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Content="{loc:Tr settings.checkNow}" Command="{Binding CheckNowCommand}" />
+                            <CheckBox Content="{loc:Tr settings.autoCheck}" IsChecked="{Binding CheckForUpdates}"
+                                      VerticalAlignment="Center" />
+                            <Button Content="{loc:Tr settings.openRelease}" Command="{Binding OpenReleaseCommand}"
+                                    IsVisible="{Binding HasRelease}" />
+                            <Button Content="{loc:Tr settings.installUpdate}"
+                                    Command="{Binding InstallUpdateCommand}"
+                                    IsVisible="{Binding CanInstallUpdate}"
+                                    IsEnabled="{Binding !InstallingUpdate}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="link" Content="{loc:Tr settings.proxyEntry}"
+                                Click="OnProxySettingsClick" />
+                    </Grid>
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
                                IsVisible="{Binding HasUpdateStatus}"
                                Text="{Binding UpdateStatusLabel}" />
                     <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
                                IsVisible="{Binding HasInstallProgress}"
                                Text="{Binding InstallProgress}" />
-                </StackPanel>
-            </Border>
-
-            <Border Padding="18" CornerRadius="4" BorderThickness="1"
-                    BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}">
-                <StackPanel Spacing="10">
-                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{loc:Tr settings.proxyTitle}" />
-                    <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap"
-                               Text="{loc:Tr settings.proxyHint}" />
-                    <ComboBox FontSize="12" MinWidth="170" HorizontalAlignment="Left"
-                              ItemsSource="{Binding ProxyOptions}"
-                              SelectedItem="{Binding SelectedProxy}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ProxyOption">
-                                <TextBlock FontSize="12" Text="{Binding Label}" />
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-
-                    <!-- Split fields; the user never types a URL scheme. -->
-                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding CanEditProxy}">
-                        <TextBlock FontSize="12" Opacity="0.7" VerticalAlignment="Center"
-                                   Text="{loc:Tr settings.proxyProtocol}" />
-                        <ComboBox FontSize="12" MinWidth="110"
-                                  ItemsSource="{Binding ProtocolOptions}"
-                                  SelectedItem="{Binding SelectedProtocol}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ProtocolOption">
-                                    <TextBlock FontSize="12" Text="{Binding Label}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-
-                        <TextBlock FontSize="12" Opacity="0.7" VerticalAlignment="Center"
-                                   Text="{loc:Tr settings.proxyHost}" />
-                        <TextBox FontSize="12" MinWidth="180"
-                                 Text="{Binding ProxyHost}"
-                                 PlaceholderText="{loc:Tr settings.proxyHostPlaceholder}"
-                                 LostFocus="OnProxyFieldLostFocus" />
-
-                        <TextBlock FontSize="12" Opacity="0.7" VerticalAlignment="Center"
-                                   Text="{loc:Tr settings.proxyPort}" />
-                        <TextBox FontSize="12" Width="80"
-                                 Text="{Binding ProxyPort}"
-                                 PlaceholderText="{loc:Tr settings.proxyPortPlaceholder}"
-                                 LostFocus="OnProxyFieldLostFocus" />
-                    </StackPanel>
                 </StackPanel>
             </Border>
 

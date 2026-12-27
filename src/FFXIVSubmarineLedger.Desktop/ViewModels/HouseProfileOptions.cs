@@ -45,4 +45,13 @@ public static class HouseProfileOptions
                 number.ToString(CultureInfo.InvariantCulture),
                 Loc.Format("characters.plotFormat", number))),
     ];
+
+    public static IReadOnlyList<HouseOption> Rooms() =>
+    [
+        new HouseOption(UnsetCount, Loc.Get("characters.unset")),
+        .. Enumerable.Range(1, HouseDistricts.MaxRoom)
+            .Select(number => new HouseOption(
+                number.ToString(CultureInfo.InvariantCulture),
+                Loc.Format("characters.roomFormat", number))),
+    ];
 }

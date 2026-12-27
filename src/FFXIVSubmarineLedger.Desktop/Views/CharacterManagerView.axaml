@@ -9,6 +9,30 @@
         <Style Selector="Border.subOff">
             <Setter Property="Opacity" Value="0.45" />
         </Style>
+        <Style Selector="Button.profileBar">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+        </Style>
+        <Style Selector="Button.profileBar /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="3" />
+        </Style>
+        <Style Selector="Button.profileBar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+        </Style>
+        <Style Selector="Button.profileBar:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+        </Style>
     </UserControl.Styles>
 
     <Grid>
@@ -30,43 +54,6 @@
                                 Command="{Binding AddCommand}" />
                     </Grid>
 
-                    <Grid ColumnDefinitions="1.3*,1.3*,1.2*,1*,1*" ColumnSpacing="8">
-                        <TextBox PlaceholderText="{loc:Tr characters.freeCompanyPlaceholder}"
-                                 Text="{Binding NewFreeCompanyName}" />
-                        <TextBox Grid.Column="1" PlaceholderText="{loc:Tr characters.houseNamePlaceholder}"
-                                 Text="{Binding NewHouseName}" />
-                        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" FontSize="12"
-                                  ItemsSource="{Binding DistrictOptions}"
-                                  SelectedValue="{Binding NewHouseDistrict}"
-                                  SelectedValueBinding="{Binding Value}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:HouseOption">
-                                    <TextBlock FontSize="12" Text="{Binding Label}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" FontSize="12"
-                                  ItemsSource="{Binding WardOptions}"
-                                  SelectedValue="{Binding NewHouseWard}"
-                                  SelectedValueBinding="{Binding Value}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:HouseOption">
-                                    <TextBlock FontSize="12" Text="{Binding Label}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        <ComboBox Grid.Column="4" HorizontalAlignment="Stretch" FontSize="12"
-                                  ItemsSource="{Binding PlotOptions}"
-                                  SelectedValue="{Binding NewHousePlot}"
-                                  SelectedValueBinding="{Binding Value}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:HouseOption">
-                                    <TextBlock FontSize="12" Text="{Binding Label}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </Grid>
-
                     <ItemsControl ItemsSource="{Binding NewSubmarines}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -81,6 +68,120 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+
+                    <Button Classes="profileBar" Command="{Binding ToggleAddProfileCommand}"
+                            IsVisible="{Binding !IsAddProfileExpanded}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <TextBlock FontSize="12" Text="{loc:Tr characters.profileTitle}" />
+                            <TextBlock Grid.Column="1" FontSize="11" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       Text="{loc:Tr characters.profileCollapsedSummary}" />
+                            <TextBlock Grid.Column="2" FontSize="12" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       Text="{loc:Tr characters.profileExpand}" />
+                        </Grid>
+                    </Button>
+
+                    <Border Padding="10,8" CornerRadius="3" BorderThickness="1"
+                            BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardSoftBrush}"
+                            IsVisible="{Binding IsAddProfileExpanded}">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock FontSize="12" FontWeight="SemiBold" Text="{loc:Tr characters.profileTitle}" />
+                                <Button Grid.Column="1" Classes="link" Height="24" Padding="6,0"
+                                        Content="{loc:Tr characters.profileCollapse}" Command="{Binding ToggleAddProfileCommand}" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           Text="{loc:Tr characters.profileFreeCompany}" />
+                                <TextBox Grid.Column="1" PlaceholderText="{loc:Tr characters.freeCompanyPlaceholder}"
+                                         Text="{Binding NewFreeCompanyName}" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           Text="{loc:Tr characters.profileHouse}" />
+                                <Grid Grid.Column="1" ColumnDefinitions="1.5*,1.2*,1*,1*" ColumnSpacing="8">
+                                    <TextBox PlaceholderText="{loc:Tr characters.houseNamePlaceholder}"
+                                             Text="{Binding NewHouseName}" />
+                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" FontSize="12"
+                                              ItemsSource="{Binding DistrictOptions}"
+                                              SelectedValue="{Binding NewHouseDistrict}"
+                                              SelectedValueBinding="{Binding Value}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                <TextBlock FontSize="12" Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" FontSize="12"
+                                              ItemsSource="{Binding WardOptions}"
+                                              SelectedValue="{Binding NewHouseWard}"
+                                              SelectedValueBinding="{Binding Value}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                <TextBlock FontSize="12" Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" FontSize="12"
+                                              ItemsSource="{Binding PlotOptions}"
+                                              SelectedValue="{Binding NewHousePlot}"
+                                              SelectedValueBinding="{Binding Value}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                <TextBlock FontSize="12" Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           Text="{loc:Tr characters.profileApartment}" />
+                                <Grid Grid.Column="1" ColumnDefinitions="1.5*,1.2*,1*,1*" ColumnSpacing="8">
+                                    <TextBox PlaceholderText="{loc:Tr characters.apartmentNamePlaceholder}"
+                                             Text="{Binding NewApartmentName}" />
+                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" FontSize="12"
+                                              ItemsSource="{Binding DistrictOptions}"
+                                              SelectedValue="{Binding NewApartmentDistrict}"
+                                              SelectedValueBinding="{Binding Value}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                <TextBlock FontSize="12" Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" FontSize="12"
+                                              ItemsSource="{Binding WardOptions}"
+                                              SelectedValue="{Binding NewApartmentWard}"
+                                              SelectedValueBinding="{Binding Value}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                <TextBlock FontSize="12" Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" FontSize="12"
+                                              ItemsSource="{Binding RoomOptions}"
+                                              SelectedValue="{Binding NewApartmentRoom}"
+                                              SelectedValueBinding="{Binding Value}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                <TextBlock FontSize="12" Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
                 </StackPanel>
             </Border>
 
@@ -116,8 +217,6 @@
                                                 VerticalAlignment="Center" IsVisible="{Binding IsInactive}">
                                             <TextBlock FontSize="11" Opacity="0.8" Text="{loc:Tr characters.inactive}" />
                                         </Border>
-                                        <TextBlock FontSize="12" Opacity="0.55" VerticalAlignment="Center"
-                                                   IsVisible="{Binding HasDetails}" Text="{Binding DetailsLabel}" />
                                     </StackPanel>
 
                                     <TextBlock Grid.Row="1" FontSize="12" Opacity="0.65"
@@ -149,43 +248,6 @@
                                                     Command="{Binding CancelEditCommand}" />
                                         </StackPanel>
                                     </Grid>
-
-                                    <Grid ColumnDefinitions="1.3*,1.3*,1.2*,1*,1*" ColumnSpacing="8">
-                                        <TextBox FontSize="13" Text="{Binding EditFreeCompanyName}"
-                                                 PlaceholderText="{loc:Tr characters.freeCompanyPlaceholder}" />
-                                        <TextBox Grid.Column="1" FontSize="13" Text="{Binding EditHouseName}"
-                                                 PlaceholderText="{loc:Tr characters.houseNamePlaceholder}" />
-                                        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" FontSize="13"
-                                                  ItemsSource="{Binding DistrictOptions}"
-                                                  SelectedValue="{Binding EditHouseDistrict}"
-                                                  SelectedValueBinding="{Binding Value}">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:HouseOption">
-                                                    <TextBlock FontSize="13" Text="{Binding Label}" />
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                        <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" FontSize="13"
-                                                  ItemsSource="{Binding WardOptions}"
-                                                  SelectedValue="{Binding EditHouseWard}"
-                                                  SelectedValueBinding="{Binding Value}">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:HouseOption">
-                                                    <TextBlock FontSize="13" Text="{Binding Label}" />
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                        <ComboBox Grid.Column="4" HorizontalAlignment="Stretch" FontSize="13"
-                                                  ItemsSource="{Binding PlotOptions}"
-                                                  SelectedValue="{Binding EditHousePlot}"
-                                                  SelectedValueBinding="{Binding Value}">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:HouseOption">
-                                                    <TextBlock FontSize="13" Text="{Binding Label}" />
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                    </Grid>
                                 </StackPanel>
 
                                 <ItemsControl ItemsSource="{Binding Submarines}" IsVisible="{Binding !IsEditing}">
@@ -213,6 +275,53 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
 
+                                <StackPanel Spacing="8" IsVisible="{Binding !IsEditing}">
+                                    <Button Classes="profileBar" Command="{Binding ToggleProfileCommand}"
+                                            IsVisible="{Binding !IsProfileExpanded}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                            <TextBlock FontSize="12" Text="{loc:Tr characters.profileTitle}" />
+                                            <TextBlock Grid.Column="1" FontSize="11" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       Text="{Binding ProfileCountLabel}" />
+                                            <TextBlock Grid.Column="2" FontSize="12" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource AccentBrush}"
+                                                       Text="{loc:Tr characters.profileExpand}" />
+                                        </Grid>
+                                    </Button>
+                                    <Border Padding="10,8" CornerRadius="3" BorderThickness="1"
+                                            BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardSoftBrush}"
+                                            IsVisible="{Binding IsProfileExpanded}">
+                                        <StackPanel Spacing="6">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock FontSize="12" FontWeight="SemiBold" Text="{loc:Tr characters.profileTitle}" />
+                                                <Button Grid.Column="1" Classes="link" Height="24" Padding="6,0"
+                                                        Content="{loc:Tr characters.profileCollapse}" Command="{Binding ToggleProfileCommand}" />
+                                            </Grid>
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
+                                                           Foreground="{DynamicResource MutedBrush}"
+                                                           Text="{loc:Tr characters.profileFreeCompany}" />
+                                                <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap"
+                                                           Text="{Binding FreeCompanyLabel}" />
+                                            </Grid>
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
+                                                           Foreground="{DynamicResource MutedBrush}"
+                                                           Text="{loc:Tr characters.profileHouse}" />
+                                                <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap"
+                                                           Text="{Binding HouseLabel}" />
+                                            </Grid>
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
+                                                           Foreground="{DynamicResource MutedBrush}"
+                                                           Text="{loc:Tr characters.profileApartment}" />
+                                                <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap"
+                                                           Text="{Binding ApartmentLabel}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
                                 <ItemsControl ItemsSource="{Binding Slots}" IsVisible="{Binding IsEditing}">
 
                                     <ItemsControl.ItemsPanel>
@@ -228,6 +337,120 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
+
+                                <StackPanel Spacing="8" IsVisible="{Binding IsEditing}">
+                                    <Button Classes="profileBar" Command="{Binding ToggleProfileCommand}"
+                                            IsVisible="{Binding !IsProfileExpanded}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                            <TextBlock FontSize="12" Text="{loc:Tr characters.profileTitle}" />
+                                            <TextBlock Grid.Column="1" FontSize="11" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       Text="{loc:Tr characters.profileCollapsedSummary}" />
+                                            <TextBlock Grid.Column="2" FontSize="12" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource AccentBrush}"
+                                                       Text="{loc:Tr characters.profileExpand}" />
+                                        </Grid>
+                                    </Button>
+                                    <Border Padding="10,8" CornerRadius="3" BorderThickness="1"
+                                            BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardSoftBrush}"
+                                            IsVisible="{Binding IsProfileExpanded}">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock FontSize="12" FontWeight="SemiBold" Text="{loc:Tr characters.profileTitle}" />
+                                                <Button Grid.Column="1" Classes="link" Height="24" Padding="6,0"
+                                                        Content="{loc:Tr characters.profileCollapse}" Command="{Binding ToggleProfileCommand}" />
+                                            </Grid>
+
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
+                                                           Foreground="{DynamicResource MutedBrush}"
+                                                           Text="{loc:Tr characters.profileFreeCompany}" />
+                                                <TextBox Grid.Column="1" FontSize="13" Text="{Binding EditFreeCompanyName}"
+                                                         PlaceholderText="{loc:Tr characters.freeCompanyPlaceholder}" />
+                                            </Grid>
+
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
+                                                           Foreground="{DynamicResource MutedBrush}"
+                                                           Text="{loc:Tr characters.profileHouse}" />
+                                                <Grid Grid.Column="1" ColumnDefinitions="1.5*,1.2*,1*,1*" ColumnSpacing="8">
+                                                    <TextBox FontSize="13" Text="{Binding EditHouseName}"
+                                                             PlaceholderText="{loc:Tr characters.houseNamePlaceholder}" />
+                                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" FontSize="13"
+                                                              ItemsSource="{Binding DistrictOptions}"
+                                                              SelectedValue="{Binding EditHouseDistrict}"
+                                                              SelectedValueBinding="{Binding Value}">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                                <TextBlock FontSize="13" Text="{Binding Label}" />
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" FontSize="13"
+                                                              ItemsSource="{Binding WardOptions}"
+                                                              SelectedValue="{Binding EditHouseWard}"
+                                                              SelectedValueBinding="{Binding Value}">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                                <TextBlock FontSize="13" Text="{Binding Label}" />
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" FontSize="13"
+                                                              ItemsSource="{Binding PlotOptions}"
+                                                              SelectedValue="{Binding EditHousePlot}"
+                                                              SelectedValueBinding="{Binding Value}">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                                <TextBlock FontSize="13" Text="{Binding Label}" />
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                </Grid>
+                                            </Grid>
+
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
+                                                           Foreground="{DynamicResource MutedBrush}"
+                                                           Text="{loc:Tr characters.profileApartment}" />
+                                                <Grid Grid.Column="1" ColumnDefinitions="1.5*,1.2*,1*,1*" ColumnSpacing="8">
+                                                    <TextBox FontSize="13" Text="{Binding EditApartmentName}"
+                                                             PlaceholderText="{loc:Tr characters.apartmentNamePlaceholder}" />
+                                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" FontSize="13"
+                                                              ItemsSource="{Binding DistrictOptions}"
+                                                              SelectedValue="{Binding EditApartmentDistrict}"
+                                                              SelectedValueBinding="{Binding Value}">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                                <TextBlock FontSize="13" Text="{Binding Label}" />
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" FontSize="13"
+                                                              ItemsSource="{Binding WardOptions}"
+                                                              SelectedValue="{Binding EditApartmentWard}"
+                                                              SelectedValueBinding="{Binding Value}">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                                <TextBlock FontSize="13" Text="{Binding Label}" />
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" FontSize="13"
+                                                              ItemsSource="{Binding RoomOptions}"
+                                                              SelectedValue="{Binding EditApartmentRoom}"
+                                                              SelectedValueBinding="{Binding Value}">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:HouseOption">
+                                                                <TextBlock FontSize="13" Text="{Binding Label}" />
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                </Grid>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
                     </DataTemplate>

@@ -48,7 +48,8 @@ public sealed class RosterEditorTests
             "Tiina Branford",
             "Titan",
             [],
-            new CharacterProfile(" 拂晓 ", " 海边小屋 ", HouseDistricts.Mist, 12, 24));
+            new CharacterProfile(" 拂晓 ", " 海边小屋 ", HouseDistricts.Mist, 12, 24,
+                " 海雾公寓 ", HouseDistricts.Mist, 12, 34));
 
         Character saved = characters.Items.Single();
         Assert.Equal("拂晓", saved.FreeCompanyName);
@@ -56,6 +57,10 @@ public sealed class RosterEditorTests
         Assert.Equal(HouseDistricts.Mist, saved.HouseDistrict);
         Assert.Equal(12, saved.HouseWard);
         Assert.Equal(24, saved.HousePlot);
+        Assert.Equal("海雾公寓", saved.ApartmentName);
+        Assert.Equal(HouseDistricts.Mist, saved.ApartmentDistrict);
+        Assert.Equal(12, saved.ApartmentWard);
+        Assert.Equal(34, saved.ApartmentRoom);
     }
 
     [Fact]
@@ -82,6 +87,25 @@ public sealed class RosterEditorTests
                 "Titan",
                 [],
                 new CharacterProfile("x", "y", entry[0], int.Parse(entry[1]), int.Parse(entry[2]))));
+        }
+
+        string[][] invalidApartment =
+        [
+            ["moon", "0", "0"],
+            [HouseDistricts.Mist, "31", "0"],
+            [HouseDistricts.Mist, "0", "91"],
+            [HouseDistricts.Mist, "-1", "0"],
+        ];
+
+        foreach (string[] entry in invalidApartment)
+        {
+            await Assert.ThrowsAsync<ValidationException>(() => editor.SaveAsync(
+                character.Id,
+                "Tiina Branford",
+                "Titan",
+                [],
+                new CharacterProfile("x", "y", HouseDistricts.Mist, 0, 0,
+                    "公寓", entry[0], int.Parse(entry[1]), int.Parse(entry[2]))));
         }
 
         Assert.Equal(0, characters.Updates);
@@ -499,6 +523,10 @@ public sealed class RosterEditorTests
                     stored.HouseDistrict = character.HouseDistrict;
                     stored.HouseWard = character.HouseWard;
                     stored.HousePlot = character.HousePlot;
+                    stored.ApartmentName = character.ApartmentName;
+                    stored.ApartmentDistrict = character.ApartmentDistrict;
+                    stored.ApartmentWard = character.ApartmentWard;
+                    stored.ApartmentRoom = character.ApartmentRoom;
                     Characters!.MarkUpdated();
                 }
 
