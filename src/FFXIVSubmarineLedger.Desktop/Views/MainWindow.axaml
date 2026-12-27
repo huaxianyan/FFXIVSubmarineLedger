@@ -58,33 +58,7 @@
             <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
             <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
         </Style>
-        <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
-        </Style>
-        <Style Selector="Button.icon /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource FieldBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-        </Style>
-        <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
-        </Style>
-        <Style Selector="Button.icon.active /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-        </Style>
+
     </Window.Styles>
 
     <Grid RowDefinitions="36,*">

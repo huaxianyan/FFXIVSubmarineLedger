@@ -50,8 +50,9 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid Height="36" Background="{StaticResource PaperBrush}">
-        <Grid ColumnDefinitions="Auto,*,Auto" PointerPressed="OnBarPointerPressed">
+    <Grid Height="36" Background="{StaticResource PaperBrush}"
+          PointerPressed="OnBarPointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto">
             <Image Grid.Column="0" Source="/Assets/app.png" Width="16" Height="16"
                    Margin="12,0,8,0" VerticalAlignment="Center" />
             <TextBlock x:Name="TitleText" Grid.Column="1" VerticalAlignment="Center"

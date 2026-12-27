@@ -102,9 +102,8 @@
                                                                TextAlignment="Right"
                                                                Text="{Binding SubtotalLabel}" />
 
-                                                    <Button Grid.Column="4" Content="×"
-                                                            Padding="4,0" FontSize="13"
-                                                            VerticalAlignment="Center"
+                                                    <Button Grid.Column="4" Classes="icon danger" Content="×"
+                                                            FontSize="14" VerticalAlignment="Center"
                                                             Command="{Binding RemoveCommand}" />
                                                 </Grid>
                                             </DataTemplate>
@@ -115,8 +114,7 @@
                                                IsVisible="{Binding IsEmpty}"
                                                Text="{loc:Tr manual.noItems}" />
 
-                                    <Button HorizontalAlignment="Left" Padding="10,2" FontSize="12"
-                                            Classes="link"
+                                    <Button HorizontalAlignment="Left" Classes="link"
                                             Content="{loc:Tr manual.addItem}"
                                             Command="{Binding AddRowCommand}" />
                                 </StackPanel>

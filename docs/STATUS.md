@@ -6,6 +6,13 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-047：全面实装控件稿 A「纸面描边」，修标题栏空白区不能拖动（2026-12-27）
+
+- 标题栏：用户确认矢量图标后，反馈空白处不能拖动窗口、双击最大化只在标题文字上有效。根因是 `PointerPressed` 挂在没有背景的内层 `Grid`，只有文字/图标能命中；改成挂在外层带 `PaperBrush` 背景的 `Grid`，并沿视觉父链排除按钮后再拖动/双击。新增 `ShellLayoutTests.TitleBarBlankAreaIsHitTestableAndButtonsStillClick`。
+- 控件按采纳稿 A 全面实装：普通按钮 padding `12,0`、禁用改浅边灰字（不再整体降透明）；新增全局 `Button.danger`（浅红底红边字）、`Button.link`（透明底绿字，用于手动添加「添加道具」）、`Button.icon`（28×28 纸面方钮，`.danger` 红褐图标，用于删除行）；账本删除按钮改 `danger`，账本行加 `Border.row` 悬停浅米。
+- `CheckBox` 换成自定 16×16 圆角 3 松绿方块主题；`NumericUpDown` 换成 28 高纸面模板 + 右侧 24×26 加减小按钮（修 Fluent 默认 32 高 ButtonSpinner 被裁切）；`CalendarDatePicker` 换成纸面字段 + 小下拉箭头 + 自定日历弹层（`CalendarItem` 头部 28×28 方形 ‹ › 按钮、日格 33×26、选中松绿、今天绿框、相邻月灰字）；`ComboBox` 调色板/弹层/选项 hover 与选中统一纸色浅绿；`TextBox` 补禁用与校验失败状态；Toast 文字改 `#F8F5EE`。
+- 渲染探针与测试：Domain 227、Desktop 97 全过；测试版打包到 `artifacts/ui-test` 并冒烟启动。
+
 ## STATUS-046：标题栏图标改 10×10 矢量几何，四版三按钮原型（2026-12-27）
 
 - 用户反馈标题栏按钮难看，根因在图标：原用 `Segoe MDL2 Assets` 字符（`E921` / `E922` / `E8BB`），字号 10 加奇数高 35 按钮导致线条不匀、偏半像素。改为与 Windows Terminal / Win11 一致的 10×10 矢量 `Path`（1px 线宽、Flat 端点、Miter 拐角、像素对齐），按钮满 36 高，标题栏底线改成叠加 1px `Border` 不占高度；最大化后切还原叠框路径。

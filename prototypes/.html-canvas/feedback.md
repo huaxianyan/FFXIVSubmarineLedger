@@ -58,7 +58,7 @@ shell
 
 shell
 
-## 保留 [keep] · `04-标题栏按钮/A-Win11原生.html`
+## 采纳 [adopt] · `04-标题栏按钮/A-Win11原生.html`
 
 shell
 

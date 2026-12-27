@@ -18,6 +18,9 @@
     },
     "04-标题栏按钮/D-纸面细钮.html": {
       "status": "reject"
+    },
+    "04-标题栏按钮/A-Win11原生.html": {
+      "status": "adopt"
     }
   }
 }

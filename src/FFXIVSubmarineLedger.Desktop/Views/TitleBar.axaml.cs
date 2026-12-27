@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace FFXIVSubmarineLedger.Desktop.Views;
 
@@ -60,6 +61,8 @@ public partial class TitleBar : UserControl
             return;
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
+        if (IsInsideButton(e.Source as Visual))
+            return;
 
         if (e.ClickCount == 2)
         {
@@ -70,6 +73,17 @@ public partial class TitleBar : UserControl
 
         _window.BeginMoveDrag(e);
         e.Handled = true;
+    }
+
+    private static bool IsInsideButton(Visual? source)
+    {
+        for (Visual? current = source; current is not null; current = current.GetVisualParent())
+        {
+            if (current is Button)
+                return true;
+        }
+
+        return false;
     }
 
     private void OnMinimize(object? sender, RoutedEventArgs e)

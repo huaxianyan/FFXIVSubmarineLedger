@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- 暖纸账本配色（浅松绿）：见 docs/ENGINEERING.md -->
+    <!-- 暖纸账本配色（浅松绿）与控件样式（A · 纸面描边）：见 docs/ENGINEERING.md -->
     <SolidColorBrush x:Key="PaperBrush" Color="#F8F5EE" />
     <SolidColorBrush x:Key="SideBrush" Color="#F1ECE1" />
     <SolidColorBrush x:Key="CardBrush" Color="#FCFAF4" />
@@ -11,10 +11,618 @@
     <SolidColorBrush x:Key="InkBrush" Color="#211F1B" />
     <SolidColorBrush x:Key="MutedBrush" Color="#7A7263" />
     <SolidColorBrush x:Key="AccentBrush" Color="#3C7A5E" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#336F55" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#2F6650" />
     <SolidColorBrush x:Key="AccentSoftBrush" Color="#E4EEE7" />
     <SolidColorBrush x:Key="AccentInkBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="TrackBrush" Color="#E7E0D0" />
     <SolidColorBrush x:Key="WarnBrush" Color="#A8621C" />
     <SolidColorBrush x:Key="DangerBrush" Color="#A84A3F" />
     <SolidColorBrush x:Key="DangerSoftBrush" Color="#F3E0DC" />
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#EED4CF" />
+    <SolidColorBrush x:Key="DangerPressedBrush" Color="#E5C4BF" />
+    <SolidColorBrush x:Key="DisabledBorderBrush" Color="#E6DFD2" />
+    <SolidColorBrush x:Key="FaintBrush" Color="#A79E8C" />
+    <SolidColorBrush x:Key="OutOfMonthBrush" Color="#B9B09E" />
+
+    <StreamGeometry x:Key="IconPlus">M4.5,0 H5.5 V4.5 H10 V5.5 H5.5 V10 H4.5 V5.5 H0 V4.5 H4.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconMinus">M0,4.5 H10 V5.5 H0 Z</StreamGeometry>
+
+    <!-- Fluent 主题的基础尺寸与字段资源，统一成 28 高、圆角 3、纸面底与米色描边 -->
+    <CornerRadius x:Key="ControlCornerRadius">3</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">4</CornerRadius>
+    <x:Double x:Key="TextControlThemeMinHeight">28</x:Double>
+    <x:Double x:Key="ComboBoxMinHeight">28</x:Double>
+    <x:Double x:Key="CalendarDatePickerMinHeight">28</x:Double>
+    <x:Double x:Key="CheckBoxMinHeight">20</x:Double>
+    <x:Double x:Key="CalendarDayButtonFontSize">10</x:Double>
+    <x:Double x:Key="CalendarFontSize">12</x:Double>
+    <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+    <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+    <Thickness x:Key="TextControlThemePadding">8,0,8,0</Thickness>
+    <Thickness x:Key="ComboBoxPadding">8,0,0,0</Thickness>
+
+    <SolidColorBrush x:Key="TextControlBackground" Color="#FFFDF8" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#F4EFE4" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFDF8" />
+    <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#F4EFE4" />
+    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#D6CCB9" />
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#D6CCB9" />
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#3C7A5E" />
+    <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#E6DFD2" />
+    <SolidColorBrush x:Key="TextControlForeground" Color="#211F1B" />
+    <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#211F1B" />
+    <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#211F1B" />
+    <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#A79E8C" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#7A7263" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#7A7263" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#7A7263" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundDisabled" Color="#A79E8C" />
+
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#FFFDF8" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#F4EFE4" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#E7E0D0" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#F4EFE4" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="#FFFDF8" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushFocused" Color="#3C7A5E" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#D6CCB9" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#D6CCB9" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#D6CCB9" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="#E6DFD2" />
+    <SolidColorBrush x:Key="ComboBoxForeground" Color="#211F1B" />
+    <SolidColorBrush x:Key="ComboBoxForegroundPointerOver" Color="#211F1B" />
+    <SolidColorBrush x:Key="ComboBoxForegroundPressed" Color="#211F1B" />
+    <SolidColorBrush x:Key="ComboBoxForegroundFocused" Color="#211F1B" />
+    <SolidColorBrush x:Key="ComboBoxForegroundFocusedPressed" Color="#211F1B" />
+    <SolidColorBrush x:Key="ComboBoxForegroundDisabled" Color="#A79E8C" />
+    <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#7A7263" />
+    <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" Color="#7A7263" />
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#7A7263" />
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocused" Color="#3C7A5E" />
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" Color="#3C7A5E" />
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundDisabled" Color="#A79E8C" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FFFDF8" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#D6CCB9" />
+    <Thickness x:Key="ComboBoxDropdownBorderThickness">1</Thickness>
+    <Thickness x:Key="ComboBoxDropdownBorderPadding">4</Thickness>
+    <Thickness x:Key="ComboBoxDropdownContentMargin">0</Thickness>
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#F4EFE4" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#E4EEE7" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#E4EEE7" />
+    <SolidColorBrush x:Key="ComboBoxItemForeground" Color="#211F1B" />
+    <SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver" Color="#211F1B" />
+    <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="#2F6650" />
+    <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="#2F6650" />
+
+    <SolidColorBrush x:Key="CalendarViewBackground" Color="#FFFDF8" />
+    <SolidColorBrush x:Key="CalendarViewBorderBrush" Color="#D6CCB9" />
+    <SolidColorBrush x:Key="CalendarViewForeground" Color="#7A7263" />
+    <SolidColorBrush x:Key="CalendarViewCalendarItemForeground" Color="#211F1B" />
+    <SolidColorBrush x:Key="CalendarViewCalendarItemRevealBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="CalendarViewCalendarItemRevealBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="CalendarViewHoverBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="CalendarViewPressedBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="CalendarViewSelectedBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="CalendarViewSelectedHoverBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="CalendarViewSelectedPressedBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="CalendarViewTodayForeground" Color="#2F6650" />
+    <SolidColorBrush x:Key="CalendarViewOutOfScopeBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="CalendarViewOutOfScopeForeground" Color="#B9B09E" />
+    <SolidColorBrush x:Key="CalendarViewBlackoutForeground" Color="#B9B09E" />
+    <SolidColorBrush x:Key="CalendarViewWeekDayForegroundDisabled" Color="#A79E8C" />
+    <SolidColorBrush x:Key="CalendarViewNavigationButtonBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="CalendarViewNavigationButtonBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="CalendarViewNavigationButtonBorderBrushPointerOver" Color="#D6CCB9" />
+    <SolidColorBrush x:Key="CalendarViewNavigationButtonForegroundPointerOver" Color="#211F1B" />
+    <SolidColorBrush x:Key="CalendarViewNavigationButtonForegroundPressed" Color="#2F6650" />
+
+    <!-- 复选框：16×16、圆角 3、松绿实心方块加白勾 -->
+    <ControlTheme x:Key="LedgerCheckBoxTheme" TargetType="CheckBox">
+        <Setter Property="Padding" Value="6,0,0,0" />
+        <Setter Property="MinHeight" Value="20" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid x:Name="RootGrid" ColumnDefinitions="16,*">
+                    <Border x:Name="Box" Grid.Column="0" Width="16" Height="16" CornerRadius="3"
+                            Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource FieldBorderBrush}"
+                            BorderThickness="1" VerticalAlignment="Center" />
+                    <Path x:Name="CheckGlyph" Grid.Column="0" Width="10" Height="10" Opacity="0"
+                          Stroke="#FFFFFF" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                          Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          Data="M 1.5,5.2 L 4,7.8 L 8.5,2.5" />
+                    <ContentPresenter x:Name="PART_ContentPresenter" Grid.Column="1"
+                                      Margin="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="Left" VerticalAlignment="Center" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:checked /template/ Border#Box">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        </Style>
+        <Style Selector="^:checked /template/ Path#CheckGlyph">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#Box">
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        </Style>
+        <Style Selector="^:checked:pointerover /template/ Border#Box">
+            <Setter Property="Background" Value="{StaticResource AccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#Box">
+            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+        </Style>
+        <Style Selector="^:checked:pressed /template/ Border#Box">
+            <Setter Property="Background" Value="{StaticResource AccentPressedBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentPressedBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#Box">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}" />
+        </Style>
+        <Style Selector="^:checked:disabled /template/ Border#Box">
+            <Setter Property="Background" Value="#B7CBC0" />
+            <Setter Property="BorderBrush" Value="#B7CBC0" />
+        </Style>
+    </ControlTheme>
+
+    <!-- 数字框右侧的加减小按钮：透明底、悬停浅米、10×10 的加减几何 -->
+    <ControlTheme x:Key="LedgerSpinButtonTheme" TargetType="RepeatButton">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="SpinBackground" Background="Transparent" CornerRadius="3">
+                    <ContentPresenter x:Name="SpinContent" Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#SpinBackground">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#SpinBackground">
+            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#SpinBackground">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="LedgerButtonSpinnerTheme" TargetType="ButtonSpinner">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DataValidationErrors>
+                    <DockPanel>
+                        <StackPanel Name="PART_SpinnerPanel" DockPanel.Dock="Right" Orientation="Horizontal"
+                                    FlowDirection="RightToLeft" IsVisible="{TemplateBinding ShowButtonSpinner}">
+                            <RepeatButton Name="PART_IncreaseButton" Theme="{StaticResource LedgerSpinButtonTheme}">
+                                <Path Width="10" Height="10" Stretch="None" Fill="{StaticResource MutedBrush}"
+                                      Data="{StaticResource IconPlus}" />
+                            </RepeatButton>
+                            <RepeatButton Name="PART_DecreaseButton" Theme="{StaticResource LedgerSpinButtonTheme}">
+                                <Path Width="10" Height="10" Stretch="None" Fill="{StaticResource MutedBrush}"
+                                      Data="{StaticResource IconMinus}" />
+                            </RepeatButton>
+                        </StackPanel>
+                        <ContentPresenter Name="PART_ContentPresenter" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Content="{TemplateBinding Content}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </DockPanel>
+                </DataValidationErrors>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:left /template/ StackPanel#PART_SpinnerPanel">
+            <Setter Property="DockPanel.Dock" Value="Left" />
+        </Style>
+    </ControlTheme>
+
+    <!-- 数字框：外层 28 高纸面字段，内部 TextBox 26 高不裁切 -->
+    <ControlTheme x:Key="LedgerNumericUpDownTheme" TargetType="NumericUpDown">
+        <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Padding" Value="8,0,4,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="PlaceholderForeground" Value="{StaticResource MutedBrush}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DataValidationErrors>
+                    <Border x:Name="Background" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <ButtonSpinner Name="PART_Spinner" Theme="{StaticResource LedgerButtonSpinnerTheme}"
+                                       Background="Transparent" BorderThickness="0" BorderBrush="Transparent"
+                                       IsTabStop="False" Padding="0" MinWidth="0" MinHeight="0"
+                                       HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                       AllowSpin="{TemplateBinding AllowSpin}"
+                                       ShowButtonSpinner="{TemplateBinding ShowButtonSpinner}"
+                                       ButtonSpinnerLocation="{TemplateBinding ButtonSpinnerLocation}">
+                            <TextBox Name="PART_TextBox" Height="26" MinHeight="0"
+                                     Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
+                                     Margin="0" Padding="{TemplateBinding Padding}" MinWidth="0"
+                                     FontSize="{TemplateBinding FontSize}"
+                                     Foreground="{TemplateBinding Foreground}"
+                                     PlaceholderText="{TemplateBinding PlaceholderText}"
+                                     PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
+                                     IsReadOnly="{TemplateBinding IsReadOnly}"
+                                     VerticalContentAlignment="Center"
+                                     HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                     Text="{TemplateBinding Text}" TextAlignment="{TemplateBinding TextAlignment}"
+                                     AcceptsReturn="False" TextWrapping="NoWrap"
+                                     InnerLeftContent="{Binding InnerLeftContent, RelativeSource={RelativeSource TemplatedParent}}"
+                                     InnerRightContent="{Binding InnerRightContent, RelativeSource={RelativeSource TemplatedParent}}">
+                                <TextBox.Styles>
+                                    <Style Selector="TextBox#PART_TextBox:focus /template/ Border#PART_BorderElement">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="BorderBrush" Value="Transparent" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                        <Setter Property="BoxShadow" Value="none" />
+                                    </Style>
+                                    <Style Selector="TextBox#PART_TextBox:pointerover /template/ Border#PART_BorderElement">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="BorderBrush" Value="Transparent" />
+                                    </Style>
+                                </TextBox.Styles>
+                            </TextBox>
+                        </ButtonSpinner>
+                    </Border>
+                </DataValidationErrors>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#Background">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+        </Style>
+        <Style Selector="^:focus-within /template/ Border#Background">
+            <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BoxShadow" Value="0 0 0 2 #E4EEE7" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#Background">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}" />
+        </Style>
+        <Style Selector="^:error /template/ Border#Background">
+            <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- 日期框右侧按钮：只画下拉小箭头，热区透明 -->
+    <ControlTheme x:Key="LedgerDatePickerButtonTheme" TargetType="Button">
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="DateButtonBackground" Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#DateButtonBackground">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#DateButtonBackground">
+            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- 日期选择框：纸面 28 高字段，右侧小箭头，弹层为纸面日历 -->
+    <ControlTheme x:Key="LedgerCalendarDatePickerTheme" TargetType="CalendarDatePicker">
+        <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="PlaceholderForeground" Value="{StaticResource MutedBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="8,0,4,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DataValidationErrors>
+                    <Panel x:Name="LayoutRoot" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                        <Border x:Name="Background" CornerRadius="{TemplateBinding CornerRadius}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                Background="{TemplateBinding Background}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Name="PART_TextBox" Grid.Column="0" Height="26" MinHeight="0"
+                                     Foreground="{TemplateBinding Foreground}"
+                                     Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
+                                     CornerRadius="{TemplateBinding CornerRadius}" Margin="0"
+                                     Padding="{TemplateBinding Padding}"
+                                     PlaceholderText="{TemplateBinding PlaceholderText}"
+                                     PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
+                                     UseFloatingPlaceholder="{TemplateBinding UseFloatingPlaceholder}"
+                                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                     VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                     HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}">
+                                <TextBox.Styles>
+                                    <Style Selector="TextBox#PART_TextBox:focus /template/ Border#PART_BorderElement">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="BorderBrush" Value="Transparent" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                        <Setter Property="BoxShadow" Value="none" />
+                                    </Style>
+                                    <Style Selector="TextBox#PART_TextBox:pointerover /template/ Border#PART_BorderElement">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="BorderBrush" Value="Transparent" />
+                                    </Style>
+                                </TextBox.Styles>
+                            </TextBox>
+                            <Button Name="PART_Button" Grid.Column="1" Focusable="False"
+                                    Theme="{StaticResource LedgerDatePickerButtonTheme}">
+                                <Path Width="9" Height="5" Stretch="None"
+                                      Stroke="{StaticResource MutedBrush}" StrokeThickness="1" StrokeLineCap="Flat"
+                                      Data="M 0.5,0.5 L 4.5,4.5 L 8.5,0.5" />
+                            </Button>
+                            <Popup Name="PART_Popup" PlacementTarget="{TemplateBinding}" IsLightDismissEnabled="True">
+                                <Border Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource FieldBorderBrush}"
+                                        BorderThickness="1" CornerRadius="4" Padding="8,6"
+                                        BoxShadow="0 8 24 #211F1B1A">
+                                    <Calendar Name="PART_Calendar"
+                                              FirstDayOfWeek="{TemplateBinding FirstDayOfWeek}"
+                                              IsTodayHighlighted="{TemplateBinding IsTodayHighlighted}"
+                                              SelectedDate="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=SelectedDate, Mode=TwoWay}"
+                                              DisplayDate="{TemplateBinding DisplayDate}"
+                                              DisplayDateStart="{TemplateBinding DisplayDateStart}"
+                                              DisplayDateEnd="{TemplateBinding DisplayDateEnd}" />
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Panel>
+                </DataValidationErrors>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#Background">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+        </Style>
+        <Style Selector="^:focus-within /template/ Border#Background">
+            <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BoxShadow" Value="0 0 0 2 #E4EEE7" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#Background">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}" />
+        </Style>
+        <Style Selector="^:error /template/ Border#Background">
+            <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- 日历日格：33×26、圆角 3、选中实心松绿、今天绿框、相邻月灰字 -->
+    <ControlTheme x:Key="LedgerCalendarDayButtonTheme" TargetType="CalendarDayButton">
+        <Setter Property="MinWidth" Value="33" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="3"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#Root">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#Root">
+            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+        </Style>
+        <Style Selector="^:today /template/ Border#Root">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="^:today /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{StaticResource AccentPressedBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#Root">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="^:selected:pointerover /template/ Border#Root">
+            <Setter Property="Background" Value="{StaticResource AccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
+        </Style>
+        <Style Selector="^:inactive /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{StaticResource OutOfMonthBrush}" />
+        </Style>
+        <Style Selector="^:inactive /template/ Border#Root">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="^:blackout /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{StaticResource OutOfMonthBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- 日历头部按钮与月/年导航：贴近 A 稿的小号方形纸面按钮 -->
+    <ControlTheme x:Key="LedgerCalendarHeaderButtonTheme" TargetType="Button">
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="Left" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="LedgerCalendarNavButtonTheme" TargetType="Button">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="NavBackground" Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#NavBackground">
+            <Setter Property="Background" Value="{StaticResource CardSoftBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#NavBackground">
+            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="LedgerCalendarItemTheme" TargetType="CalendarItem">
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="DayTitleTemplate">
+            <Template x:DataType="x:String">
+                <TextBlock Text="{Binding}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontSize="{StaticResource CalendarDayButtonFontSize}"
+                           Foreground="{StaticResource MutedBrush}" />
+            </Template>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" RowDefinitions="34,*">
+                        <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
+                            <Button Name="PART_HeaderButton" Grid.Column="0"
+                                    Theme="{StaticResource LedgerCalendarHeaderButtonTheme}" />
+                            <Button Name="PART_PreviousButton" Grid.Column="1" Margin="0,0,4,0"
+                                    Theme="{StaticResource LedgerCalendarNavButtonTheme}">
+                                <Path Width="5" Height="9" Stretch="None" Stroke="{StaticResource InkBrush}"
+                                      StrokeThickness="1" StrokeLineCap="Flat"
+                                      Data="M 4.5,0.5 L 0.5,4.5 L 4.5,8.5" />
+                            </Button>
+                            <Button Name="PART_NextButton" Grid.Column="2"
+                                    Theme="{StaticResource LedgerCalendarNavButtonTheme}">
+                                <Path Width="5" Height="9" Stretch="None" Stroke="{StaticResource InkBrush}"
+                                      StrokeThickness="1" StrokeLineCap="Flat"
+                                      Data="M 0.5,0.5 L 4.5,4.5 L 0.5,8.5" />
+                            </Button>
+                        </Grid>
+                        <Border Name="BackgroundLayer" Background="Transparent" Margin="0,34,0,0"
+                                IsVisible="{Binding #PART_MonthView.IsVisible}" Grid.Row="1" />
+                        <Grid Name="PART_MonthView" Grid.Row="1" IsVisible="False">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="22" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                        <Grid Name="PART_YearView" Background="Transparent" Grid.Row="1" IsVisible="False">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
 </ResourceDictionary>

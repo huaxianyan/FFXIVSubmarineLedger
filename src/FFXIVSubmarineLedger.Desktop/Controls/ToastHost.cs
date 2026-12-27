@@ -22,7 +22,7 @@ public sealed class ToastHost : Border
 
     private readonly TextBlock _text = new()
     {
-        Foreground = Brushes.White,
+        Foreground = new SolidColorBrush(Color.Parse("#F8F5EE")),
         FontSize = 12,
         TextWrapping = TextWrapping.Wrap,
         MaxWidth = 520,

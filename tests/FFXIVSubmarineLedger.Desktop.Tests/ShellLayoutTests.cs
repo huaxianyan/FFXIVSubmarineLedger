@@ -1,7 +1,10 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
-using Avalonia.Threading;
+using Avalonia.Input;
 using Avalonia.VisualTree;
+using Avalonia.Threading;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
 using NavigationPage = FFXIVSubmarineLedger.Desktop.ViewModels.NavigationPage;
 using Xunit;
@@ -133,6 +136,37 @@ public sealed class ShellLayoutTests
         Assert.NotNull(window.Icon);
 
         window.Close();
+    }
+
+
+    /// <summary>
+    /// The whole title bar row must hit-test, not just the title glyphs: dragging or double-clicking
+    /// the empty space left of the caption buttons has to move / maximize the window too.
+    /// </summary>
+    [AvaloniaFact]
+    public void TitleBarBlankAreaIsHitTestableAndButtonsStillClick()
+    {
+        (Window window, _) = Show();
+        try
+        {
+            Views.TitleBar bar = window.GetVisualDescendants().OfType<Views.TitleBar>().First();
+            Point blank = bar.TranslatePoint(new Point(bar.Bounds.Width - 150, bar.Bounds.Height / 2), window)!.Value;
+
+            object? hit = window.InputHitTest(blank);
+            Assert.NotNull(hit);
+
+            Button max = bar.GetVisualDescendants().OfType<Button>().First(x => x.Name == "MaxButton");
+            Point center = max.TranslatePoint(new Point(max.Bounds.Width / 2, max.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(center, MouseButton.Left);
+            window.MouseUp(center, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(WindowState.Maximized, window.WindowState);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private static (Window Window, MainWindowViewModel Shell) Show()

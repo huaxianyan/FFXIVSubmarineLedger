@@ -24,7 +24,8 @@
                                   艇名在上、角色在下的两行块；日期、明细、金额、删除各自成列。
                                   金额放最右的固定宽列，别让它挤到删除按钮上。
                                 -->
-                                <Grid Margin="0,6" ColumnDefinitions="94,150,*,130,Auto" ColumnSpacing="14">
+                                <Border Classes="row">
+                                <Grid ColumnDefinitions="94,150,*,130,Auto" ColumnSpacing="14">
                                     <TextBlock FontSize="12" Opacity="0.7" VerticalAlignment="Center"
                                                Text="{Binding DateLabel}" />
 
@@ -54,10 +55,11 @@
                                                    Text="{Binding DetailTotalLabel}" />
                                     </StackPanel>
 
-                                    <Button Grid.Column="4" FontSize="11" VerticalAlignment="Center"
+                                    <Button Grid.Column="4" Classes="danger" FontSize="11" VerticalAlignment="Center"
                                             Content="{loc:Tr ledger.delete}"
                                             Command="{Binding DeleteCommand}" />
                                 </Grid>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
