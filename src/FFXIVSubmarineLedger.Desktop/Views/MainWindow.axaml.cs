@@ -13,6 +13,7 @@ public partial class MainWindow : Window
 
         // The watchdog trusts only this flag, never a window-title search (that misfires with two instances).
         Program.MainWindowVisible = true;
+        WindowChrome.HideFullScreenButtons(this);
     }
 
     public MainWindow()

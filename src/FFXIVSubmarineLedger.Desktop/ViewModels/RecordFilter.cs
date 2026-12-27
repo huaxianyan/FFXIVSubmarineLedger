@@ -69,7 +69,7 @@ public sealed partial class RecordFilter : ObservableObject
     /// <summary>The filter changed; owners recompute their data on it.</summary>
     public event EventHandler? Changed;
 
-    partial void OnSelectedCharacterChanged(FilterOption? value) => RebuildSubmarines(notifyChanged: false);
+    partial void OnSelectedCharacterChanged(FilterOption? value) => RebuildSubmarines(notifyChanged: true);
 
     partial void OnSelectedSubmarineChanged(FilterOption? value)
     {
@@ -112,13 +112,25 @@ public sealed partial class RecordFilter : ObservableObject
         foreach (Character owner in owners)
             CharacterOptions.Add(new FilterOption(owner.Id, owner.DisplayName));
 
-        // Keep the user's current selection; a changed data source must not silently drop it.
-        FilterOption? previous = SelectedCharacter;
-        SelectedCharacter = previous?.Id is { } id && CharacterOptions.Any(x => x.Id == id)
-            ? CharacterOptions.First(x => x.Id == id)
-            : CharacterOptions[0];
+        bool outerSuppressed = _suppressChanged;
+        _suppressChanged = true;
+        try
+        {
+            // Keep the user's current selection; a changed data source must not silently drop it.
+            FilterOption? previous = SelectedCharacter;
+            SelectedCharacter = previous?.Id is { } id && CharacterOptions.Any(x => x.Id == id)
+                ? CharacterOptions.First(x => x.Id == id)
+                : CharacterOptions[0];
 
-        RebuildSubmarines(notifyChanged: true);
+            RebuildSubmarines(notifyChanged: false);
+        }
+        finally
+        {
+            _suppressChanged = outerSuppressed;
+        }
+
+        if (!outerSuppressed)
+            Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Apply the filter to records.</summary>
@@ -157,8 +169,9 @@ public sealed partial class RecordFilter : ObservableObject
     /// </summary>
     private void RebuildSubmarines(bool notifyChanged)
     {
-        bool suppressed = _suppressChanged;
+        bool outerSuppressed = _suppressChanged;
         _suppressChanged = true;
+        FilterOption? previousSubmarine = SelectedSubmarine;
         try
         {
             SubmarineOptions.Clear();
@@ -184,10 +197,11 @@ public sealed partial class RecordFilter : ObservableObject
         }
         finally
         {
-            _suppressChanged = suppressed;
+            _suppressChanged = outerSuppressed;
         }
 
-        if (notifyChanged && !_suppressChanged)
+        bool submarineChanged = previousSubmarine?.Id != SelectedSubmarine?.Id;
+        if (!outerSuppressed && (notifyChanged || submarineChanged))
             Changed?.Invoke(this, EventArgs.Empty);
     }
 }

@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Headless.XUnit;
 using FFXIVSubmarineLedger.Desktop.ViewModels;
+using FFXIVSubmarineLedger.Domain.Characters;
 using FFXIVSubmarineLedger.Domain.Records;
 using Xunit;
 
@@ -94,6 +95,46 @@ public sealed class RecordFilterTests
 
         Assert.Equal(new DateTime(2026, 11, 1), filter.RangeStart);
         Assert.Equal("2026-11-01 ~ …", filter.RangeLabel);
+    }
+
+    [Fact]
+    public void CharacterAndSubmarinePicksNotifyIncludingBackToAll()
+    {
+        Guid alice = Guid.NewGuid();
+        Guid bob = Guid.NewGuid();
+        Guid submarine = Guid.NewGuid();
+        List<Character> owners =
+        [
+            new() { Id = alice, Name = "Alice", World = "Titan" },
+            new() { Id = bob, Name = "Bob", World = "Titan" },
+        ];
+        List<LootRecord> records =
+        [
+            new() { CharacterId = alice, SubmarineId = submarine, Date = new DateOnly(2026, 11, 1) },
+            new() { CharacterId = bob, SubmarineId = submarine, Date = new DateOnly(2026, 11, 2) },
+        ];
+
+        RecordFilter filter = new();
+        int changes = 0;
+        filter.Changed += (_, _) => changes++;
+        filter.Reset(owners, records, _ => "Blackberry");
+        int baseline = changes;
+
+        filter.SelectedCharacter = filter.CharacterOptions.First(x => x.Id == alice);
+        Assert.Equal(baseline + 1, changes);
+        Assert.Equal([alice], filter.Apply(records).Select(x => x.CharacterId));
+
+        filter.SelectedSubmarine = filter.SubmarineOptions.First(x => x.Id == submarine);
+        Assert.Equal(baseline + 2, changes);
+
+        filter.SelectedCharacter = filter.CharacterOptions.First(x => x.Id is null);
+        Assert.Equal(baseline + 3, changes);
+        Assert.Null(filter.SelectedSubmarine?.Id);
+        Assert.Equal(2, filter.Apply(records).Count);
+
+        filter.SelectedCharacter = filter.CharacterOptions.First(x => x.Id == bob);
+        Assert.Equal(baseline + 4, changes);
+        Assert.Equal([bob], filter.Apply(records).Select(x => x.CharacterId));
     }
 
     private static List<LootRecord> Records() =>
