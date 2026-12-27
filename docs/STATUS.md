@@ -6,10 +6,16 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 
 近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-049：侧栏选中态统一 + 标题栏分隔线 1px（2026-12-27）
+
+- 侧边栏选中项由浅绿底绿字改为实心松绿 `AccentBrush` 底 + 白字 `AccentInkBrush`，悬停 `AccentHoverBrush`、按下 `AccentPressedBrush`，与统计页「期望/实际」「按日/按月」「角色/按艇/道具」等分段按钮的选中态一致。
+- 标题栏底部 1px 分隔线原先用 `Height="1"` 的 Border，125% 缩放下被布局取整成 2 个物理像素，看起来比页头边线粗；改用 `BorderThickness="0,0,0,1"`，PrintWindow 实测为 1px。
+- 文档 ENGINEERING 同步；测试 Domain 227、Desktop 97；测试版重新打包到 `artifacts/ui-test`。
+
 ## STATUS-048：统一卡片与侧边栏背景（2026-12-27）
 
 - 设置页前三个卡片 `CardBrush`、后四个 `CardSoftBrush`，同页出现两种卡片底色；收艇记录页的归属提示、待入账列表、OCR 结果，以及角色页/账本页空态卡片同样混用。全部顶层卡片统一为 `CardBrush`，`CardSoftBrush` 只保留在卡片内嵌套块（预览、行摘要、chip、停用徽章）与拖放区。
-- 侧边栏 `SideBrush` 从 `#F1ECE1` 改成 `#F8F5EE`，与页面底色一致，仅靠右侧 1px `HairlineBrush` 分隔线与选中项浅绿底区分。
+- 侧边栏 `SideBrush` 从 `#F1ECE1` 改成 `#F8F5EE`，与页面底色一致，仅靠右侧 1px `HairlineBrush` 分隔线区分。
 - 文档 ENGINEERING 同步；测试 Domain 227、Desktop 97；测试版重新打包到 `artifacts/ui-test`。
 
 ## STATUS-047：全面实装控件稿 A「纸面描边」，修标题栏空白区不能拖动（2026-12-27）

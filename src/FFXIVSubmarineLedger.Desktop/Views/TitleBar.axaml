@@ -70,7 +70,8 @@
                 </Button>
             </StackPanel>
         </Grid>
-        <Border Height="1" VerticalAlignment="Bottom" Background="{StaticResource HairlineBrush}"
+        <Border VerticalAlignment="Bottom"
+                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1"
                 IsHitTestVisible="False" />
     </Grid>
 </UserControl>
