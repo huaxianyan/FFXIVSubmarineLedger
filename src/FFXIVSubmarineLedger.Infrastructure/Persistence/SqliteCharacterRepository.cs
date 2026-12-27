@@ -37,7 +37,14 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
     public Task AddAsync(Character character, CancellationToken ct = default)
     {
         using SqliteConnection connection = database.Open();
+        Insert(connection, null, character);
+        return Task.CompletedTask;
+    }
+
+    internal static void Insert(SqliteConnection connection, SqliteTransaction? transaction, Character character)
+    {
         using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText =
             """
             INSERT INTO characters (id, name, world, is_active, created_at,
@@ -49,7 +56,6 @@ public sealed class SqliteCharacterRepository(SqliteDatabase database) : ICharac
             """;
         Bind(command, character);
         command.ExecuteNonQuery();
-        return Task.CompletedTask;
     }
 
     public Task UpdateAsync(Character character, CancellationToken ct = default)

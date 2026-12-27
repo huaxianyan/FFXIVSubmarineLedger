@@ -89,13 +89,26 @@ public partial class App : Avalonia.Application
         StartupDiagnostics.Record("主窗口已显示，等待首帧");
         bool framesRendered = await WindowReveal.WaitForFramesAsync(window, 2, TimeSpan.FromSeconds(2));
         bool revealed = WindowReveal.Reveal(window);
-        if (revealed)
+        if (!revealed && hidden)
+        {
+            await Task.Delay(50).ConfigureAwait(true);
+            revealed = WindowReveal.Reveal(window);
+        }
+
+        bool windowVisible = !hidden || revealed;
+        if (windowVisible)
+        {
             Program.MainWindowVisible = true;
-        StartupDiagnostics.Record(framesRendered
-            ? $"首帧已呈现，主窗口已显形（{revealed}）"
-            : $"等待首帧超时，主窗口已显形（{revealed}）");
-        if (revealed)
             viewModel?.StartStartupUpdateCheck();
+        }
+        else
+        {
+            StartupDiagnostics.Record("主窗口未能显形：DWM cloak 无法解除");
+        }
+
+        StartupDiagnostics.Record(framesRendered
+            ? $"首帧已呈现，主窗口显形结果（{revealed}）"
+            : $"等待首帧超时，主窗口显形结果（{revealed}）");
     }
 
     private static string? PreloadImagePath(string[]? args)

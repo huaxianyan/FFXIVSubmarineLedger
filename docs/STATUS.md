@@ -4,7 +4,17 @@
 
 v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘贴覆盖角色名。v0.2.0 每艘艇可退出统计、艇顺序拖动跟手、状态提示改浮层。v0.1.20 界面说明精简、记入账按钮改强调色。v0.1.19 月均年均分成期望与实际两套口径。v0.1.18 新增手动添加记录，识别漏了可手工补录。v0.1.17 加了月均年均可信口径，v0.1.16 收了全库审查的数据安全项。识别、计价、备份、自动更新与多语言都可日常用。技术方案与后续事项在 `PLAN.md`（第 11 节是下一步），工程细则在 `ENGINEERING.md`，发布流程在 `../RELEASE.md`。
 
-近期工作重心：手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
+近期工作重心：发布前全量评审修复已完成（见 STATUS-056），界面与启动改动待发版；手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
+
+## STATUS-056：发布前全量评审修复（2026-12-27）
+
+- 补回角色页确认按钮与潜艇无障碍名刷新：`CharacterRowViewModel` 的 `IsPendingDelete` / `IsPendingSaveConfirm` 通知 `DeleteLabel` / `SaveLabel`，`Relocalize()` 补 `ToggleLabel` / `SaveLabel` / `DeleteLabel` 与每艘潜艇 `CountedName`，`CharacterManagerViewModel.Relocalize()` 刷新添加区潜艇槽占位。
+- 角色资料展示态网格由四列改三列 `Auto,*,Auto`，资料两行占星号列并开启略缩与完整提示；编辑折叠条摘要绑定 `ProfileCountLabel`，按当前编辑字段计算已填项数量。
+- 设置页切语言时重建 `ThemeOptions`、`ProxyOptions`、`ProtocolOptions`，原地保留主题、代理模式和协议选择且不触发保存；`MainWindowViewModel` 切语言时重算启动更新提示。
+- 备份导入在交给存储前逐条用 `CharacterProfile.Normalized` 校验角色资料，非法房区或越界区号/号数整份拒绝，旧备份缺省字段仍按空值接受。
+- 新建角色与首批艇改为单事务：`RosterEditor.AddAsync` 调 `ISubmarineRepository.AddRosterAsync`，`SqliteSubmarineRepository` 同事务插入角色与按顺序编号的艇；实库触发器测试验证艇插入失败时角色回滚。
+- 启动显形失败处理：cloak 解除失败且确已 cloak 时重试一次；未 cloak 或解除成功才置 `Program.MainWindowVisible` 并发起启动更新检查，失败单独写日志。
+- 测试：Domain 231、Desktop 106 全过（补备份非法资料/旧备份、设置页切语言保留选择、新增事务回滚与顺序、确认文案通知断言）。
 
 ## STATUS-055：DWM cloak 修启动闪烁，首帧后再显形（2026-12-27）
 

@@ -354,6 +354,12 @@ public sealed class RenderProbe
         public Task AddAsync(Domain.Characters.Submarine submarine, CancellationToken ct = default) =>
             Task.CompletedTask;
 
+        public Task AddRosterAsync(
+            Domain.Characters.Character character,
+            IReadOnlyList<Domain.Characters.Submarine> submarines,
+            CancellationToken ct = default) =>
+            Task.CompletedTask;
+
         public Task UpdateAsync(Domain.Characters.Submarine submarine, CancellationToken ct = default) =>
             Task.CompletedTask;
 

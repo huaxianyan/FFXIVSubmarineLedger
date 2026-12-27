@@ -15,6 +15,42 @@ public sealed class CharacterProfileTests
         new(Sample.Characters, Sample.Roster, Sample.SubmarineRepository, Sample.RecordRepository, () => null);
 
     [Fact]
+    public void ConfirmationLabelsNotifyAndProfileCountFollowsEditFields()
+    {
+        CharacterManagerViewModel manager = CreateManager();
+        CharacterRowViewModel row = new(Sample.Character, manager);
+        List<string> changed = [];
+        row.PropertyChanged += (_, e) => changed.Add(e.PropertyName ?? string.Empty);
+
+        row.IsPendingSaveConfirm = true;
+        Assert.Equal(Application.Localization.Loc.Get("characters.confirmSave"), row.SaveLabel);
+        Assert.Contains(nameof(CharacterRowViewModel.SaveLabel), changed);
+
+        row.IsPendingDelete = true;
+        Assert.Equal(Application.Localization.Loc.Get("characters.confirmDelete"), row.DeleteLabel);
+        Assert.Contains(nameof(CharacterRowViewModel.DeleteLabel), changed);
+
+        row.BeginEdit();
+        changed.Clear();
+        row.EditFreeCompanyName = string.Empty;
+        Assert.Equal(Application.Localization.Loc.Format("characters.profileFilledCount", 2), row.ProfileCountLabel);
+        Assert.Contains(nameof(CharacterRowViewModel.ProfileCountLabel), changed);
+
+        changed.Clear();
+        row.Relocalize();
+        Assert.Contains(nameof(CharacterRowViewModel.ToggleLabel), changed);
+        Assert.Contains(nameof(CharacterRowViewModel.SaveLabel), changed);
+        Assert.Contains(nameof(CharacterRowViewModel.DeleteLabel), changed);
+
+        row.SetSubmarines([new Submarine { CharacterId = row.Id, Name = "Blackberry" }]);
+        SubmarineRowViewModel submarine = row.Submarines[0];
+        List<string> submarineChanged = [];
+        submarine.PropertyChanged += (_, e) => submarineChanged.Add(e.PropertyName ?? string.Empty);
+        submarine.Relocalize();
+        Assert.Contains(nameof(SubmarineRowViewModel.CountedName), submarineChanged);
+    }
+
+    [Fact]
     public async Task EditFieldsStartFromTheModel()
     {
         CharacterManagerViewModel manager = CreateManager();

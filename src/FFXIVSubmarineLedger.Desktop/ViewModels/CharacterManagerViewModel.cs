@@ -146,6 +146,9 @@ public sealed partial class CharacterManagerViewModel(
 
         foreach (CharacterRowViewModel row in Rows)
             row.Relocalize();
+
+        foreach (SubmarineSlotViewModel slot in NewSubmarines)
+            slot.Relocalize();
     }
 
     [RelayCommand]

@@ -255,6 +255,63 @@ public sealed class PersistenceSmokeTests : IDisposable
         Assert.Equal("Alice", (await characters.FindAsync(character.Id))!.Name);
     }
 
+    [Fact]
+    public async Task RosterEditorAddPersistsCharacterAndSubmarinesTogether()
+    {
+        SqliteCharacterRepository characters = new(_database);
+        SqliteSubmarineRepository submarines = new(_database);
+        RosterEditor editor = new(characters, submarines, new SqliteLootRecordRepository(_database));
+
+        Character created = await editor.AddAsync(
+            "Alice",
+            "Titan",
+            ["Blueberry", "", "Blackberry"],
+            new CharacterProfile("拂晓", "海边小屋", HouseDistricts.Mist, 12, 24,
+                "海雾公寓", HouseDistricts.Mist, 12, 34));
+
+        Character? stored = await characters.FindAsync(created.Id);
+        Assert.NotNull(stored);
+        Assert.Equal("拂晓", stored.FreeCompanyName);
+        Assert.Equal(HouseDistricts.Mist, stored.HouseDistrict);
+        Assert.Equal(24, stored.HousePlot);
+        Assert.Equal("海雾公寓", stored.ApartmentName);
+        Assert.Equal(34, stored.ApartmentRoom);
+
+        IReadOnlyList<Submarine> saved = await submarines.ListAsync(created.Id);
+        Assert.Equal(["Blueberry", "Blackberry"], saved.Select(x => x.Name));
+        Assert.Equal([0, 1], saved.Select(x => x.SortOrder));
+    }
+
+    [Fact]
+    public async Task RosterEditorAddRollsBackCharacterWhenSubmarineInsertFails()
+    {
+        SqliteCharacterRepository characters = new(_database);
+        SqliteSubmarineRepository submarines = new(_database);
+        RosterEditor editor = new(characters, submarines, new SqliteLootRecordRepository(_database));
+
+        using (SqliteConnection connection = _database.Open())
+        using (SqliteCommand trigger = connection.CreateCommand())
+        {
+            trigger.CommandText =
+                """
+                CREATE TRIGGER fail_submarine_insert BEFORE INSERT ON submarines
+                BEGIN
+                    SELECT RAISE(ABORT, 'boom');
+                END;
+                """;
+            trigger.ExecuteNonQuery();
+        }
+
+        await Assert.ThrowsAsync<SqliteException>(() => editor.AddAsync(
+            "Alice",
+            "Titan",
+            ["Blackberry"],
+            CharacterProfile.Empty));
+
+        Assert.Empty(await characters.ListAsync());
+        Assert.Empty(await submarines.ListAsync());
+    }
+
     /// <summary>Whole-card save against the real database: delete, swap-rename, create in one commit.</summary>
     [Fact]
     public async Task RosterEditorSavesTheWholeCardThroughOneTransaction()

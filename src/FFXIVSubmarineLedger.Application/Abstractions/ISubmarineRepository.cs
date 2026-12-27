@@ -10,6 +10,9 @@ public interface ISubmarineRepository
 
     Task AddAsync(Submarine submarine, CancellationToken ct = default);
 
+    /// <summary>Create a character and its new submarines in one transaction.</summary>
+    Task AddRosterAsync(Character character, IReadOnlyList<Submarine> submarines, CancellationToken ct = default);
+
     /// <summary>Rename an existing submarine (synced after the player renames it in game).</summary>
     Task UpdateAsync(Submarine submarine, CancellationToken ct = default);
 

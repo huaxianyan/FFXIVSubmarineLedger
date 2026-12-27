@@ -1,6 +1,7 @@
 using FFXIVSubmarineLedger.Application.Abstractions;
 using FFXIVSubmarineLedger.Application.Backup;
 using FFXIVSubmarineLedger.Application.Errors;
+using FFXIVSubmarineLedger.Application.Localization;
 
 namespace FFXIVSubmarineLedger.Domain.Tests.Backup;
 
@@ -81,6 +82,70 @@ public sealed class BackupServiceTests : IDisposable
 
         Assert.Contains("不存在的角色", error.Message, StringComparison.Ordinal);
         Assert.False(_store.Imported);
+    }
+
+    [Fact]
+    public async Task ImportAsync_RejectsInvalidProfileFieldsWithoutTouchingTheStore()
+    {
+        string path = Path.Combine(_directory, "invalid-profile.json");
+        await File.WriteAllTextAsync(
+            path,
+            """
+            {
+              "Version": 2,
+              "ExportedAt": "2026-10-27T00:00:00+09:00",
+              "Characters": [
+                {
+                  "Id": "11111111-1111-1111-1111-111111111111",
+                  "Name": "Alice",
+                  "World": "红玉海",
+                  "IsActive": true,
+                  "CreatedAt": "2026-10-27T00:00:00+09:00",
+                  "HouseDistrict": "moon"
+                }
+              ],
+              "FreeCompanies": [],
+              "Submarines": [],
+              "Records": []
+            }
+            """);
+
+        ValidationException error = await Assert.ThrowsAsync<ValidationException>(
+            () => new BackupService(_store).ImportAsync(path));
+
+        Assert.Equal(Loc.Get("validation.houseDistrictUnknown"), error.Message);
+        Assert.False(_store.Imported);
+    }
+
+    [Fact]
+    public async Task ImportAsync_AcceptsABackupWithoutProfileFields()
+    {
+        string path = Path.Combine(_directory, "older.json");
+        await File.WriteAllTextAsync(
+            path,
+            """
+            {
+              "Version": 2,
+              "ExportedAt": "2026-10-27T00:00:00+09:00",
+              "Characters": [
+                {
+                  "Id": "11111111-1111-1111-1111-111111111111",
+                  "Name": "Alice",
+                  "World": "红玉海",
+                  "IsActive": true,
+                  "CreatedAt": "2026-10-27T00:00:00+09:00"
+                }
+              ],
+              "FreeCompanies": [],
+              "Submarines": [],
+              "Records": []
+            }
+            """);
+
+        BackupSummary summary = await new BackupService(_store).ImportAsync(path);
+
+        Assert.True(_store.Imported);
+        Assert.Equal(1, summary.Characters);
     }
 
     [Fact]

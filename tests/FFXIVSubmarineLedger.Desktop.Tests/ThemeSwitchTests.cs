@@ -117,6 +117,40 @@ public sealed class ThemeSwitchTests
     }
 
     [AvaloniaFact]
+    public void SettingsOptionsRebuildLabelsAndKeepSelectionsOnLanguageSwitch()
+    {
+        try
+        {
+            ThemeManager.Apply(UiTheme.Paper);
+            Loc.Instance.SetLanguage(ItemDisplayLanguage.Fallback);
+            SettingsPageViewModel page = SettingsForm.Build();
+            page.EnsureLanguageSelected();
+            page.EnsureThemeSelected();
+            page.EnsureUpdateOptionsLoaded();
+            page.SelectedProxy = page.ProxyOptions.First(x => x.Mode == ProxyMode.Custom);
+            page.SelectedProtocol = page.ProtocolOptions.First(x => x.Protocol == ProxyProtocol.Socks5);
+
+            Loc.Instance.SetLanguage("ja");
+            page.Relocalize();
+
+            Assert.Equal(ProxyMode.Custom, page.SelectedProxy?.Mode);
+            Assert.Contains(page.SelectedProxy!, page.ProxyOptions);
+            Assert.Equal(Loc.Get("settings.proxyCustom"), page.SelectedProxy!.Label);
+            Assert.Equal(ProxyProtocol.Socks5, page.SelectedProtocol?.Protocol);
+            Assert.Contains(page.SelectedProtocol!, page.ProtocolOptions);
+            Assert.Equal(UiTheme.Paper, page.SelectedTheme?.Theme);
+            Assert.Contains(page.SelectedTheme!, page.ThemeOptions);
+            Assert.Equal(Loc.Get("settings.themeClassic"), page.ThemeOptions.First(x => x.Theme == UiTheme.Classic).Label);
+            Assert.Equal(Loc.Get("settings.themePaper"), page.ThemeOptions.First(x => x.Theme == UiTheme.Paper).Label);
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(ItemDisplayLanguage.Fallback);
+            ThemeManager.Apply(UiTheme.Paper);
+        }
+    }
+
+    [AvaloniaFact]
     public void FocusRingShadowFollowsTheme()
     {
         try

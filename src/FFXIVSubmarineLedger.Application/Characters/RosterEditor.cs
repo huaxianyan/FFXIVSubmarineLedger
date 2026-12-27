@@ -56,11 +56,11 @@ public sealed class RosterEditor(
             ApartmentWard = profile.ApartmentWard,
             ApartmentRoom = profile.ApartmentRoom,
         };
-        await characters.AddAsync(character, ct).ConfigureAwait(false);
-
-        foreach (string submarineName in taken)
-            await submarines.AddAsync(new Submarine { CharacterId = character.Id, Name = submarineName }, ct)
-                .ConfigureAwait(false);
+        List<Submarine> additions =
+        [
+            .. taken.Select(name => new Submarine { CharacterId = character.Id, Name = name }),
+        ];
+        await submarines.AddRosterAsync(character, additions, ct).ConfigureAwait(false);
 
         return character;
     }

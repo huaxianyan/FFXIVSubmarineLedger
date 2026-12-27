@@ -144,6 +144,9 @@ public sealed class SubmarineOrderTests
 
         public Task AddAsync(Submarine submarine, CancellationToken ct = default) => Task.CompletedTask;
 
+        public Task AddRosterAsync(Character character, IReadOnlyList<Submarine> submarines, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
         public Task UpdateAsync(Submarine submarine, CancellationToken ct = default) => Task.CompletedTask;
 
         public Task DeleteAsync(Guid id, CancellationToken ct = default) => Task.CompletedTask;

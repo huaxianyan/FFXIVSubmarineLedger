@@ -149,6 +149,50 @@ public sealed class SqliteSubmarineRepository(SqliteDatabase database) : ISubmar
     /// All statements are explicit SQL and the character row update lives here too — splitting
     /// across repositories would give up whole-card atomicity.
     /// </summary>
+    public Task AddRosterAsync(
+        Character character,
+        IReadOnlyList<Submarine> submarines,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(character);
+        ArgumentNullException.ThrowIfNull(submarines);
+
+        using SqliteConnection connection = database.Open();
+        using SqliteTransaction transaction = connection.BeginTransaction();
+
+        try
+        {
+            SqliteCharacterRepository.Insert(connection, transaction, character);
+
+            for (int index = 0; index < submarines.Count; index++)
+            {
+                Submarine submarine = submarines[index];
+                using SqliteCommand command = connection.CreateCommand();
+                command.Transaction = transaction;
+                command.CommandText =
+                    """
+                    INSERT INTO submarines (id, character_id, name, created_at, sort_order)
+                    VALUES ($id, $character, $name, $created, $sort);
+                    """;
+                command.Parameters.AddWithValue("$id", submarine.Id.ToString());
+                command.Parameters.AddWithValue("$character", submarine.CharacterId.ToString());
+                command.Parameters.AddWithValue("$name", submarine.Name);
+                command.Parameters.AddWithValue(
+                    "$created", submarine.CreatedAt.ToString("o", CultureInfo.InvariantCulture));
+                command.Parameters.AddWithValue("$sort", index);
+                command.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
+            return Task.CompletedTask;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
     public Task SaveRosterAsync(
         Character character,
         bool updateCharacter,

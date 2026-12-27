@@ -35,10 +35,12 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
 
     /// <summary>true after the first delete click: the button turns into "confirm delete"; the second click deletes.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DeleteLabel))]
     private bool _isPendingDelete;
 
     /// <summary>Set when this save would delete submarines (an existing name was cleared); the first save click confirms.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SaveLabel))]
     private bool _isPendingSaveConfirm;
 
     /// <summary>Save button text; swaps to "confirm save" during confirmation.</summary>
@@ -65,30 +67,48 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
 
     /// <summary>Optional profile details, edited with the rest of the card.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileGroupCount))]
+    [NotifyPropertyChangedFor(nameof(ProfileCountLabel))]
     private string _editFreeCompanyName = model.FreeCompanyName;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileGroupCount))]
+    [NotifyPropertyChangedFor(nameof(ProfileCountLabel))]
     private string _editHouseName = model.HouseName;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileGroupCount))]
+    [NotifyPropertyChangedFor(nameof(ProfileCountLabel))]
     private string _editHouseDistrict = model.HouseDistrict;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileGroupCount))]
+    [NotifyPropertyChangedFor(nameof(ProfileCountLabel))]
     private string _editHouseWard = model.HouseWard.ToString(CultureInfo.InvariantCulture);
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileGroupCount))]
+    [NotifyPropertyChangedFor(nameof(ProfileCountLabel))]
     private string _editHousePlot = model.HousePlot.ToString(CultureInfo.InvariantCulture);
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileGroupCount))]
+    [NotifyPropertyChangedFor(nameof(ProfileCountLabel))]
     private string _editApartmentName = model.ApartmentName;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileGroupCount))]
+    [NotifyPropertyChangedFor(nameof(ProfileCountLabel))]
     private string _editApartmentDistrict = model.ApartmentDistrict;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileGroupCount))]
+    [NotifyPropertyChangedFor(nameof(ProfileCountLabel))]
     private string _editApartmentWard = model.ApartmentWard.ToString(CultureInfo.InvariantCulture);
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileGroupCount))]
+    [NotifyPropertyChangedFor(nameof(ProfileCountLabel))]
     private string _editApartmentRoom = model.ApartmentRoom.ToString(CultureInfo.InvariantCulture);
 
     public IReadOnlyList<HouseOption> DistrictOptions => HouseProfileOptions.Districts();
@@ -106,9 +126,12 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     public string ApartmentLabel => GroupLabel(model.ApartmentName, LocationLabel(model.ApartmentDistrict, model.ApartmentWard, model.ApartmentRoom, "characters.roomFormat"));
 
     public int ProfileGroupCount =>
-        (NonEmpty(model.FreeCompanyName) is null ? 0 : 1)
-        + (HasHouse ? 1 : 0)
-        + (HasApartment ? 1 : 0);
+        (NonEmpty(EditFreeCompanyName) is null ? 0 : 1)
+        + (HasGroup(EditHouseName, EditHouseDistrict, ParseCount(EditHouseWard), ParseCount(EditHousePlot)) ? 1 : 0)
+        + (HasGroup(EditApartmentName, EditApartmentDistrict, ParseCount(EditApartmentWard), ParseCount(EditApartmentRoom)) ? 1 : 0);
+
+    private static bool HasGroup(string? name, string? district, int first, int second) =>
+        NonEmpty(name) is not null || NonEmpty(district) is not null || first > 0 || second > 0;
 
     public string ProfileCountLabel => ProfileGroupCount == 0
         ? Loc.Get("characters.profileUnfilled")
@@ -232,6 +255,9 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     public void Relocalize()
     {
         OnPropertyChanged(nameof(WorldLabel));
+        OnPropertyChanged(nameof(ToggleLabel));
+        OnPropertyChanged(nameof(SaveLabel));
+        OnPropertyChanged(nameof(DeleteLabel));
         OnPropertyChanged(nameof(DetailsLabel));
         OnPropertyChanged(nameof(HasDetails));
         OnPropertyChanged(nameof(ProfileLine1));
@@ -251,6 +277,9 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
 
         foreach (SubmarineSlotViewModel slot in Slots)
             slot.Relocalize();
+
+        foreach (SubmarineRowViewModel submarine in Submarines)
+            submarine.Relocalize();
     }
 
     /// <summary>Replace the submarine list (first load and post-save refresh both use this).</summary>
@@ -380,6 +409,8 @@ public sealed partial class SubmarineRowViewModel(Submarine model, CharacterRowV
 
     /// <summary>Accessible name: the checkbox alone would read as a bare "counted" for every chip.</summary>
     public string CountedName => Loc.Format("characters.countedName", Name);
+
+    public void Relocalize() => OnPropertyChanged(nameof(CountedName));
 
     /// <summary>
     /// Whether this submarine feeds the statistics. Off while it is still levelling: its loot is

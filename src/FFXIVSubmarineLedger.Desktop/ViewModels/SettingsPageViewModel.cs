@@ -373,17 +373,42 @@ public sealed partial class SettingsPageViewModel(
     {
         EnsureLanguageSelected();
         LoadCatalogLabel();
-
-        ProxyOptions = BuildProxyOptions();
-        OnPropertyChanged(nameof(ProxyOptions));
-        ProtocolOptions = BuildProtocolOptions();
-        OnPropertyChanged(nameof(ProtocolOptions));
+        RelocalizeOptions();
         OnPropertyChanged(nameof(CurrentVersionLabel));
 
         if (updates.Last is { } last)
             ShowResult(last);
         else if (UpdateStatusLabel.Length > 0)
             UpdateStatusLabel = string.Empty;
+    }
+
+    /// <summary>Rebuild option labels while keeping the user's current choices without saving.</summary>
+    private void RelocalizeOptions()
+    {
+        UiTheme selectedTheme = SelectedTheme?.Theme ?? ThemeManager.Current;
+        ThemeOptions = BuildThemeOptions();
+        OnPropertyChanged(nameof(ThemeOptions));
+        SelectedTheme = ThemeOptions.FirstOrDefault(x => x.Theme == selectedTheme) ?? ThemeOptions[0];
+
+        ProxyMode selectedProxy = SelectedProxy?.Mode ?? ProxyMode.System;
+        ProxyProtocol selectedProtocol = SelectedProtocol?.Protocol ?? ProxyProtocol.Http;
+        bool previousLoading = _loadingUpdateOptions;
+        _loadingUpdateOptions = true;
+        try
+        {
+            ProxyOptions = BuildProxyOptions();
+            OnPropertyChanged(nameof(ProxyOptions));
+            ProtocolOptions = BuildProtocolOptions();
+            OnPropertyChanged(nameof(ProtocolOptions));
+            SelectedProtocol = ProtocolOptions.FirstOrDefault(x => x.Protocol == selectedProtocol) ?? ProtocolOptions[0];
+            SelectedProxy = ProxyOptions.FirstOrDefault(x => x.Mode == selectedProxy) ?? ProxyOptions[0];
+        }
+        finally
+        {
+            _loadingUpdateOptions = previousLoading;
+        }
+
+        OnPropertyChanged(nameof(CanEditProxy));
     }
 
     private void ShowResult(UpdateCheckResult result)

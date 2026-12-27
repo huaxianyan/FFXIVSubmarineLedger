@@ -418,6 +418,16 @@ public sealed class RosterEditorTests
             return Task.CompletedTask;
         }
 
+        public Task AddRosterAsync(
+            Character character,
+            IReadOnlyList<Submarine> submarines,
+            CancellationToken ct = default)
+        {
+            (Characters ?? throw new InvalidOperationException("fake 里找不到所属角色仓库")).Items.Add(character);
+            Items.AddRange(submarines);
+            return Task.CompletedTask;
+        }
+
         public Task UpdateAsync(Submarine submarine, CancellationToken ct = default)
         {
             Updates++;

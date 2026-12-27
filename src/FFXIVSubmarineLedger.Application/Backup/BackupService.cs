@@ -1,3 +1,4 @@
+using FFXIVSubmarineLedger.Application.Characters;
 using FFXIVSubmarineLedger.Application.Localization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -98,6 +99,20 @@ public sealed class BackupService(IBackupStore store)
 
         if (orphanCompany is not null)
             throw new ValidationException(Loc.Format("validation.backupOrphanCharacter", orphanCompany));
+
+        foreach (BackupCharacter character in document.Characters)
+        {
+            _ = new CharacterProfile(
+                character.FreeCompanyName ?? string.Empty,
+                character.HouseName ?? string.Empty,
+                character.HouseDistrict ?? string.Empty,
+                character.HouseWard ?? 0,
+                character.HousePlot ?? 0,
+                character.ApartmentName ?? string.Empty,
+                character.ApartmentDistrict ?? string.Empty,
+                character.ApartmentWard ?? 0,
+                character.ApartmentRoom ?? 0).Normalized();
+        }
 
         await store.ImportAsync(document, ct).ConfigureAwait(false);
 

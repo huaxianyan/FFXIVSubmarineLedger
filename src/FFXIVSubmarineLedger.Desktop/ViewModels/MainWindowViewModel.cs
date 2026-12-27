@@ -79,6 +79,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             Statistics.Relocalize();
             Ledger.Filter.Relocalize();
             Statistics.Filter.Relocalize();
+
+            if (_updateAvailableVersion.Length > 0)
+                UpdateNotice = Loc.Format("status.updateAvailable", _updateAvailableVersion);
         };
     }
 
@@ -95,6 +98,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Auto-check for updates once, after the main window has rendered its first frame.</summary>
     public void StartStartupUpdateCheck() => _ = CheckForUpdatesOnStartupAsync();
 
+    private string _updateAvailableVersion = string.Empty;
+
     /// <summary>Auto-check for updates once at startup; a failed check stays quiet and never disturbs bookkeeping.</summary>
     private async Task CheckForUpdatesOnStartupAsync()
     {
@@ -107,7 +112,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             UpdateCheckResult result = await _composition.Updates.CheckAsync().ConfigureAwait(true);
 
             if (result is { Status: UpdateStatus.Available, Release: { } release })
+            {
+                _updateAvailableVersion = release.Version;
                 UpdateNotice = Loc.Format("status.updateAvailable", release.Version);
+            }
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
