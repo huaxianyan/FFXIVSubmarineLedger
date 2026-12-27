@@ -9,8 +9,9 @@ v0.2.1 已发布（2026-12-10）：修输入框 Ctrl+V 被吞、服务器框粘�
 ## STATUS-040：启动闪烁与角色可选资料（2026-12-27）
 
 - 启动闪烁：窗口在数据库打开前就显示，`DataContext` 为空时五个页面 `Panel` 的 `IsVisible` 取默认 true 叠在一起闪现。修：`MainWindowViewModel` 加 `IsLoading`（默认 true）/`IsReady`，`MainWindow` 主内容绑 `IsVisible=IsReady`（`FallbackValue=False`），数据就绪前显示「正在加载…」遮罩（`main.loading`）；`InitializeAsync` 的 `finally` 里置 `IsLoading=false`。`ShellLayoutTests` 加一条断言遮罩与主内容切换。
-- 角色可选资料：部队名、房屋名、房屋位置（房区 + 第 1–30 区 + 第 1–60 号地），全非必填。存 `characters` 表 5 列（`EnsureColumn` 迁移），`CharacterProfile` 校验，`CharacterRowViewModel` 编辑态填、显示态一行 `DetailsLabel`（空则隐藏），添加区不放。备份 `BackupCharacter` 加 5 个可选字段，旧备份缺省按空导入。`HouseDistricts` 常量；zh/ja 各加 14 个 key。
-- 测试：Domain 223 → 227（RosterEditor 资料保存与非法值、备份往返含旧备份缺省），Desktop 85 → 92（CharacterProfileTests 6 条、ShellLayout 遮罩 1 条）。
+- 角色可选资料：部队名、房屋名、房屋位置（房区 + 第 1–30 区 + 第 1–60 号地），全非必填。存 `characters` 表 5 列（`EnsureColumn` 迁移），`CharacterProfile` 校验，`RosterEditor.AddAsync`/`SaveAsync` 都接收资料；添加区与编辑态都是一行五列（`HouseProfileOptions` 共享选项），显示态把有值项用 `·` 连起来放在名字右侧同一行（不带标识），空则隐藏。备份 `BackupCharacter` 加 5 个可选字段，旧备份缺省按空导入。`HouseDistricts` 常量；zh/ja 各加 11 个 key。
+- 摆放方案走 html-canvas 看板：`design/variants/A|B|C.html` 导出到 `prototypes/01-角色信息/`，用户采纳 C（B 保留、A 弃用），C 复制为 `design/design.html`。
+- 测试：Domain 223 → 227（RosterEditor 资料保存与非法值、备份往返含旧备份缺省），Desktop 85 → 92（CharacterProfileTests 6 条、ShellLayout 遮罩 1 条；`OtherPagesHaveNoFilter` 改为只看标题栏内的筛选框）。
 
 ## STATUS-039：v0.2.1 发布（2026-12-10）
 

@@ -75,45 +75,11 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [ObservableProperty]
     private string _editHousePlot = model.HousePlot.ToString(CultureInfo.InvariantCulture);
 
-    private static readonly (string Value, string LocKey)[] DistrictKeys =
-    [
-        (HouseDistricts.Mist, "characters.district.mist"),
-        (HouseDistricts.LavenderBeds, "characters.district.lavender"),
-        (HouseDistricts.Goblet, "characters.district.goblet"),
-        (HouseDistricts.Shirogane, "characters.district.shirogane"),
-        (HouseDistricts.Empyreum, "characters.district.empyreum"),
-    ];
+    public IReadOnlyList<HouseOption> DistrictOptions => HouseProfileOptions.Districts();
 
-    private IReadOnlyList<HouseOption>? _districtOptions;
-    private IReadOnlyList<HouseOption>? _wardOptions;
-    private IReadOnlyList<HouseOption>? _plotOptions;
+    public IReadOnlyList<HouseOption> WardOptions => HouseProfileOptions.Wards();
 
-    public IReadOnlyList<HouseOption> DistrictOptions =>
-        _districtOptions ??=
-        [
-            new HouseOption(string.Empty, Loc.Get("characters.unset")),
-            .. DistrictKeys.Select(entry => new HouseOption(entry.Value, Loc.Get(entry.LocKey))),
-        ];
-
-    public IReadOnlyList<HouseOption> WardOptions =>
-        _wardOptions ??=
-        [
-            new HouseOption("0", Loc.Get("characters.unset")),
-            .. Enumerable.Range(1, HouseDistricts.MaxWard)
-                .Select(number => new HouseOption(
-                    number.ToString(CultureInfo.InvariantCulture),
-                    Loc.Format("characters.wardFormat", number))),
-        ];
-
-    public IReadOnlyList<HouseOption> PlotOptions =>
-        _plotOptions ??=
-        [
-            new HouseOption("0", Loc.Get("characters.unset")),
-            .. Enumerable.Range(1, HouseDistricts.MaxPlot)
-                .Select(number => new HouseOption(
-                    number.ToString(CultureInfo.InvariantCulture),
-                    Loc.Format("characters.plotFormat", number))),
-        ];
+    public IReadOnlyList<HouseOption> PlotOptions => HouseProfileOptions.Plots();
 
     /// <summary>One line of optional details under the world; empty when nothing was filled in.</summary>
     public string DetailsLabel
@@ -123,13 +89,13 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
             List<string> parts = [];
 
             if (!string.IsNullOrWhiteSpace(model.FreeCompanyName))
-                parts.Add(Loc.Format("characters.freeCompanyValue", model.FreeCompanyName));
+                parts.Add(model.FreeCompanyName);
             if (!string.IsNullOrWhiteSpace(model.HouseName))
-                parts.Add(Loc.Format("characters.houseNameValue", model.HouseName));
+                parts.Add(model.HouseName);
 
             string location = LocationLabel();
             if (location.Length > 0)
-                parts.Add(Loc.Format("characters.houseLocationValue", location));
+                parts.Add(location);
 
             return string.Join("  ·  ", parts);
         }
@@ -141,14 +107,10 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     {
         List<string> parts = [];
 
-        foreach ((string value, string locKey) in DistrictKeys)
-        {
-            if (value == model.HouseDistrict)
-            {
-                parts.Add(Loc.Get(locKey));
-                break;
-            }
-        }
+        HouseOption? district = HouseProfileOptions.Districts()
+            .FirstOrDefault(option => option.Value.Length > 0 && option.Value == model.HouseDistrict);
+        if (district is not null)
+            parts.Add(district.Label);
 
         if (model.HouseWard > 0)
             parts.Add(Loc.Format("characters.wardFormat", model.HouseWard));
@@ -184,9 +146,6 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         OnPropertyChanged(nameof(DetailsLabel));
         OnPropertyChanged(nameof(HasDetails));
 
-        _districtOptions = null;
-        _wardOptions = null;
-        _plotOptions = null;
         OnPropertyChanged(nameof(DistrictOptions));
         OnPropertyChanged(nameof(WardOptions));
         OnPropertyChanged(nameof(PlotOptions));

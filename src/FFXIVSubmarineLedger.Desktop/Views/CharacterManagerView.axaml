@@ -30,6 +30,43 @@
                                 Command="{Binding AddCommand}" />
                     </Grid>
 
+                    <Grid ColumnDefinitions="1.3*,1.3*,1.2*,1*,1*" ColumnSpacing="8">
+                        <TextBox PlaceholderText="{loc:Tr characters.freeCompanyPlaceholder}"
+                                 Text="{Binding NewFreeCompanyName}" />
+                        <TextBox Grid.Column="1" PlaceholderText="{loc:Tr characters.houseNamePlaceholder}"
+                                 Text="{Binding NewHouseName}" />
+                        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" FontSize="12"
+                                  ItemsSource="{Binding DistrictOptions}"
+                                  SelectedValue="{Binding NewHouseDistrict}"
+                                  SelectedValueBinding="{Binding Value}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HouseOption">
+                                    <TextBlock FontSize="12" Text="{Binding Label}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" FontSize="12"
+                                  ItemsSource="{Binding WardOptions}"
+                                  SelectedValue="{Binding NewHouseWard}"
+                                  SelectedValueBinding="{Binding Value}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HouseOption">
+                                    <TextBlock FontSize="12" Text="{Binding Label}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ComboBox Grid.Column="4" HorizontalAlignment="Stretch" FontSize="12"
+                                  ItemsSource="{Binding PlotOptions}"
+                                  SelectedValue="{Binding NewHousePlot}"
+                                  SelectedValueBinding="{Binding Value}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HouseOption">
+                                    <TextBlock FontSize="12" Text="{Binding Label}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+
                     <ItemsControl ItemsSource="{Binding NewSubmarines}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -70,24 +107,23 @@
                         <Border Margin="0,0,0,8" Padding="18,14" CornerRadius="10"
                                 BorderThickness="1" BorderBrush="#40808080" Background="#0A808080">
                             <StackPanel Spacing="8">
-                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4"
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4"
                                       IsVisible="{Binding !IsEditing}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
                                         <TextBlock FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"
                                                    Text="{Binding Name}" />
                                         <Border CornerRadius="4" Padding="7,2" Background="#1A808080"
                                                 VerticalAlignment="Center" IsVisible="{Binding IsInactive}">
                                             <TextBlock FontSize="11" Opacity="0.8" Text="{loc:Tr characters.inactive}" />
                                         </Border>
+                                        <TextBlock FontSize="12" Opacity="0.55" VerticalAlignment="Center"
+                                                   IsVisible="{Binding HasDetails}" Text="{Binding DetailsLabel}" />
                                     </StackPanel>
 
                                     <TextBlock Grid.Row="1" FontSize="12" Opacity="0.65"
                                                Text="{Binding WorldLabel}" />
 
-                                    <TextBlock Grid.Row="2" FontSize="12" Opacity="0.55"
-                                               IsVisible="{Binding HasDetails}" Text="{Binding DetailsLabel}" />
-
-                                    <StackPanel Grid.Column="1" Grid.RowSpan="3" Orientation="Horizontal"
+                                    <StackPanel Grid.Column="1" Grid.RowSpan="2" Orientation="Horizontal"
                                                 Spacing="8" VerticalAlignment="Center">
                                         <Button Content="{loc:Tr characters.edit}"
                                                 Command="{Binding StartEditCommand}" />
@@ -114,15 +150,12 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <Grid ColumnDefinitions="1.3*,1.3*,1.2*,1*,1*" ColumnSpacing="8">
                                         <TextBox FontSize="13" Text="{Binding EditFreeCompanyName}"
                                                  PlaceholderText="{loc:Tr characters.freeCompanyPlaceholder}" />
                                         <TextBox Grid.Column="1" FontSize="13" Text="{Binding EditHouseName}"
                                                  PlaceholderText="{loc:Tr characters.houseNamePlaceholder}" />
-                                    </Grid>
-
-                                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                                        <ComboBox HorizontalAlignment="Stretch" FontSize="13"
+                                        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" FontSize="13"
                                                   ItemsSource="{Binding DistrictOptions}"
                                                   SelectedValue="{Binding EditHouseDistrict}"
                                                   SelectedValueBinding="{Binding Value}">
@@ -132,7 +165,7 @@
                                                 </DataTemplate>
                                             </ComboBox.ItemTemplate>
                                         </ComboBox>
-                                        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" FontSize="13"
+                                        <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" FontSize="13"
                                                   ItemsSource="{Binding WardOptions}"
                                                   SelectedValue="{Binding EditHouseWard}"
                                                   SelectedValueBinding="{Binding Value}">
@@ -142,7 +175,7 @@
                                                 </DataTemplate>
                                             </ComboBox.ItemTemplate>
                                         </ComboBox>
-                                        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" FontSize="13"
+                                        <ComboBox Grid.Column="4" HorizontalAlignment="Stretch" FontSize="13"
                                                   ItemsSource="{Binding PlotOptions}"
                                                   SelectedValue="{Binding EditHousePlot}"
                                                   SelectedValueBinding="{Binding Value}">

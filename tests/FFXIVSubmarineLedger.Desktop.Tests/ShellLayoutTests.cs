@@ -108,8 +108,14 @@ public sealed class ShellLayoutTests
         shell.CurrentPage = NavigationPage.Characters;
         Dispatcher.UIThread.RunJobs();
 
+        // The character page has its own combo boxes (house district/ward/plot); the filter bar
+        // is the pair inside the title bar, and those must stay collapsed outside the two pages.
+        TextBlock title = window.GetVisualDescendants().OfType<TextBlock>()
+            .First(x => x.Classes.Contains("page-title"));
+        Border header = title.GetVisualAncestors().OfType<Border>().First();
+
         Assert.DoesNotContain(
-            window.GetVisualDescendants().OfType<ComboBox>(),
+            header.GetVisualDescendants().OfType<ComboBox>(),
             x => x.Bounds.Width > 0);
 
         window.Close();

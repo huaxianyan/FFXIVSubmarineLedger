@@ -23,12 +23,15 @@ public sealed class RosterEditor(
         string name,
         string world,
         IReadOnlyList<string> submarineNames,
+        CharacterProfile profile,
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(submarineNames);
+        ArgumentNullException.ThrowIfNull(profile);
 
         name = name?.Trim() ?? string.Empty;
         world = world?.Trim() ?? string.Empty;
+        profile = profile.Normalized();
 
         if (name.Length == 0)
             throw new ValidationException(Loc.Get("validation.nameRequired"));
@@ -39,7 +42,16 @@ public sealed class RosterEditor(
 
         string[] taken = CheckSubmarineNames(submarineNames);
 
-        Character character = new() { Name = name, World = world };
+        Character character = new()
+        {
+            Name = name,
+            World = world,
+            FreeCompanyName = profile.FreeCompanyName,
+            HouseName = profile.HouseName,
+            HouseDistrict = profile.HouseDistrict,
+            HouseWard = profile.HouseWard,
+            HousePlot = profile.HousePlot,
+        };
         await characters.AddAsync(character, ct).ConfigureAwait(false);
 
         foreach (string submarineName in taken)

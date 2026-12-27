@@ -185,7 +185,8 @@ public sealed class RosterEditorTests
         Character created = await editor.AddAsync(
             "Tiina Branford",
             "Titan",
-            ["Blackberry", "", "Blueberry", "  "]);
+            ["Blackberry", "", "Blueberry", "  "],
+            CharacterProfile.Empty);
 
         Assert.Single(characters.Items);
         Assert.Equal(
@@ -221,8 +222,8 @@ public sealed class RosterEditorTests
         characters.Add("Tiina Branford", "Titan");
         RosterEditor editor = Editor(characters, submarines);
 
-        await Assert.ThrowsAsync<ValidationException>(() => editor.AddAsync("tiina branford", "titan", []));
-        await Assert.ThrowsAsync<ValidationException>(() => editor.AddAsync("TIINA BRANFORD", "TITAN", []));
+        await Assert.ThrowsAsync<ValidationException>(() => editor.AddAsync("tiina branford", "titan", [], CharacterProfile.Empty));
+        await Assert.ThrowsAsync<ValidationException>(() => editor.AddAsync("TIINA BRANFORD", "TITAN", [], CharacterProfile.Empty));
     }
 
     [Fact]
@@ -235,7 +236,8 @@ public sealed class RosterEditorTests
         await Assert.ThrowsAsync<ValidationException>(() => editor.AddAsync(
             "Tiina Branford",
             "Titan",
-            ["Blackberry", "Blackberry"]));
+            ["Blackberry", "Blackberry"],
+            CharacterProfile.Empty));
 
         Assert.Empty(characters.Items);
         Assert.Empty(submarines.Items);

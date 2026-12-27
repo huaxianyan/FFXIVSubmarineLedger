@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -27,6 +28,28 @@ public sealed partial class CharacterManagerViewModel(
     [ObservableProperty]
     private string _newWorld = string.Empty;
 
+    /// <summary>Optional profile details typed into the add card; same choices as the edit card.</summary>
+    [ObservableProperty]
+    private string _newFreeCompanyName = string.Empty;
+
+    [ObservableProperty]
+    private string _newHouseName = string.Empty;
+
+    [ObservableProperty]
+    private string _newHouseDistrict = HouseProfileOptions.UnsetDistrict;
+
+    [ObservableProperty]
+    private string _newHouseWard = HouseProfileOptions.UnsetCount;
+
+    [ObservableProperty]
+    private string _newHousePlot = HouseProfileOptions.UnsetCount;
+
+    public IReadOnlyList<HouseOption> DistrictOptions => HouseProfileOptions.Districts();
+
+    public IReadOnlyList<HouseOption> WardOptions => HouseProfileOptions.Wards();
+
+    public IReadOnlyList<HouseOption> PlotOptions => HouseProfileOptions.Plots();
+
     /// <summary>
     /// Optionally fill in the 4 submarine names when adding a character.
     /// Empty slots are skipped — no need to wait for the first voyage.
@@ -38,6 +61,9 @@ public sealed partial class CharacterManagerViewModel(
         .. Enumerable.Range(0, CharacterRowViewModel.SubmarineSlots)
             .Select(index => new SubmarineSlotViewModel(null, string.Empty, index + 1)),
     ];
+
+    private static int ParseCount(string? text) =>
+        int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) && value > 0 ? value : 0;
 
     private void ResetNewSubmarines()
     {
@@ -95,6 +121,9 @@ public sealed partial class CharacterManagerViewModel(
     public void Relocalize()
     {
         CountLabel = Rows.Count == 0 ? string.Empty : Loc.Format("characters.countLabel", Rows.Count);
+        OnPropertyChanged(nameof(DistrictOptions));
+        OnPropertyChanged(nameof(WardOptions));
+        OnPropertyChanged(nameof(PlotOptions));
 
         foreach (CharacterRowViewModel row in Rows)
             row.Relocalize();
@@ -105,11 +134,25 @@ public sealed partial class CharacterManagerViewModel(
     {
         try
         {
-            await roster.AddAsync(NewName, NewWorld, [.. NewSubmarines.Select(x => x.EditName)])
+            await roster.AddAsync(
+                    NewName,
+                    NewWorld,
+                    [.. NewSubmarines.Select(x => x.EditName)],
+                    new CharacterProfile(
+                        NewFreeCompanyName,
+                        NewHouseName,
+                        NewHouseDistrict,
+                        ParseCount(NewHouseWard),
+                        ParseCount(NewHousePlot)))
                 .ConfigureAwait(true);
 
             NewName = string.Empty;
             NewWorld = string.Empty;
+            NewFreeCompanyName = string.Empty;
+            NewHouseName = string.Empty;
+            NewHouseDistrict = HouseProfileOptions.UnsetDistrict;
+            NewHouseWard = HouseProfileOptions.UnsetCount;
+            NewHousePlot = HouseProfileOptions.UnsetCount;
             ResetNewSubmarines();
             StatusMessage = Loc.Get("characters.added");
             await LoadAsync().ConfigureAwait(true);

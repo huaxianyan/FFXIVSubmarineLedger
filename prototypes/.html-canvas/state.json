@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "frames": {
+    "01-角色信息/A.html": {
+      "status": "reject"
+    },
+    "01-角色信息/C.html": {
+      "status": "adopt"
+    }
+  }
+}
