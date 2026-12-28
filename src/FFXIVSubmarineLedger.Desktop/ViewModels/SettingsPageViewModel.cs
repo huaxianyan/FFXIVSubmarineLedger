@@ -420,7 +420,7 @@ public sealed partial class SettingsPageViewModel(
         UpdateStatusLabel = result.Status switch
         {
             UpdateStatus.Available => Loc.Format("settings.updateAvailable", result.Release!.Version, AppVersion.Describe(result.Current)),
-            UpdateStatus.UpToDate => Loc.Format("settings.upToDate", AppVersion.Describe(result.Current)),
+            UpdateStatus.UpToDate => Loc.Get("settings.upToDate"),
             _ => DescribeFailure(result),
         };
     }

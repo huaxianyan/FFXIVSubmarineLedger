@@ -6,6 +6,11 @@ v0.3.0 已发布（2026-12-27）：界面整体改版，新增原版与暖纸两
 
 近期工作重心：v0.3.0 已发布并进入日常维护；手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-059：更新状态去掉重复版本与句末句号（2026-12-28）
+
+- 设置页「已是最新版本」状态改为简洁单行文案：`settings.upToDate` 简中去掉 `（{0}）` 与句号，改为「已是最新版本」；日文同步改为「最新です」。`SettingsPageViewModel.ShowResult` 的 `UpToDate` 分支由 `Loc.Format` 改为 `Loc.Get`，不再传入当前版本。
+- 新增 `UpdateStatusTextTests`（串行本地化集合）验证中/日文检查更新后状态分别为「已是最新版本」「最新です」，不含版本号与句末句号。测试：Domain 231、Desktop 108 全过。
+
 ## STATUS-058：角色展示态三行标签与服务器 Home World 图标（2026-12-28）
 
 - 采纳看板方案 B（`prototypes/02-部队名位置/B-三行标签.html`）：展示态不再把部队名与房屋拼在同一行，改为部队 / 房屋 / 公寓三行，每行左侧小号灰标签（本地化 `characters.profileFreeCompany` / `profileHouse` / `profileApartment`，标签列宽 44、间距 8）与右侧值同列对齐；只显示已填行，空资料不显示，动作按钮跨三行。`CharacterRowViewModel` 以 `ProfileFreeCompany` / `ProfileHouse` / `ProfileApartment` 与对应 `HasProfile*` 替换 `ProfileLine1/2`。

@@ -272,7 +272,7 @@
   "settings.checkNow": "アップデートを確認",
   "settings.autoCheck": "起動時に確認する",
   "settings.checking": "確認しています…",
-  "settings.upToDate": "最新です（{0}）。",
+  "settings.upToDate": "最新です",
   "settings.updateAvailable": "新しいバージョン {0} があります（現在 {1}）。",
   "settings.installUpdate": "ダウンロードしてインストール",
   "settings.updateDownloadStarting": "ダウンロードを準備しています…",
