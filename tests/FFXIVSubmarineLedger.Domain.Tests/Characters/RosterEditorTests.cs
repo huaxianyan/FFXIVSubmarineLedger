@@ -65,6 +65,25 @@ public sealed class RosterEditorTests
     }
 
     [Fact]
+    public async Task ChangingOnlyTheFreeCompanyTagStillSaves()
+    {
+        FakeCharacters characters = new();
+        FakeSubmarines submarines = new();
+        Character character = characters.Add("Tiina Branford", "Titan");
+        character.FreeCompanyTag = "old";
+
+        await Editor(characters, submarines).SaveAsync(
+            character.Id,
+            "Tiina Branford",
+            "Titan",
+            [],
+            new CharacterProfile(string.Empty, string.Empty, string.Empty, 0, 0, FreeCompanyTag: "NEW"));
+
+        Assert.Equal(1, characters.Updates);
+        Assert.Equal("NEW", characters.Items.Single().FreeCompanyTag);
+    }
+
+    [Fact]
     public async Task RejectsAnUnknownDistrictOrOutOfRangePositionBeforeWriting()
     {
         FakeCharacters characters = new();
