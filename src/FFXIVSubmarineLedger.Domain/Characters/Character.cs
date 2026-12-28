@@ -17,6 +17,9 @@ public sealed class Character
     /// <summary>Optional profile details the user fills in by hand; blank means not filled in.</summary>
     public string FreeCompanyName { get; set; } = string.Empty;
 
+    /// <summary>Free company tag shown after the name, without the «» brackets.</summary>
+    public string FreeCompanyTag { get; set; } = string.Empty;
+
     public string HouseName { get; set; } = string.Empty;
 
     /// <summary>One of <see cref="HouseDistricts" />, or empty.</summary>

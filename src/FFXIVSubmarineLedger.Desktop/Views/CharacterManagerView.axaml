@@ -96,8 +96,12 @@
                                 <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
                                            Foreground="{DynamicResource MutedBrush}"
                                            Text="{loc:Tr characters.profileFreeCompany}" />
-                                <TextBox Grid.Column="1" PlaceholderText="{loc:Tr characters.freeCompanyPlaceholder}"
-                                         Text="{Binding NewFreeCompanyName}" />
+                                <Grid Grid.Column="1" ColumnDefinitions="*,150" ColumnSpacing="8">
+                                    <TextBox PlaceholderText="{loc:Tr characters.freeCompanyPlaceholder}"
+                                             Text="{Binding NewFreeCompanyName}" />
+                                    <TextBox Grid.Column="1" PlaceholderText="{loc:Tr characters.freeCompanyTagPlaceholder}"
+                                             Text="{Binding NewFreeCompanyTag}" />
+                                </Grid>
                             </Grid>
 
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
@@ -362,8 +366,12 @@
                                                 <TextBlock Width="52" VerticalAlignment="Center" FontSize="12"
                                                            Foreground="{DynamicResource MutedBrush}"
                                                            Text="{loc:Tr characters.profileFreeCompany}" />
-                                                <TextBox Grid.Column="1" FontSize="13" Text="{Binding EditFreeCompanyName}"
-                                                         PlaceholderText="{loc:Tr characters.freeCompanyPlaceholder}" />
+                                                <Grid Grid.Column="1" ColumnDefinitions="*,150" ColumnSpacing="8">
+                                                    <TextBox FontSize="13" Text="{Binding EditFreeCompanyName}"
+                                                             PlaceholderText="{loc:Tr characters.freeCompanyPlaceholder}" />
+                                                    <TextBox Grid.Column="1" FontSize="13" Text="{Binding EditFreeCompanyTag}"
+                                                             PlaceholderText="{loc:Tr characters.freeCompanyTagPlaceholder}" />
+                                                </Grid>
                                             </Grid>
 
                                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">

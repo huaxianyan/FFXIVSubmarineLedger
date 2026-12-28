@@ -16,7 +16,9 @@ public sealed record BackupCharacter(
     string? ApartmentName = null,
     string? ApartmentDistrict = null,
     int? ApartmentWard = null,
-    int? ApartmentRoom = null);
+    int? ApartmentRoom = null,
+    /// <remarks>Older backups lack the free company tag; missing means not filled in.</remarks>
+    string? FreeCompanyTag = null);
 
 public sealed record BackupFreeCompany(
     Guid Id,

@@ -49,10 +49,11 @@ public sealed class RosterEditorTests
             "Titan",
             [],
             new CharacterProfile(" 拂晓 ", " 海边小屋 ", HouseDistricts.Mist, 12, 24,
-                " 海雾公寓 ", HouseDistricts.Mist, 12, 34));
+                " 海雾公寓 ", HouseDistricts.Mist, 12, 34, " OOPS "));
 
         Character saved = characters.Items.Single();
         Assert.Equal("拂晓", saved.FreeCompanyName);
+        Assert.Equal("OOPS", saved.FreeCompanyTag);
         Assert.Equal("海边小屋", saved.HouseName);
         Assert.Equal(HouseDistricts.Mist, saved.HouseDistrict);
         Assert.Equal(12, saved.HouseWard);
@@ -110,6 +111,7 @@ public sealed class RosterEditorTests
 
         Assert.Equal(0, characters.Updates);
         Assert.Equal(string.Empty, characters.Items.Single().FreeCompanyName);
+        Assert.Equal(string.Empty, characters.Items.Single().FreeCompanyTag);
     }
 
     [Fact]
@@ -529,6 +531,7 @@ public sealed class RosterEditorTests
                     stored.Name = character.Name;
                     stored.World = character.World;
                     stored.FreeCompanyName = character.FreeCompanyName;
+                    stored.FreeCompanyTag = character.FreeCompanyTag;
                     stored.HouseName = character.HouseName;
                     stored.HouseDistrict = character.HouseDistrict;
                     stored.HouseWard = character.HouseWard;

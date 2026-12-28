@@ -76,7 +76,7 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
             """
             SELECT id, name, world, is_active, created_at,
                    free_company_name, house_name, house_district, house_ward, house_plot,
-                   apartment_name, apartment_district, apartment_ward, apartment_room
+                   apartment_name, apartment_district, apartment_ward, apartment_room, free_company_tag
               FROM characters
              ORDER BY created_at, name;
             """;
@@ -99,7 +99,8 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
                 reader.GetString(10),
                 reader.GetString(11),
                 (int)reader.GetInt64(12),
-                (int)reader.GetInt64(13)));
+                (int)reader.GetInt64(13),
+                reader.GetString(14)));
         }
 
         return result;
@@ -222,10 +223,10 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
             """
             INSERT INTO characters (id, name, world, is_active, created_at,
                                     free_company_name, house_name, house_district, house_ward, house_plot,
-                                    apartment_name, apartment_district, apartment_ward, apartment_room)
+                                    apartment_name, apartment_district, apartment_ward, apartment_room, free_company_tag)
             VALUES ($id, $name, $world, $active, $created,
                     $freeCompany, $houseName, $district, $ward, $plot,
-                    $apartmentName, $apartmentDistrict, $apartmentWard, $apartmentRoom);
+                    $apartmentName, $apartmentDistrict, $apartmentWard, $apartmentRoom, $freeCompanyTag);
             """;
         command.Parameters.AddWithValue("$id", character.Id.ToString());
         command.Parameters.AddWithValue("$name", character.Name);
@@ -241,6 +242,7 @@ public sealed class SqliteBackupStore(SqliteDatabase database) : IBackupStore
         command.Parameters.AddWithValue("$apartmentDistrict", character.ApartmentDistrict ?? string.Empty);
         command.Parameters.AddWithValue("$apartmentWard", character.ApartmentWard ?? 0);
         command.Parameters.AddWithValue("$apartmentRoom", character.ApartmentRoom ?? 0);
+        command.Parameters.AddWithValue("$freeCompanyTag", character.FreeCompanyTag ?? string.Empty);
         command.ExecuteNonQuery();
     }
 

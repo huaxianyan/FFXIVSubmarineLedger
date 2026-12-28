@@ -6,6 +6,12 @@ v0.3.0 已发布（2026-12-27）：界面整体改版，新增原版与暖纸两
 
 近期工作重心：v0.3.0 已发布并进入日常维护；手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-062：角色资料新增部队简写（2026-12-28）
+
+- 按采纳原型 A2 实现：`Character` / `CharacterProfile` 新增 `FreeCompanyTag`（存原始文字，展示时自动补 `«»`）；SQLite `characters` 表新增 `free_company_tag` 列并由 `EnsureColumn` 给旧库补列，备份 `BackupCharacter`、`SqliteBackupStore`、`BackupService` 与 `RosterEditor` 的增改校验同步贯通。
+- 展示态部队行显示「部队名 «简写»」（同字号灰色、间距 4；仅填简写时只显示 «简写»，未填不显示）；添加与编辑的部队行拆成部队名文本框 + 固定宽 150px 简写输入框，日文补齐 `characters.freeCompanyTagPlaceholder`；仅填简写也算已填一项部队资料。
+- 测试：Domain 232、Desktop 109 全过（新增旧表补列、备份往返、仅简写展示、简写输入框可见断言）；RenderProbe 核对角色页；测试版重新打包到 `artifacts/ui-test`。
+
 ## STATUS-061：部队简写原型改放部队名后（2026-12-28）
 
 - 按反馈调整原型：新增 `design/variants/char-fc-tag2-A.html` 与 `prototypes/03-部队简写/A2-部队名后简写.html`，展示态把 `«oops!»` 从角色名旁移到「部队」行部队名后（`Berry Paradise «oops!»`，同字号灰色，间距 4），未填简写时不显示；添加/编辑的部队名与固定宽 150px 简写输入框保持不变。

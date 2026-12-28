@@ -47,6 +47,7 @@ public sealed class RosterEditor(
             Name = name,
             World = world,
             FreeCompanyName = profile.FreeCompanyName,
+            FreeCompanyTag = profile.FreeCompanyTag,
             HouseName = profile.HouseName,
             HouseDistrict = profile.HouseDistrict,
             HouseWard = profile.HouseWard,
@@ -148,6 +149,7 @@ public sealed class RosterEditor(
         bool characterChanged = !string.Equals(target.Name, name, StringComparison.Ordinal)
             || !string.Equals(target.World, world, StringComparison.Ordinal)
             || !string.Equals(target.FreeCompanyName, profile.FreeCompanyName, StringComparison.Ordinal)
+            || !string.Equals(target.FreeCompanyTag, profile.FreeCompanyTag, StringComparison.Ordinal)
             || !string.Equals(target.HouseName, profile.HouseName, StringComparison.Ordinal)
             || !string.Equals(target.HouseDistrict, profile.HouseDistrict, StringComparison.Ordinal)
             || target.HouseWard != profile.HouseWard
@@ -161,6 +163,7 @@ public sealed class RosterEditor(
             target.Name = name;
             target.World = world;
             target.FreeCompanyName = profile.FreeCompanyName;
+            target.FreeCompanyTag = profile.FreeCompanyTag;
             target.HouseName = profile.HouseName;
             target.HouseDistrict = profile.HouseDistrict;
             target.HouseWard = profile.HouseWard;

@@ -14,14 +14,16 @@ public sealed record CharacterProfile(
     string ApartmentName = "",
     string ApartmentDistrict = "",
     int ApartmentWard = 0,
-    int ApartmentRoom = 0)
+    int ApartmentRoom = 0,
+    string FreeCompanyTag = "")
 {
-    public static CharacterProfile Empty { get; } = new(string.Empty, string.Empty, string.Empty, 0, 0, string.Empty, string.Empty, 0, 0);
+    public static CharacterProfile Empty { get; } = new(string.Empty, string.Empty, string.Empty, 0, 0, string.Empty, string.Empty, 0, 0, string.Empty);
 
     /// <summary>Trimmed copy, checked against the district list and the game's 30 wards / 60 plots / 90 rooms.</summary>
     public CharacterProfile Normalized()
     {
         string freeCompany = FreeCompanyName?.Trim() ?? string.Empty;
+        string freeCompanyTag = FreeCompanyTag?.Trim() ?? string.Empty;
         string houseName = HouseName?.Trim() ?? string.Empty;
         string district = HouseDistrict?.Trim() ?? string.Empty;
         string apartmentName = ApartmentName?.Trim() ?? string.Empty;
@@ -39,6 +41,6 @@ public sealed record CharacterProfile(
 
         return new CharacterProfile(
             freeCompany, houseName, district, HouseWard, HousePlot,
-            apartmentName, apartmentDistrict, ApartmentWard, ApartmentRoom);
+            apartmentName, apartmentDistrict, ApartmentWard, ApartmentRoom, freeCompanyTag);
     }
 }

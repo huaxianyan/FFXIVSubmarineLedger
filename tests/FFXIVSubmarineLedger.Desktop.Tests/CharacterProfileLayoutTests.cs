@@ -34,24 +34,29 @@ public sealed class CharacterProfileLayoutTests
             Assert.Contains(VisibleTextBlocks(window), x => x.Text == "部队");
             Assert.Contains(VisibleTextBlocks(window), x => x.Text == "房屋");
             Assert.Contains(VisibleTextBlocks(window), x => x.Text == "公寓");
+            Assert.Contains(VisibleTextBlocks(window), x => x.Text == "拂晓 «oops!»");
             Assert.Contains(VisibleTextBlocks(window), x => x.Text == row.ProfileFreeCompany);
             Assert.Contains(VisibleTextBlocks(window), x => x.Text == row.ProfileHouse);
             Assert.Contains(VisibleTextBlocks(window), x => x.Text == row.ProfileApartment);
+            Assert.DoesNotContain(VisibleTextBoxes(window), x => x.PlaceholderText == "简写（可留空）");
             Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == "拂晓 · 海边小屋 · 海雾村 第 12 区 24 号地");
             Assert.Single(VisibleWorldIcons(window));
 
             manager.ToggleAddProfileCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(6, VisibleCombos(window).Count);
+            Assert.Single(VisibleTextBoxes(window), x => x.PlaceholderText == "简写（可留空）");
 
             manager.ToggleAddProfileCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
             Assert.Empty(VisibleCombos(window));
+            Assert.DoesNotContain(VisibleTextBoxes(window), x => x.PlaceholderText == "简写（可留空）");
 
             row.BeginEdit();
             Dispatcher.UIThread.RunJobs();
             Assert.Empty(VisibleCombos(window));
             Assert.Equal(2, VisibleProfileTitles(window));
+            Assert.DoesNotContain(VisibleTextBoxes(window), x => x.PlaceholderText == "简写（可留空）");
             Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == row.ProfileFreeCompany);
             Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == row.ProfileHouse);
             Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == row.ProfileApartment);
@@ -60,6 +65,7 @@ public sealed class CharacterProfileLayoutTests
             row.ToggleProfileCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(6, VisibleCombos(window).Count);
+            Assert.Single(VisibleTextBoxes(window), x => x.PlaceholderText == "简写（可留空）");
         }
         finally
         {
@@ -72,6 +78,9 @@ public sealed class CharacterProfileLayoutTests
 
     private static List<TextBlock> VisibleTextBlocks(Window window) =>
         [.. window.GetVisualDescendants().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible)];
+
+    private static List<TextBox> VisibleTextBoxes(Window window) =>
+        [.. window.GetVisualDescendants().OfType<TextBox>().Where(x => x.IsEffectivelyVisible)];
 
     private static List<Avalonia.Controls.Shapes.Path> VisibleWorldIcons(Window window) =>
         [.. window.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>()

@@ -16,6 +16,7 @@
   "characters.namePlaceholder": "角色名",
   "characters.worldPlaceholder": "服务器（可留空）",
   "characters.freeCompanyPlaceholder": "部队名（可留空）",
+  "characters.freeCompanyTagPlaceholder": "简写（可留空）",
   "characters.houseNamePlaceholder": "房屋名（可留空）",
   "characters.apartmentNamePlaceholder": "公寓名（可留空）",
   "characters.unset": "未设置",

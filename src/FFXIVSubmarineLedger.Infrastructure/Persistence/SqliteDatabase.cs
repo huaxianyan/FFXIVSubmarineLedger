@@ -49,6 +49,7 @@ public sealed class SqliteDatabase
         EnsureColumn(connection, "submarines", "sort_order", "INTEGER NOT NULL DEFAULT 0");
         EnsureColumn(connection, "submarines", "is_counted", "INTEGER NOT NULL DEFAULT 1");
         EnsureColumn(connection, "characters", "free_company_name", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumn(connection, "characters", "free_company_tag", "TEXT NOT NULL DEFAULT ''");
         EnsureColumn(connection, "characters", "house_name", "TEXT NOT NULL DEFAULT ''");
         EnsureColumn(connection, "characters", "house_district", "TEXT NOT NULL DEFAULT ''");
         EnsureColumn(connection, "characters", "house_ward", "INTEGER NOT NULL DEFAULT 0");
@@ -85,6 +86,7 @@ public sealed class SqliteDatabase
             is_default  INTEGER NOT NULL DEFAULT 0,
             created_at  TEXT    NOT NULL,
             free_company_name TEXT NOT NULL DEFAULT '',
+            free_company_tag  TEXT NOT NULL DEFAULT '',
             house_name        TEXT NOT NULL DEFAULT '',
             house_district    TEXT NOT NULL DEFAULT '',
             house_ward        INTEGER NOT NULL DEFAULT 0,

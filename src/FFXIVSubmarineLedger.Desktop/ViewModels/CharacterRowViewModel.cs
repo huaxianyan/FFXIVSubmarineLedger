@@ -74,6 +74,11 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ProfileGroupCount))]
     [NotifyPropertyChangedFor(nameof(ProfileCountLabel))]
+    private string _editFreeCompanyTag = model.FreeCompanyTag;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileGroupCount))]
+    [NotifyPropertyChangedFor(nameof(ProfileCountLabel))]
     private string _editHouseName = model.HouseName;
 
     [ObservableProperty]
@@ -119,14 +124,14 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
 
     public IReadOnlyList<HouseOption> RoomOptions => HouseProfileOptions.Rooms();
 
-    public string FreeCompanyLabel => NonEmpty(model.FreeCompanyName) ?? UnsetLabel;
+    public string FreeCompanyLabel => ProfileFreeCompany is { Length: > 0 } value ? value : UnsetLabel;
 
     public string HouseLabel => GroupLabel(model.HouseName, LocationLabel(model.HouseDistrict, model.HouseWard, model.HousePlot));
 
     public string ApartmentLabel => GroupLabel(model.ApartmentName, LocationLabel(model.ApartmentDistrict, model.ApartmentWard, model.ApartmentRoom, "characters.roomFormat"));
 
     public int ProfileGroupCount =>
-        (NonEmpty(EditFreeCompanyName) is null ? 0 : 1)
+        (NonEmpty(EditFreeCompanyName) is not null || NonEmpty(EditFreeCompanyTag) is not null ? 1 : 0)
         + (HasGroup(EditHouseName, EditHouseDistrict, ParseCount(EditHouseWard), ParseCount(EditHousePlot)) ? 1 : 0)
         + (HasGroup(EditApartmentName, EditApartmentDistrict, ParseCount(EditApartmentWard), ParseCount(EditApartmentRoom)) ? 1 : 0);
 
@@ -168,7 +173,7 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         {
             List<string> parts = [];
 
-            if (NonEmpty(model.FreeCompanyName) is { } freeCompany)
+            if (ProfileFreeCompany is { Length: > 0 } freeCompany)
                 parts.Add(freeCompany);
             if (HasHouse)
                 parts.Add(HouseLabel);
@@ -181,10 +186,25 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
 
     public bool HasDetails => DetailsLabel.Length > 0;
 
-    /// <summary>Display state line for the free company name; shown independently from house data.</summary>
-    public string ProfileFreeCompany => NonEmpty(model.FreeCompanyName) ?? string.Empty;
+    /// <summary>Display state line for the free company name and tag; shown independently from house data.</summary>
+    public string ProfileFreeCompany
+    {
+        get
+        {
+            string name = NonEmpty(model.FreeCompanyName) ?? string.Empty;
+            string tag = TagLabel(model.FreeCompanyTag);
+
+            if (tag.Length == 0)
+                return name;
+
+            return name.Length == 0 ? tag : $"{name} {tag}";
+        }
+    }
 
     public bool HasProfileFreeCompany => ProfileFreeCompany.Length > 0;
+
+    private static string TagLabel(string? value) =>
+        NonEmpty(value) is { } tag ? $"«{tag}»" : string.Empty;
 
     /// <summary>Display state line for house name and location.</summary>
     public string ProfileHouse => HasHouse ? HouseLabel : string.Empty;
@@ -226,7 +246,8 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         EditApartmentName,
         EditApartmentDistrict,
         ParseCount(EditApartmentWard),
-        ParseCount(EditApartmentRoom));
+        ParseCount(EditApartmentRoom),
+        EditFreeCompanyTag);
 
     private static int ParseCount(string? text) =>
         int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) && value > 0 ? value : 0;
@@ -288,6 +309,7 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         EditName = model.Name;
         EditWorld = model.World;
         EditFreeCompanyName = model.FreeCompanyName;
+        EditFreeCompanyTag = model.FreeCompanyTag;
         EditHouseName = model.HouseName;
         EditHouseDistrict = model.HouseDistrict;
         EditHouseWard = model.HouseWard.ToString(CultureInfo.InvariantCulture);
@@ -358,6 +380,7 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         EditName = model.Name;
         EditWorld = model.World;
         EditFreeCompanyName = model.FreeCompanyName;
+        EditFreeCompanyTag = model.FreeCompanyTag;
         EditHouseName = model.HouseName;
         EditHouseDistrict = model.HouseDistrict;
         EditHouseWard = model.HouseWard.ToString(CultureInfo.InvariantCulture);

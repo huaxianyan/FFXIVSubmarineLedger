@@ -33,6 +33,9 @@ public sealed partial class CharacterManagerViewModel(
     private string _newFreeCompanyName = string.Empty;
 
     [ObservableProperty]
+    private string _newFreeCompanyTag = string.Empty;
+
+    [ObservableProperty]
     private string _newHouseName = string.Empty;
 
     [ObservableProperty]
@@ -172,12 +175,14 @@ public sealed partial class CharacterManagerViewModel(
                         NewApartmentName,
                         NewApartmentDistrict,
                         ParseCount(NewApartmentWard),
-                        ParseCount(NewApartmentRoom)))
+                        ParseCount(NewApartmentRoom),
+                        NewFreeCompanyTag))
                 .ConfigureAwait(true);
 
             NewName = string.Empty;
             NewWorld = string.Empty;
             NewFreeCompanyName = string.Empty;
+            NewFreeCompanyTag = string.Empty;
             NewHouseName = string.Empty;
             NewHouseDistrict = HouseProfileOptions.UnsetDistrict;
             NewHouseWard = HouseProfileOptions.UnsetCount;

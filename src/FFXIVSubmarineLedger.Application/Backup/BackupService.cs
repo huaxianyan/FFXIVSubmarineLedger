@@ -111,7 +111,8 @@ public sealed class BackupService(IBackupStore store)
                 character.ApartmentName ?? string.Empty,
                 character.ApartmentDistrict ?? string.Empty,
                 character.ApartmentWard ?? 0,
-                character.ApartmentRoom ?? 0).Normalized();
+                character.ApartmentRoom ?? 0,
+                character.FreeCompanyTag ?? string.Empty).Normalized();
         }
 
         await store.ImportAsync(document, ct).ConfigureAwait(false);

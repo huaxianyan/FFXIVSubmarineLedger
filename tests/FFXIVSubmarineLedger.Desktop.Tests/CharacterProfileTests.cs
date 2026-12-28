@@ -33,6 +33,7 @@ public sealed class CharacterProfileTests
         row.BeginEdit();
         changed.Clear();
         row.EditFreeCompanyName = string.Empty;
+        row.EditFreeCompanyTag = string.Empty;
         Assert.Equal(Application.Localization.Loc.Format("characters.profileFilledCount", 2), row.ProfileCountLabel);
         Assert.Contains(nameof(CharacterRowViewModel.ProfileCountLabel), changed);
 
@@ -60,6 +61,7 @@ public sealed class CharacterProfileTests
         row.BeginEdit();
 
         Assert.Equal("拂晓", row.EditFreeCompanyName);
+        Assert.Equal("oops!", row.EditFreeCompanyTag);
         Assert.Equal("海边小屋", row.EditHouseName);
         Assert.Equal(HouseDistricts.Mist, row.EditHouseDistrict);
         Assert.Equal("12", row.EditHouseWard);
@@ -80,6 +82,7 @@ public sealed class CharacterProfileTests
         row.BeginEdit();
 
         row.EditFreeCompanyName = " 新部队 ";
+        row.EditFreeCompanyTag = " OOPS ";
         row.EditHouseName = string.Empty;
         row.EditHouseDistrict = HouseDistricts.Shirogane;
         row.EditHouseWard = string.Empty;
@@ -92,6 +95,7 @@ public sealed class CharacterProfileTests
         CharacterProfile profile = row.ToProfile();
 
         Assert.Equal(" 新部队 ", profile.FreeCompanyName);
+        Assert.Equal(" OOPS ", profile.FreeCompanyTag);
         Assert.Equal(string.Empty, profile.HouseName);
         Assert.Equal(HouseDistricts.Shirogane, profile.HouseDistrict);
         Assert.Equal(0, profile.HouseWard);
@@ -111,6 +115,7 @@ public sealed class CharacterProfileTests
         CharacterRowViewModel row = manager.Rows[0];
         row.BeginEdit();
         row.EditFreeCompanyName = "改过";
+        row.EditFreeCompanyTag = "改过简写";
         row.EditHouseWard = "3";
         row.EditApartmentName = "改过公寓";
         row.IsProfileExpanded = true;
@@ -118,6 +123,7 @@ public sealed class CharacterProfileTests
         row.CancelEditCommand.Execute(null);
 
         Assert.Equal("拂晓", row.EditFreeCompanyName);
+        Assert.Equal("oops!", row.EditFreeCompanyTag);
         Assert.Equal("12", row.EditHouseWard);
         Assert.Equal("海雾公寓", row.EditApartmentName);
         Assert.False(row.IsProfileExpanded);
@@ -170,6 +176,7 @@ public sealed class CharacterProfileTests
 
         Assert.True(row.HasDetails);
         Assert.Contains("拂晓", row.DetailsLabel, StringComparison.Ordinal);
+        Assert.Contains("«oops!»", row.DetailsLabel, StringComparison.Ordinal);
         Assert.Contains("海边小屋", row.DetailsLabel, StringComparison.Ordinal);
         Assert.Contains("海雾村", row.DetailsLabel, StringComparison.Ordinal);
         Assert.Contains("12", row.DetailsLabel, StringComparison.Ordinal);
@@ -178,7 +185,7 @@ public sealed class CharacterProfileTests
         Assert.Contains("34", row.DetailsLabel, StringComparison.Ordinal);
         Assert.Contains("海雾村 第 12 区 34 号室", row.ApartmentLabel, StringComparison.Ordinal);
         Assert.Equal(3, row.ProfileGroupCount);
-        Assert.Equal("拂晓", row.ProfileFreeCompany);
+        Assert.Equal("拂晓 «oops!»", row.ProfileFreeCompany);
         Assert.Equal("海边小屋 · 海雾村 第 12 区 24 号地", row.ProfileHouse);
         Assert.Equal("海雾公寓 · 海雾村 第 12 区 34 号室", row.ProfileApartment);
         Assert.True(row.HasProfileFreeCompany);
@@ -195,13 +202,14 @@ public sealed class CharacterProfileTests
             Name = "P",
             World = "Titan",
             FreeCompanyName = "Berry Paradise",
+            FreeCompanyTag = "oops!",
             HouseName = "Berry Paradise",
             HouseDistrict = HouseDistricts.Goblet,
             HouseWard = 2,
             HousePlot = 10,
         }, manager);
 
-        Assert.Equal("Berry Paradise", row.ProfileFreeCompany);
+        Assert.Equal("Berry Paradise «oops!»", row.ProfileFreeCompany);
         Assert.Equal("Berry Paradise · 高脚孤丘 第 2 区 10 号地", row.ProfileHouse);
         Assert.Equal(string.Empty, row.ProfileApartment);
     }
@@ -226,6 +234,26 @@ public sealed class CharacterProfileTests
         Assert.True(row.HasProfileApartment);
         Assert.False(row.HasProfileFreeCompany);
         Assert.False(row.HasProfileHouse);
+    }
+
+    [Fact]
+    public void FreeCompanyTagAloneStillShowsItsProfileRow()
+    {
+        CharacterManagerViewModel manager = CreateManager();
+        CharacterRowViewModel row = new(new Character
+        {
+            Name = "P",
+            World = "Titan",
+            FreeCompanyTag = "oops!",
+        }, manager);
+
+        Assert.Equal("«oops!»", row.ProfileFreeCompany);
+        Assert.True(row.HasProfileFreeCompany);
+        Assert.Equal("«oops!»", row.FreeCompanyLabel);
+
+        row.BeginEdit();
+        row.EditFreeCompanyTag = string.Empty;
+        Assert.Equal(Application.Localization.Loc.Get("characters.profileUnfilled"), row.ProfileCountLabel);
     }
 
     [Fact]

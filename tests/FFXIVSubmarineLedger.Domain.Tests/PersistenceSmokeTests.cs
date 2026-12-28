@@ -75,6 +75,7 @@ public sealed class PersistenceSmokeTests : IDisposable
             Name = "Alice",
             World = "Titan",
             FreeCompanyName = "拂晓",
+            FreeCompanyTag = "OOPS",
             HouseName = "海边小屋",
             HouseDistrict = HouseDistricts.Mist,
             HouseWard = 12,
@@ -89,6 +90,7 @@ public sealed class PersistenceSmokeTests : IDisposable
         BackupDocument document = await store.ExportAsync();
         BackupCharacter exported = document.Characters.Single();
         Assert.Equal("拂晓", exported.FreeCompanyName);
+        Assert.Equal("OOPS", exported.FreeCompanyTag);
         Assert.Equal(HouseDistricts.Mist, exported.HouseDistrict);
         Assert.Equal(12, exported.HouseWard);
         Assert.Equal(24, exported.HousePlot);
@@ -101,6 +103,7 @@ public sealed class PersistenceSmokeTests : IDisposable
 
         Character restored = (await characters.FindAsync(owner.Id))!;
         Assert.Equal("拂晓", restored.FreeCompanyName);
+        Assert.Equal("OOPS", restored.FreeCompanyTag);
         Assert.Equal("海边小屋", restored.HouseName);
         Assert.Equal(HouseDistricts.Mist, restored.HouseDistrict);
         Assert.Equal(12, restored.HouseWard);
@@ -124,6 +127,7 @@ public sealed class PersistenceSmokeTests : IDisposable
 
         Character restored = (await characters.FindAsync(legacy.Id))!;
         Assert.Equal(string.Empty, restored.FreeCompanyName);
+        Assert.Equal(string.Empty, restored.FreeCompanyTag);
         Assert.Equal(string.Empty, restored.HouseName);
         Assert.Equal(string.Empty, restored.HouseDistrict);
         Assert.Equal(0, restored.HouseWard);
@@ -132,6 +136,36 @@ public sealed class PersistenceSmokeTests : IDisposable
         Assert.Equal(string.Empty, restored.ApartmentDistrict);
         Assert.Equal(0, restored.ApartmentWard);
         Assert.Equal(0, restored.ApartmentRoom);
+    }
+
+    [Fact]
+    public async Task OldCharacterTableGainsFreeCompanyTagColumn()
+    {
+        string path = Path.Combine(_directory, "old.db");
+        using (SqliteConnection connection = new($"Data Source={path}"))
+        {
+            connection.Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText =
+                """
+                CREATE TABLE characters (
+                    id TEXT PRIMARY KEY, name TEXT NOT NULL, world TEXT NOT NULL,
+                    is_active INTEGER NOT NULL DEFAULT 1, is_default INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL
+                );
+                INSERT INTO characters (id, name, world, created_at)
+                VALUES ('11111111-1111-1111-1111-111111111111', 'Alice', 'Titan', '2026-01-01T00:00:00+00:00');
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        var database = new SqliteDatabase(path);
+        database.Initialize();
+
+        Character? restored = await new SqliteCharacterRepository(database)
+            .FindAsync(Guid.Parse("11111111-1111-1111-1111-111111111111"));
+        Assert.NotNull(restored);
+        Assert.Equal(string.Empty, restored.FreeCompanyTag);
     }
 
     [Fact]
@@ -267,11 +301,12 @@ public sealed class PersistenceSmokeTests : IDisposable
             "Titan",
             ["Blueberry", "", "Blackberry"],
             new CharacterProfile("拂晓", "海边小屋", HouseDistricts.Mist, 12, 24,
-                "海雾公寓", HouseDistricts.Mist, 12, 34));
+                "海雾公寓", HouseDistricts.Mist, 12, 34, "TAG"));
 
         Character? stored = await characters.FindAsync(created.Id);
         Assert.NotNull(stored);
         Assert.Equal("拂晓", stored.FreeCompanyName);
+        Assert.Equal("TAG", stored.FreeCompanyTag);
         Assert.Equal(HouseDistricts.Mist, stored.HouseDistrict);
         Assert.Equal(24, stored.HousePlot);
         Assert.Equal("海雾公寓", stored.ApartmentName);
@@ -338,11 +373,12 @@ public sealed class PersistenceSmokeTests : IDisposable
                 new RosterSubmarine(null, "Strawberry"),
             ],
             new CharacterProfile("部队A", "小房子", HouseDistricts.Mist, 7, 12,
-                "海边公寓", HouseDistricts.Mist, 7, 18));
+                "海边公寓", HouseDistricts.Mist, 7, 18, "TAG"));
 
         Character saved = (await characters.FindAsync(character.Id))!;
         Assert.Equal("Alicia", saved.Name);
         Assert.Equal("部队A", saved.FreeCompanyName);
+        Assert.Equal("TAG", saved.FreeCompanyTag);
         Assert.Equal("小房子", saved.HouseName);
         Assert.Equal(HouseDistricts.Mist, saved.HouseDistrict);
         Assert.Equal(7, saved.HouseWard);

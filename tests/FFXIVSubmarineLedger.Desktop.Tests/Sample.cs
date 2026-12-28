@@ -14,6 +14,7 @@ internal static class Sample
         Name = "Tiina Branford",
         World = "Titan",
         FreeCompanyName = "拂晓",
+        FreeCompanyTag = "oops!",
         HouseName = "海边小屋",
         HouseDistrict = HouseDistricts.Mist,
         HouseWard = 12,

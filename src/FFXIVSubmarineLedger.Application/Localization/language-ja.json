@@ -16,6 +16,7 @@
   "characters.namePlaceholder": "キャラクター名",
   "characters.worldPlaceholder": "ワールド（空欄可）",
   "characters.freeCompanyPlaceholder": "所属部隊名（空欄可）",
+  "characters.freeCompanyTagPlaceholder": "略称（空欄可）",
   "characters.houseNamePlaceholder": "ハウス名（空欄可）",
   "characters.apartmentNamePlaceholder": "アパート名（空欄可）",
   "characters.unset": "未設定",
