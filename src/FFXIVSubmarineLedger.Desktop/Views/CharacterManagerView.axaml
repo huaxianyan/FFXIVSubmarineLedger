@@ -209,7 +209,7 @@
                                 BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource CardBrush}">
                             <StackPanel Spacing="8">
                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="28"
-                                      RowDefinitions="Auto,Auto" RowSpacing="4"
+                                      RowDefinitions="Auto,Auto,Auto" RowSpacing="4"
                                       IsVisible="{Binding !IsEditing}">
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
                                         <TextBlock FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"
@@ -220,23 +220,53 @@
                                         </Border>
                                     </StackPanel>
 
-                                    <TextBlock Grid.Column="0" Grid.Row="1" FontSize="12" Opacity="0.65"
-                                               Text="{Binding WorldLabel}" />
+                                    <StackPanel Grid.Column="0" Grid.Row="1" Orientation="Horizontal" Spacing="5"
+                                                VerticalAlignment="Center">
+                                        <Path Classes="world-icon" Width="14" Height="12" Stretch="None" VerticalAlignment="Center"
+                                              Fill="{DynamicResource MutedBrush}" Stroke="{DynamicResource MutedBrush}"
+                                              StrokeThickness="1.118" StrokeLineCap="Round" StrokeJoin="Round"
+                                              Data="M 12.158 11.051 L 10.905 11.051 L 10.914 5.777 L 7 2.941 L 3.107 5.777 L 3.107 11.051 L 1.83 11.051 C 1.024 9.964 0.589 8.649 0.588 7.298 C 0.588 3.771 3.456 0.912 6.993 0.912 C 10.531 0.912 13.398 3.771 13.398 7.298 C 13.397 8.649 12.963 9.964 12.158 11.051 z M 7.697 7.518 C 8.143 7.518 8.504 7.997 8.505 8.589 L 8.505 11.051 L 6.889 11.051 L 6.889 8.589 C 6.89 7.997 7.251 7.518 7.697 7.518 z" />
+                                        <TextBlock FontSize="12" VerticalAlignment="Center" Opacity="0.65"
+                                                   Text="{Binding WorldLabel}" />
+                                    </StackPanel>
 
-                                    <TextBlock Grid.Column="1" Grid.Row="0" FontSize="12" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource MutedBrush}"
-                                               TextTrimming="CharacterEllipsis"
-                                               ToolTip.Tip="{Binding ProfileLine1}"
-                                               IsVisible="{Binding HasProfileLine1}"
-                                               Text="{Binding ProfileLine1}" />
-                                    <TextBlock Grid.Column="1" Grid.Row="1" FontSize="12" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource MutedBrush}"
-                                               TextTrimming="CharacterEllipsis"
-                                               ToolTip.Tip="{Binding ProfileLine2}"
-                                               IsVisible="{Binding HasProfileLine2}"
-                                               Text="{Binding ProfileLine2}" />
+                                    <StackPanel Grid.Column="1" Grid.RowSpan="3" Spacing="4" VerticalAlignment="Top">
+                                        <Grid MinHeight="20" ColumnDefinitions="44,*" ColumnSpacing="8"
+                                              IsVisible="{Binding HasProfileFreeCompany}">
+                                            <TextBlock FontSize="11" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       Text="{loc:Tr characters.profileFreeCompany}" />
+                                            <TextBlock Grid.Column="1" FontSize="12" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding ProfileFreeCompany}"
+                                                       Text="{Binding ProfileFreeCompany}" />
+                                        </Grid>
+                                        <Grid MinHeight="20" ColumnDefinitions="44,*" ColumnSpacing="8"
+                                              IsVisible="{Binding HasProfileHouse}">
+                                            <TextBlock FontSize="11" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       Text="{loc:Tr characters.profileHouse}" />
+                                            <TextBlock Grid.Column="1" FontSize="12" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding ProfileHouse}"
+                                                       Text="{Binding ProfileHouse}" />
+                                        </Grid>
+                                        <Grid MinHeight="20" ColumnDefinitions="44,*" ColumnSpacing="8"
+                                              IsVisible="{Binding HasProfileApartment}">
+                                            <TextBlock FontSize="11" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       Text="{loc:Tr characters.profileApartment}" />
+                                            <TextBlock Grid.Column="1" FontSize="12" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding ProfileApartment}"
+                                                       Text="{Binding ProfileApartment}" />
+                                        </Grid>
+                                    </StackPanel>
 
-                                    <StackPanel Grid.Column="2" Grid.RowSpan="2" Orientation="Horizontal"
+                                    <StackPanel Grid.Column="2" Grid.RowSpan="3" Orientation="Horizontal"
                                                 Spacing="8" VerticalAlignment="Center">
                                         <Button Content="{loc:Tr characters.edit}"
                                                 Command="{Binding StartEditCommand}" />

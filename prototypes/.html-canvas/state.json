@@ -9,6 +9,9 @@
     },
     "01-角色资料/C-分组小卡片.html": {
       "status": "reject"
+    },
+    "02-部队名位置/B-三行标签.html": {
+      "status": "adopt"
     }
   }
 }

@@ -152,10 +152,12 @@ public sealed class CharacterProfileTests
 
         Assert.False(row.HasDetails);
         Assert.Equal(string.Empty, row.DetailsLabel);
-        Assert.Equal(string.Empty, row.ProfileLine1);
-        Assert.Equal(string.Empty, row.ProfileLine2);
-        Assert.False(row.HasProfileLine1);
-        Assert.False(row.HasProfileLine2);
+        Assert.Equal(string.Empty, row.ProfileFreeCompany);
+        Assert.Equal(string.Empty, row.ProfileHouse);
+        Assert.Equal(string.Empty, row.ProfileApartment);
+        Assert.False(row.HasProfileFreeCompany);
+        Assert.False(row.HasProfileHouse);
+        Assert.False(row.HasProfileApartment);
     }
 
     [Fact]
@@ -176,14 +178,36 @@ public sealed class CharacterProfileTests
         Assert.Contains("34", row.DetailsLabel, StringComparison.Ordinal);
         Assert.Contains("海雾村 第 12 区 34 号室", row.ApartmentLabel, StringComparison.Ordinal);
         Assert.Equal(3, row.ProfileGroupCount);
-        Assert.Equal("拂晓 · 海边小屋 · 海雾村 第 12 区 24 号地", row.ProfileLine1);
-        Assert.Equal("海雾公寓 · 海雾村 第 12 区 34 号室", row.ProfileLine2);
-        Assert.True(row.HasProfileLine1);
-        Assert.True(row.HasProfileLine2);
+        Assert.Equal("拂晓", row.ProfileFreeCompany);
+        Assert.Equal("海边小屋 · 海雾村 第 12 区 24 号地", row.ProfileHouse);
+        Assert.Equal("海雾公寓 · 海雾村 第 12 区 34 号室", row.ProfileApartment);
+        Assert.True(row.HasProfileFreeCompany);
+        Assert.True(row.HasProfileHouse);
+        Assert.True(row.HasProfileApartment);
     }
 
     [Fact]
-    public void ApartmentAloneMovesToTheFirstDisplayLine()
+    public void FreeCompanyAndHouseWithTheSameNameStayInSeparateRows()
+    {
+        CharacterManagerViewModel manager = CreateManager();
+        CharacterRowViewModel row = new(new Character
+        {
+            Name = "P",
+            World = "Titan",
+            FreeCompanyName = "Berry Paradise",
+            HouseName = "Berry Paradise",
+            HouseDistrict = HouseDistricts.Goblet,
+            HouseWard = 2,
+            HousePlot = 10,
+        }, manager);
+
+        Assert.Equal("Berry Paradise", row.ProfileFreeCompany);
+        Assert.Equal("Berry Paradise · 高脚孤丘 第 2 区 10 号地", row.ProfileHouse);
+        Assert.Equal(string.Empty, row.ProfileApartment);
+    }
+
+    [Fact]
+    public void ApartmentAloneStillShowsOnlyItsOwnRow()
     {
         CharacterManagerViewModel manager = CreateManager();
         CharacterRowViewModel row = new(new Character
@@ -196,10 +220,12 @@ public sealed class CharacterProfileTests
             ApartmentRoom = 34,
         }, manager);
 
-        Assert.Equal("海雾公寓 · 海雾村 第 12 区 34 号室", row.ProfileLine1);
-        Assert.Equal(string.Empty, row.ProfileLine2);
-        Assert.True(row.HasProfileLine1);
-        Assert.False(row.HasProfileLine2);
+        Assert.Equal("海雾公寓 · 海雾村 第 12 区 34 号室", row.ProfileApartment);
+        Assert.Equal(string.Empty, row.ProfileFreeCompany);
+        Assert.Equal(string.Empty, row.ProfileHouse);
+        Assert.True(row.HasProfileApartment);
+        Assert.False(row.HasProfileFreeCompany);
+        Assert.False(row.HasProfileHouse);
     }
 
     [Fact]

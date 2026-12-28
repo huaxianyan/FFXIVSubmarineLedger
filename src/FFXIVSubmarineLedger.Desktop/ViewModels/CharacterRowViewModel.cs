@@ -181,32 +181,20 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
 
     public bool HasDetails => DetailsLabel.Length > 0;
 
-    private bool HasFirstProfileLine =>
-        NonEmpty(model.FreeCompanyName) is not null || HasHouse;
+    /// <summary>Display state line for the free company name; shown independently from house data.</summary>
+    public string ProfileFreeCompany => NonEmpty(model.FreeCompanyName) ?? string.Empty;
 
-    /// <summary>Display state line 1 (fixed offset from the name): company + house; apartment alone moves up here.</summary>
-    public string ProfileLine1
-    {
-        get
-        {
-            if (!HasFirstProfileLine)
-                return HasApartment ? ApartmentLabel : string.Empty;
+    public bool HasProfileFreeCompany => ProfileFreeCompany.Length > 0;
 
-            List<string> parts = [];
-            if (NonEmpty(model.FreeCompanyName) is { } freeCompany)
-                parts.Add(freeCompany);
-            if (HasHouse)
-                parts.Add(HouseLabel);
-            return string.Join(" · ", parts);
-        }
-    }
+    /// <summary>Display state line for house name and location.</summary>
+    public string ProfileHouse => HasHouse ? HouseLabel : string.Empty;
 
-    /// <summary>Display state line 2, left-aligned with line 1: apartment when line 1 exists.</summary>
-    public string ProfileLine2 => HasFirstProfileLine && HasApartment ? ApartmentLabel : string.Empty;
+    public bool HasProfileHouse => ProfileHouse.Length > 0;
 
-    public bool HasProfileLine1 => ProfileLine1.Length > 0;
+    /// <summary>Display state line for apartment name and location.</summary>
+    public string ProfileApartment => HasApartment ? ApartmentLabel : string.Empty;
 
-    public bool HasProfileLine2 => ProfileLine2.Length > 0;
+    public bool HasProfileApartment => ProfileApartment.Length > 0;
 
     private string LocationLabel(string district, int ward, int number, string numberFormat = "characters.plotFormat")
     {
@@ -260,10 +248,12 @@ public sealed partial class CharacterRowViewModel(Character model, CharacterMana
         OnPropertyChanged(nameof(DeleteLabel));
         OnPropertyChanged(nameof(DetailsLabel));
         OnPropertyChanged(nameof(HasDetails));
-        OnPropertyChanged(nameof(ProfileLine1));
-        OnPropertyChanged(nameof(ProfileLine2));
-        OnPropertyChanged(nameof(HasProfileLine1));
-        OnPropertyChanged(nameof(HasProfileLine2));
+        OnPropertyChanged(nameof(ProfileFreeCompany));
+        OnPropertyChanged(nameof(HasProfileFreeCompany));
+        OnPropertyChanged(nameof(ProfileHouse));
+        OnPropertyChanged(nameof(HasProfileHouse));
+        OnPropertyChanged(nameof(ProfileApartment));
+        OnPropertyChanged(nameof(HasProfileApartment));
         OnPropertyChanged(nameof(FreeCompanyLabel));
         OnPropertyChanged(nameof(HouseLabel));
         OnPropertyChanged(nameof(ApartmentLabel));

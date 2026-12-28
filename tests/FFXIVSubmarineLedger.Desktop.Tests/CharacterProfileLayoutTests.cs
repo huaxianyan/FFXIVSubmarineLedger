@@ -7,11 +7,11 @@ using Xunit;
 
 namespace FFXIVSubmarineLedger.Desktop.Tests;
 
-/// <summary>Add and edit keep optional profile inputs collapsed; the display card shows its two lines directly.</summary>
+/// <summary>Add and edit keep optional profile inputs collapsed; the display card shows its three labeled profile rows directly.</summary>
 public sealed class CharacterProfileLayoutTests
 {
     [AvaloniaFact]
-    public async Task ProfileFieldsAreCollapsedInAddAndEditWhileDisplayShowsTwoLines()
+    public async Task ProfileFieldsAreCollapsedInAddAndEditWhileDisplayShowsThreeLabeledRows()
     {
         var manager = new CharacterManagerViewModel(
             Sample.Characters, Sample.Roster, Sample.SubmarineRepository, Sample.RecordRepository, () => null);
@@ -28,10 +28,17 @@ public sealed class CharacterProfileLayoutTests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
+            CharacterRowViewModel row = manager.Rows[0];
             Assert.Empty(VisibleCombos(window));
             Assert.Equal(1, VisibleProfileTitles(window));
-            Assert.Contains(VisibleTextBlocks(window), x => x.Text == "拂晓 · 海边小屋 · 海雾村 第 12 区 24 号地");
-            Assert.Contains(VisibleTextBlocks(window), x => x.Text == "海雾公寓 · 海雾村 第 12 区 34 号室");
+            Assert.Contains(VisibleTextBlocks(window), x => x.Text == "部队");
+            Assert.Contains(VisibleTextBlocks(window), x => x.Text == "房屋");
+            Assert.Contains(VisibleTextBlocks(window), x => x.Text == "公寓");
+            Assert.Contains(VisibleTextBlocks(window), x => x.Text == row.ProfileFreeCompany);
+            Assert.Contains(VisibleTextBlocks(window), x => x.Text == row.ProfileHouse);
+            Assert.Contains(VisibleTextBlocks(window), x => x.Text == row.ProfileApartment);
+            Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == "拂晓 · 海边小屋 · 海雾村 第 12 区 24 号地");
+            Assert.Single(VisibleWorldIcons(window));
 
             manager.ToggleAddProfileCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
@@ -41,13 +48,14 @@ public sealed class CharacterProfileLayoutTests
             Dispatcher.UIThread.RunJobs();
             Assert.Empty(VisibleCombos(window));
 
-            CharacterRowViewModel row = manager.Rows[0];
             row.BeginEdit();
             Dispatcher.UIThread.RunJobs();
             Assert.Empty(VisibleCombos(window));
             Assert.Equal(2, VisibleProfileTitles(window));
-            Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == row.ProfileLine1);
-            Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == row.ProfileLine2);
+            Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == row.ProfileFreeCompany);
+            Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == row.ProfileHouse);
+            Assert.DoesNotContain(VisibleTextBlocks(window), x => x.Text == row.ProfileApartment);
+            Assert.Empty(VisibleWorldIcons(window));
 
             row.ToggleProfileCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
@@ -64,6 +72,10 @@ public sealed class CharacterProfileLayoutTests
 
     private static List<TextBlock> VisibleTextBlocks(Window window) =>
         [.. window.GetVisualDescendants().OfType<TextBlock>().Where(x => x.IsEffectivelyVisible)];
+
+    private static List<Avalonia.Controls.Shapes.Path> VisibleWorldIcons(Window window) =>
+        [.. window.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>()
+            .Where(x => x.Classes.Contains("world-icon") && x.IsEffectivelyVisible)];
 
     private static int VisibleProfileTitles(Window window) =>
         VisibleTextBlocks(window).Count(x => x.Text == "角色资料（选填）");

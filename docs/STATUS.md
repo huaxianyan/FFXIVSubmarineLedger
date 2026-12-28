@@ -6,6 +6,12 @@ v0.3.0 已发布（2026-12-27）：界面整体改版，新增原版与暖纸两
 
 近期工作重心：v0.3.0 已发布并进入日常维护；手动添加功能收尾（识别漏数据时的补录通道），以及等真实收艇样本反馈补词表。发布说明已按新标准重建（见 STATUS-029）。
 
+## STATUS-058：角色展示态三行标签与服务器 Home World 图标（2026-12-28）
+
+- 采纳看板方案 B（`prototypes/02-部队名位置/B-三行标签.html`）：展示态不再把部队名与房屋拼在同一行，改为部队 / 房屋 / 公寓三行，每行左侧小号灰标签（本地化 `characters.profileFreeCompany` / `profileHouse` / `profileApartment`，标签列宽 44、间距 8）与右侧值同列对齐；只显示已填行，空资料不显示，动作按钮跨三行。`CharacterRowViewModel` 以 `ProfileFreeCompany` / `ProfileHouse` / `ProfileApartment` 与对应 `HasProfile*` 替换 `ProfileLine1/2`。
+- 服务器名前新增官方 Lodestone Home World 图标：取 `FFXIV Lodestone` webfont 的 `home-world`（`U+EA05`）SVG 字形转成 Avalonia `Path` 矢量路径，未解析游戏 DAT；实际按原型定稿 14×12、`MutedBrush` 填色加同色描边 `1.118`，外圈加粗、门形横向收窄 75%。
+- 测试：Domain 231、Desktop 107 全过（新增同名部队/房屋分行断言、展示态三行标签与图标可见断言、编辑态隐藏断言）；RenderProbe 核对角色页，README 角色页截图同步。
+
 ## STATUS-057：v0.3.0 发布（2026-12-27）
 
 - 版本号 0.2.1 → 0.3.0，发布说明 `docs/release-notes/v0.3.0.md`（新功能两条、改进四条、问题修复四条、兼容与验证、构建信息四项）。
