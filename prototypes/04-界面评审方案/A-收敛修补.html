@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>方案 A · 收敛修补</title>
+  <meta name="canvas-width" content="1200">
+  <meta name="canvas-height" content="1784">
+  <meta name="canvas-description" content="保留现有页面结构与卡片数，只收敛边距、对比度、主次、重复标题与图标细节。">
+  <style>:root{--color-bg:#f5f5f7;--color-surface:#ffffff;--color-ink:#111827;--color-muted:#6b7280;--color-line:#e5e7eb;--color-accent:#4c8dff;--space-xs:4px;--space-sm:8px;--space-md:16px;--space-lg:24px;--space-xl:32px;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-full:9999px;--size-caption:12px;--size-label:14px;--size-body:16px;--size-title:20px;--size-headline:24px;--size-display:32px;--font-body:Inter, system-ui, sans-serif;--shadow-card:0 1px 2px #00000014}
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0}
+img{display:block}
+svg:not([data-fill]) > :not([fill]):not([stroke]){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+section[data-type="page"]{ margin:0 0 24px }</style>
+</head>
+<body>
+<section style="width:1200px;height:1784px;overflow:hidden">
+    <div style="display:flex;flex-direction:column;gap:12px;padding:24px;width:100%;height:100%;background-color:#f2f2f2;font-family:&quot;Segoe UI&quot;, system-ui, sans-serif;color:#000000">
+      <p style="font-size:20px;font-weight:600;line-height:28px;color:#000000">方案 A · 收敛修补</p>
+    <p style="font-size:12px;line-height:18px;color:#555555">保留现有页面结构，只收敛边距、对比度、主次、标题重复与图标细节；默认配色。</p><div style="display:flex;flex-direction:column;gap:6px;width:1152px">
+  <p style="font-size:11px;line-height:16px;color:#555555">01 · 收艇记账（主窗口 + 紧凑结果态）</p>
+  <div style="display:flex;flex-direction:column;width:1152px;height:400px;background-color:#ffffff;border:1px solid #dfdfdf;border-radius:6px;overflow:hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;height:34px;flex:none;background-color:#ffffff">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:14px;height:14px;background-color:#b8a36a;border-radius:3px"></div>
+        <p style="font-size:12px;line-height:16px;color:#666666">FFXIV Submarine Ledger</p>
+      </div>
+      <div style="display:flex;align-items:center;height:34px">
+        <div style="display:flex;align-items:center;justify-content:center;width:42px;height:34px"><div style="width:10px;height:1px;background-color:#000000"></div></div>
+        <div style="display:flex;align-items:center;justify-content:center;width:42px;height:34px"><div style="width:9px;height:9px;border:1px solid #000000"></div></div>
+        <div style="display:flex;align-items:center;justify-content:center;width:42px;height:34px"><svg viewBox="0 0 12 12" style="width:10px;height:10px;color:#000000"><path d="M2 2l8 8M10 2l-8 8"></path></svg></div>
+      </div>
+    </div>
+    <div style="display:flex;min-height:0;flex:1 1 0%">
+      <div style="display:flex;flex-direction:column;gap:4px;padding:12px;width:212px;flex:none;background-color:#ffffff">
+        <p style="font-size:14px;font-weight:600;line-height:20px;color:#000000">FFXIV Submarine Ledger</p>
+        <p style="font-size:11px;line-height:16px;color:#666666">潜艇收益统计</p>
+        <div style="display:flex;align-items:center;padding:0 12px;height:34px;background-color:#0078d4;border-radius:4px"><p style="font-size:14px;font-weight:600;color:#ffffff">收艇记账</p></div>
+        <div style="display:flex;align-items:center;padding:0 12px;height:34px;border-radius:4px"><p style="font-size:14px;color:#000000">收益统计</p></div>
+        <div style="display:flex;align-items:center;padding:0 12px;height:34px;border-radius:4px"><p style="font-size:14px;color:#000000">收艇记录</p></div>
+        <div style="display:flex;align-items:center;padding:0 12px;height:34px;border-radius:4px"><p style="font-size:14px;color:#000000">角色管理</p></div>
+        <div style="display:flex;align-items:center;padding:0 12px;height:34px;border-radius:4px"><p style="font-size:14px;color:#000000">设置</p></div>
+      </div>
+      <div style="display:flex;flex-direction:column;min-width:0;flex:1 1 0%;background-color:#ffffff">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:42px;flex:none">
+          <p style="font-size:17px;font-weight:600;line-height:24px;color:#000000">收艇记账</p>
+          <div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">刷新</p></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;padding:8px 28px;min-height:0;flex:1 1 0%">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:102px;flex:none;background-color:#f2f2f2;border:1px dashed #c8c8c8;border-radius:10px">
+            <svg viewBox="0 0 24 24" style="width:18px;height:18px;color:#0078d4"><path d="M12 4v15M6 13l6 6 6-6"></path></svg>
+            <p style="font-size:14px;font-weight:600;line-height:18px;color:#000000">再拖一张就替换掉当前这张</p>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#0078d4;border-radius:3px"><p style="font-size:12px;font-weight:600;color:#ffffff">读取剪贴板</p></div>
+              <div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">选择图片文件</p></div>
+              <div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">直接读聊天框</p></div>
+              <div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">自动监听</p></div>
+              <div style="width:1px;height:18px;margin:0 2px;background-color:#dfdfdf"></div>
+              <div style="display:flex;align-items:center;justify-content:center;padding:0 10px;height:28px;background-color:transparent;border-radius:3px"><p style="font-size:12px;color:#005a9e">手动添加</p></div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding:6px 12px;width:100%;min-height:0;flex:1 1 0%;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px">
+            <div style="display:flex;align-items:center;justify-content:space-between;height:28px;flex:none">
+              <p style="font-size:13px;font-weight:600;color:#000000">本次计入 3 行 · 合计 15 万 Gil（150,106 Gil）</p>
+              <div style="display:flex;align-items:center;justify-content:center;padding:0 14px;height:28px;background-color:#0078d4;border-radius:3px"><p style="font-size:12px;font-weight:600;color:#ffffff">记入账</p></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;min-height:38px;flex:none">
+              <div style="display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;background-color:#0078d4;border-radius:3px"><p style="font-size:11px;line-height:1;color:#ffffff">✓</p></div>
+              <div style="display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 0%"><p style="font-size:12px;color:#000000">上等沉船耳饰</p><p style="font-size:11px;color:#666666">沈没船の高級耳飾り</p></div>
+              <div style="display:flex;align-items:center;padding:0 8px;width:150px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:11px;color:#000000;white-space:nowrap">Tiina Branford @ Titan</p></div>
+              <div style="display:flex;align-items:center;padding:0 8px;width:110px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:11px;color:#000000">Blackberry</p></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;width:92px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">5</p><p style="font-size:12px;color:#666666">− ＋</p></div>
+              <div style="display:flex;align-items:center;gap:4px;width:52px;flex:none"><div style="width:14px;height:14px;background-color:#f2f2f2;border:1px solid #a6a6a6;border-radius:3px"></div><p style="font-size:11px;color:#666666">HQ</p></div>
+              <p style="width:118px;flex:none;font-size:11px;color:#666666;text-align:right;white-space:nowrap">@ 30,000 = 150,000</p>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px;min-height:48px;flex:none">
+              <div style="display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;background-color:#0078d4;border-radius:3px"><p style="font-size:11px;line-height:1;color:#ffffff">✓</p></div>
+              <div style="display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 0%"><p style="font-size:12px;color:#000000">钻石</p><p style="font-size:11px;color:#666666">ダイヤモンド</p><p style="font-size:11px;color:#8a5a00">艇名读成「Blackberry」，已按「Blackberry」记。</p></div>
+              <div style="display:flex;align-items:center;padding:0 8px;width:150px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:11px;color:#000000;white-space:nowrap">Tiina Branford @ Titan</p></div>
+              <div style="display:flex;align-items:center;padding:0 8px;width:110px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:11px;color:#000000">Blackberry</p></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;width:92px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">27</p><p style="font-size:12px;color:#666666">− ＋</p></div>
+              <div style="display:flex;align-items:center;gap:4px;width:52px;flex:none"><div style="width:14px;height:14px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"></div><p style="font-size:11px;color:#000000">HQ</p></div>
+              <p style="width:118px;flex:none;font-size:11px;color:#666666;text-align:right;white-space:nowrap">@ 2 = 54</p>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px;min-height:48px;flex:none">
+              <div style="display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;background-color:#0078d4;border-radius:3px"><p style="font-size:11px;line-height:1;color:#ffffff">✓</p></div>
+              <div style="display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 0%"><p style="font-size:12px;color:#000000">红宝石</p><p style="font-size:11px;color:#666666">ルビー</p><p style="font-size:11px;color:#8a5a00">艇名读成「BlugBerry」，可能是「Blueberry」，请选一下。</p></div>
+              <div style="display:flex;align-items:center;padding:0 8px;width:150px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:11px;color:#000000;white-space:nowrap">Tiina Branford @ Titan</p></div>
+              <div style="display:flex;align-items:center;padding:0 8px;width:110px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:11px;color:#000000">Blackberry</p></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;width:92px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">26</p><p style="font-size:12px;color:#666666">− ＋</p></div>
+              <div style="display:flex;align-items:center;gap:4px;width:52px;flex:none"><div style="width:14px;height:14px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"></div><p style="font-size:11px;color:#000000">HQ</p></div>
+              <p style="width:118px;flex:none;font-size:11px;color:#666666;text-align:right;white-space:nowrap">@ 2 = 52</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:stretch;gap:12px;width:1152px">
+    <div style="display:flex;align-items:center;width:150px;flex:none"><p style="font-size:11px;color:#555555">空态引导卡（3 张 → 2 张）</p></div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:2px;padding:6px 12px;height:52px;flex:1 1 0%;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px"><p style="font-size:15px;font-weight:600;line-height:20px;color:#000000">Ctrl + V</p><p style="font-size:12px;color:#666666">截图工具复制之后，在本页任意位置按 Ctrl + V 即可。</p></div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:2px;padding:6px 12px;height:52px;flex:1 1 0%;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px"><p style="font-size:15px;font-weight:600;line-height:20px;color:#000000">拖进来</p><p style="font-size:12px;color:#666666">把图片文件从资源管理器直接拖到上面的框里。</p></div>
+  </div>
+</div><div style="display:flex;flex-direction:column;gap:6px;width:1152px">
+  <p style="font-size:11px;line-height:16px;color:#555555">02 · 收艇记录与角色管理（金额右对齐、语义色、删除降权、关闭艇仅文字弱化）</p>
+  <div style="display:flex;flex-direction:column;padding:6px 14px;width:1152px;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px">
+    <div style="display:flex;align-items:center;gap:14px;height:38px;border-width:0 0 1px 0;border-style:solid;border-color:#dfdfdf">
+      <p style="width:86px;flex:none;font-size:12px;color:#666666">2026-12-27</p>
+      <div style="display:flex;flex-direction:column;gap:1px;width:148px;flex:none"><p style="font-size:12px;font-weight:600;color:#000000">Blackberry</p><p style="font-size:11px;color:#666666">Tiina Branford @ Titan</p></div>
+      <p style="min-width:0;flex:1 1 0%;overflow:hidden;font-size:12px;color:#666666;white-space:nowrap">上等沉船耳饰 ×5 · 钻石 ×27 · 红宝石 ×26</p>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;width:126px;flex:none"><p style="font-size:12px;font-weight:600;color:#000000">47.2 万 Gil</p><p style="font-size:11px;color:#666666">472,700 Gil</p></div>
+      <div style="display:flex;align-items:center;justify-content:center;width:60px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">删除</p></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;height:38px;border-width:0 0 1px 0;border-style:solid;border-color:#dfdfdf">
+      <p style="width:86px;flex:none;font-size:12px;color:#666666">2026-12-26</p>
+      <div style="display:flex;flex-direction:column;gap:1px;width:148px;flex:none"><p style="font-size:12px;font-weight:600;color:#000000">Blueberry</p><p style="font-size:11px;color:#666666">Tiina Branford @ Titan</p></div>
+      <p style="min-width:0;flex:1 1 0%;overflow:hidden;font-size:12px;color:#666666;white-space:nowrap">上等沉船耳饰 ×5 · 钻石 ×27</p>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;width:126px;flex:none"><p style="font-size:12px;font-weight:600;color:#000000">45.0 万 Gil</p><p style="font-size:11px;color:#666666">450,054 Gil</p></div>
+      <div style="display:flex;align-items:center;justify-content:center;width:60px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">删除</p></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;height:38px">
+      <p style="width:86px;flex:none;font-size:12px;color:#666666">2026-12-25</p>
+      <div style="display:flex;flex-direction:column;gap:1px;width:148px;flex:none"><p style="font-size:12px;font-weight:600;color:#000000">Strawberry</p><p style="font-size:11px;color:#666666">Tiina Branford @ Titan</p></div>
+      <p style="min-width:0;flex:1 1 0%;overflow:hidden;font-size:12px;color:#666666;white-space:nowrap">钻石 ×27 · 红宝石 ×26</p>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;width:126px;flex:none"><p style="font-size:12px;font-weight:600;color:#000000">31.2 万 Gil</p><p style="font-size:11px;color:#666666">312,110 Gil</p></div>
+      <div style="display:flex;align-items:center;justify-content:center;width:60px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">删除</p></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;padding:10px 14px;width:1152px;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px">
+    <div style="display:flex;align-items:flex-start;gap:20px">
+      <div style="display:flex;flex-direction:column;gap:3px;width:150px;flex:none">
+        <p style="font-size:15px;font-weight:600;line-height:20px;color:#000000">Tiina Branford</p>
+        <div style="display:flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" style="width:13px;height:12px;color:#666666"><path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z"></path></svg><p style="font-size:11px;color:#666666">Titan</p></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;flex:1 1 0%">
+        <div style="display:flex;align-items:center;gap:8px"><p style="width:44px;flex:none;font-size:11px;color:#666666">部队</p><p style="font-size:12px;color:#666666">拂晓 «oops!»</p></div>
+        <div style="display:flex;align-items:center;gap:8px"><p style="width:44px;flex:none;font-size:11px;color:#666666">房屋</p><p style="font-size:12px;color:#666666">海雾村 5 区 12 号</p></div>
+        <div style="display:flex;align-items:center;gap:8px"><p style="width:44px;flex:none;font-size:11px;color:#666666">公寓</p><p style="font-size:12px;color:#666666">海雾村 5 区 8 号</p></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">编辑</p></div>
+        <div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">停用</p></div>
+        <div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#b83a3a">删除</p></div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div style="display:flex;align-items:center;gap:6px;padding:0 8px;height:28px;background-color:#f2f2f2;border:1px solid #dfdfdf;border-radius:4px">
+        <svg viewBox="0 0 10 14" style="width:8px;height:12px;color:#666666"><path d="M3 2h.01M7 2h.01M3 7h.01M7 7h.01M3 12h.01M7 12h.01"></path></svg>
+        <p style="font-size:12px;color:#000000">Blackberry</p>
+        <div style="display:flex;align-items:center;justify-content:center;width:16px;height:16px;background-color:#0078d4;border-radius:3px"><p style="font-size:10px;line-height:1;color:#ffffff">✓</p></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;padding:0 8px;height:28px;background-color:#f2f2f2;border:1px solid #dfdfdf;border-radius:4px">
+        <svg viewBox="0 0 10 14" style="width:8px;height:12px;color:#666666"><path d="M3 2h.01M7 2h.01M3 7h.01M7 7h.01M3 12h.01M7 12h.01"></path></svg>
+        <p style="font-size:12px;color:#666666">Blueberry</p>
+        <div style="width:16px;height:16px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;padding:0 8px;height:28px;background-color:#f2f2f2;border:1px solid #dfdfdf;border-radius:4px">
+        <svg viewBox="0 0 10 14" style="width:8px;height:12px;color:#666666"><path d="M3 2h.01M7 2h.01M3 7h.01M7 7h.01M3 12h.01M7 12h.01"></path></svg>
+        <p style="font-size:12px;color:#000000">Strawberry</p>
+        <div style="display:flex;align-items:center;justify-content:center;width:16px;height:16px;background-color:#0078d4;border-radius:3px"><p style="font-size:10px;line-height:1;color:#ffffff">✓</p></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;padding:0 8px;height:28px;background-color:#f2f2f2;border:1px solid #dfdfdf;border-radius:4px">
+        <svg viewBox="0 0 10 14" style="width:8px;height:12px;color:#666666"><path d="M3 2h.01M7 2h.01M3 7h.01M7 7h.01M3 12h.01M7 12h.01"></path></svg>
+        <p style="font-size:12px;color:#000000">Mulberry</p>
+        <div style="display:flex;align-items:center;justify-content:center;width:16px;height:16px;background-color:#0078d4;border-radius:3px"><p style="font-size:10px;line-height:1;color:#ffffff">✓</p></div>
+      </div>
+    </div>
+  </div>
+</div><div style="display:flex;flex-direction:column;gap:6px;width:1152px">
+  <p style="font-size:11px;line-height:16px;color:#555555">03 · 设置页（看板压缩为三列；应用内仍为单列，7 张卡保留）</p>
+  <div style="display:flex;align-items:flex-start;gap:12px;width:1152px">
+    <div style="display:flex;flex-direction:column;gap:10px;width:376px;flex:none">
+      <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px">
+        <p style="font-size:15px;font-weight:600;color:#000000">数据文件</p>
+        <p style="font-size:12px;color:#000000">C:\Users\...\subledger.db</p>
+        <p style="font-size:11px;color:#666666">数据库路径</p>
+        <div style="display:flex;align-items:center;justify-content:center;width:92px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">打开文件夹</p></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px">
+        <p style="font-size:15px;font-weight:600;color:#000000">界面语言</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">简体中文</p><svg viewBox="0 0 12 8" style="width:8px;height:5px;color:#666666"><path d="M1 1l5 5 5-5"></path></svg></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px">
+        <p style="font-size:15px;font-weight:600;color:#000000">日志</p>
+        <p style="font-size:12px;color:#666666">日志文件在数据目录的 logs 文件夹。</p>
+        <div style="display:flex;align-items:center;gap:6px"><div style="width:16px;height:16px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"></div><p style="font-size:12px;color:#000000">启用调试日志</p></div>
+        <p style="font-size:11px;color:#666666">C:\Users\...\logs</p>
+        <div style="display:flex;align-items:center;justify-content:center;width:92px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">打开日志</p></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:376px;flex:none">
+      <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px">
+        <p style="font-size:15px;font-weight:600;color:#000000">备份与恢复</p>
+        <p style="font-size:12px;color:#666666">导出全部数据，或从备份文件恢复。</p>
+        <div style="display:flex;align-items:center;gap:8px"><div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">导出备份</p></div><div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">导入备份</p></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px">
+        <p style="font-size:15px;font-weight:600;color:#000000">更新</p>
+        <p style="font-size:12px;color:#666666">当前版本 0.3.1。启动时检查更新。</p>
+        <div style="display:flex;align-items:center;gap:8px"><div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">检查更新</p></div><div style="display:flex;align-items:center;gap:6px"><div style="display:flex;align-items:center;justify-content:center;width:16px;height:16px;background-color:#0078d4;border-radius:3px"><p style="font-size:10px;line-height:1;color:#ffffff">✓</p></div><p style="font-size:12px;color:#000000">自动检查</p></div></div>
+        <p style="font-size:12px;color:#005a9e">代理设置…</p>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:376px;flex:none">
+      <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px">
+        <p style="font-size:15px;font-weight:600;color:#000000">外观主题</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">默认</p><svg viewBox="0 0 12 8" style="width:8px;height:5px;color:#666666"><path d="M1 1l5 5 5-5"></path></svg></div>
+        <p style="font-size:12px;color:#666666">「默认」与「暖纸账本」，只更换颜色。</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background-color:#fafafa;border:1px solid #dfdfdf;border-radius:4px">
+        <p style="font-size:15px;font-weight:600;color:#000000">物品识别</p>
+        <p style="font-size:12px;color:#666666">截图识别的语言与词条数据。</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">自动（简体中文）</p><svg viewBox="0 0 12 8" style="width:8px;height:5px;color:#666666"><path d="M1 1l5 5 5-5"></path></svg></div>
+      </div>
+    </div>
+  </div>
+</div><div style="display:flex;flex-direction:column;gap:6px;width:1152px">
+  <p style="font-size:11px;line-height:16px;color:#555555">04 · 手动添加记录（760 px 宽）与代理设置（380 px 宽）</p>
+  <div style="display:flex;align-items:flex-start;gap:16px;width:1152px">
+    <div style="display:flex;flex-direction:column;width:756px;height:468px;flex:none;background-color:#ffffff;border:1px solid #dfdfdf;border-radius:6px;overflow:hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;height:34px;flex:none;border-width:0 0 1px 0;border-style:solid;border-color:#dfdfdf">
+        <div style="display:flex;align-items:center;gap:8px;padding:0 0 0 12px"><div style="width:14px;height:14px;background-color:#b8a36a;border-radius:3px"></div><p style="font-size:12px;color:#666666">手动添加记录</p></div>
+        <div style="display:flex;align-items:center;height:34px">
+          <div style="display:flex;align-items:center;justify-content:center;width:40px;height:34px"><div style="width:10px;height:1px;background-color:#000000"></div></div>
+          <div style="display:flex;align-items:center;justify-content:center;width:40px;height:34px"><div style="width:9px;height:9px;border:1px solid #000000"></div></div>
+          <div style="display:flex;align-items:center;justify-content:center;width:40px;height:34px"><svg viewBox="0 0 12 12" style="width:10px;height:10px;color:#000000"><path d="M2 2l8 8M10 2l-8 8"></path></svg></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;padding:10px 24px;min-height:0;flex:1 1 0%">
+        <div style="display:flex;align-items:flex-end;gap:12px;flex:none">
+          <div style="display:flex;flex-direction:column;gap:4px;width:250px"><p style="font-size:12px;color:#666666">角色</p><div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">Tiina Branford @ Titan</p><svg viewBox="0 0 12 8" style="width:8px;height:5px;color:#666666"><path d="M1 1l5 5 5-5"></path></svg></div></div>
+          <div style="display:flex;flex-direction:column;gap:4px;width:176px"><p style="font-size:12px;color:#666666">日期</p><div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">2026-12-27</p><svg viewBox="0 0 12 8" style="width:8px;height:5px;color:#666666"><path d="M1 1l5 5 5-5"></path></svg></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;min-height:0;flex:1 1 0%">
+          <div style="display:flex;flex-direction:column;gap:4px;padding:6px 10px;background-color:#ffffff;border:1px solid #dfdfdf;border-radius:4px">
+            <div style="display:flex;align-items:center;justify-content:space-between;height:18px"><p style="font-size:13px;font-weight:600;color:#000000">Blackberry</p><p style="font-size:11px;color:#666666">小计 103,600 Gil</p></div>
+            <div style="display:flex;align-items:center;gap:6px;height:28px">
+              <div style="width:24px;height:24px;flex:none;background-color:#f2f2f2;border:1px solid #dfdfdf;border-radius:3px"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;height:28px;min-width:0;flex:1 1 0%;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">上等沉船耳饰</p><svg viewBox="0 0 12 8" style="width:8px;height:5px;color:#666666"><path d="M1 1l5 5 5-5"></path></svg></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;width:116px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">−  1  ＋</p></div>
+              <div style="display:flex;align-items:center;gap:4px;width:46px;flex:none"><div style="width:16px;height:16px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"></div><p style="font-size:12px;color:#000000">HQ</p></div>
+              <p style="width:82px;flex:none;font-size:12px;color:#000000;text-align:right">30,000</p>
+              <div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border-radius:3px"><svg viewBox="0 0 16 16" style="width:14px;height:14px;color:#666666"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 7v4M9.5 7v4"></path></svg></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;height:28px">
+              <div style="width:24px;height:24px;flex:none;background-color:#f2f2f2;border:1px solid #dfdfdf;border-radius:3px"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;height:28px;min-width:0;flex:1 1 0%;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">钻石</p><svg viewBox="0 0 12 8" style="width:8px;height:5px;color:#666666"><path d="M1 1l5 5 5-5"></path></svg></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;width:116px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">−  27  ＋</p></div>
+              <div style="display:flex;align-items:center;gap:4px;width:46px;flex:none"><div style="width:16px;height:16px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"></div><p style="font-size:12px;color:#000000">HQ</p></div>
+              <p style="width:82px;flex:none;font-size:12px;color:#000000;text-align:right">54</p>
+              <div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border-radius:3px"><svg viewBox="0 0 16 16" style="width:14px;height:14px;color:#666666"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 7v4M9.5 7v4"></path></svg></div>
+            </div>
+            <p style="padding:0 0 0 30px;font-size:12px;color:#005a9e">＋ 添加道具</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;padding:6px 10px;background-color:#ffffff;border:1px solid #dfdfdf;border-radius:4px">
+            <div style="display:flex;align-items:center;justify-content:space-between;height:18px"><p style="font-size:13px;font-weight:600;color:#000000">Blueberry</p><p style="font-size:11px;color:#666666">小计 54,000 Gil</p></div>
+            <div style="display:flex;align-items:center;gap:6px;height:28px">
+              <div style="width:24px;height:24px;flex:none;background-color:#f2f2f2;border:1px solid #dfdfdf;border-radius:3px"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;height:28px;min-width:0;flex:1 1 0%;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">红宝石</p><svg viewBox="0 0 12 8" style="width:8px;height:5px;color:#666666"><path d="M1 1l5 5 5-5"></path></svg></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;width:116px;height:28px;flex:none;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">−  26  ＋</p></div>
+              <div style="display:flex;align-items:center;gap:4px;width:46px;flex:none"><div style="width:16px;height:16px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"></div><p style="font-size:12px;color:#000000">HQ</p></div>
+              <p style="width:82px;flex:none;font-size:12px;color:#000000;text-align:right">52</p>
+              <div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border-radius:3px"><svg viewBox="0 0 16 16" style="width:14px;height:14px;color:#666666"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 7v4M9.5 7v4"></path></svg></div>
+            </div>
+            <p style="padding:0 0 0 30px;font-size:12px;color:#005a9e">＋ 添加道具</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding:6px 10px;background-color:#ffffff;border:1px solid #dfdfdf;border-radius:4px">
+            <p style="font-size:13px;font-weight:600;color:#000000">Strawberry</p>
+            <p style="font-size:12px;color:#666666">没有道具，添加一行。</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding:6px 10px;background-color:#ffffff;border:1px solid #dfdfdf;border-radius:4px">
+            <p style="font-size:13px;font-weight:600;color:#000000">Mulberry</p>
+            <p style="font-size:12px;color:#666666">没有道具，添加一行。</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:44px;flex:none;background-color:#ffffff;border-width:1px 0 0 0;border-style:solid;border-color:#dfdfdf">
+        <p style="font-size:12px;color:#666666">共 3 艘艇 · 合计 157,600 Gil</p>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:center;padding:0 12px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">取消</p></div>
+          <div style="display:flex;align-items:center;justify-content:center;padding:0 14px;height:28px;background-color:#0078d4;border-radius:3px"><p style="font-size:12px;font-weight:600;color:#ffffff">保存记录</p></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;width:380px;height:300px;flex:none;background-color:#ffffff;border:1px solid #dfdfdf;border-radius:6px;overflow:hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;height:32px;flex:none;border-width:0 0 1px 0;border-style:solid;border-color:#dfdfdf">
+        <p style="padding:0 0 0 14px;font-size:12px;font-weight:600;color:#000000">代理设置</p>
+        <div style="display:flex;align-items:center;justify-content:center;width:38px;height:32px"><svg viewBox="0 0 12 12" style="width:10px;height:10px;color:#000000"><path d="M2 2l8 8M10 2l-8 8"></path></svg></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;padding:12px 16px;min-height:0;flex:1 1 0%">
+        <p style="font-size:12px;line-height:17px;color:#666666">更新检查使用的网络代理，留空则直连。</p>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <p style="font-size:12px;color:#666666">代理模式</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">跟随系统</p><svg viewBox="0 0 12 8" style="width:8px;height:5px;color:#666666"><path d="M1 1l5 5 5-5"></path></svg></div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <div style="display:flex;flex-direction:column;gap:4px;flex:1 1 0%"><p style="font-size:12px;color:#666666">地址</p><div style="display:flex;align-items:center;padding:0 8px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">127.0.0.1</p></div></div>
+          <div style="display:flex;flex-direction:column;gap:4px;width:92px;flex:none"><p style="font-size:12px;color:#666666">端口</p><div style="display:flex;align-items:center;padding:0 8px;height:28px;background-color:#ffffff;border:1px solid #c8c8c8;border-radius:3px"><p style="font-size:12px;color:#000000">7890</p></div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:flex-end;margin:4px 0 0 0"><div style="display:flex;align-items:center;justify-content:center;padding:0 16px;height:28px;background-color:#0078d4;border-radius:3px"><p style="font-size:12px;font-weight:600;color:#ffffff">完成</p></div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+  </section>
+</body>
+</html>
